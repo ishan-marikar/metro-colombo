@@ -1,4 +1,4 @@
-import { Clock, Effect, Layer, Option, Semaphore } from "effect";
+import { Clock, Config, Effect, Layer, Option, Semaphore } from "effect";
 import { HttpClient } from "effect/http";
 import { ObjectStore, StateStore } from "@metro/core";
 import { AuthClient } from "./auth.js";
@@ -85,7 +85,11 @@ export const GuestFleetFeed = Layer.effect(
       mints: [],
       notBefore: 0,
     }));
-    const build = crypto.randomUUID().slice(0, 8);
+    const instance = yield* Config.option(Config.String("FLEET_OBJECT_ID"));
+    const build = [
+      ...Option.toArray(instance).map((id) => id.slice(0, 6)),
+      crypto.randomUUID().slice(0, 8),
+    ].join("-");
     let restored = false;
     let failures = 0;
     let notBefore = 0;
