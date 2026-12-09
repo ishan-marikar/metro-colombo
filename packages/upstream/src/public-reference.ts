@@ -79,6 +79,9 @@ export const PublicReference = Layer.effect(
           Effect.map((body) => body.data),
           Effect.tap((value) =>
             Effect.sync(() => {
+              for (const [stored, entry] of timetables)
+                if (now - entry.at >= TIMETABLE_TTL_MS)
+                  timetables.delete(stored);
               timetables.set(key, { at: now, value });
             }),
           ),
