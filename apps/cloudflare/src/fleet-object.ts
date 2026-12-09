@@ -45,13 +45,20 @@ export const fleetLayer = (env: Env, state: DurableObjectState) => {
     Layer.provideMerge(Fleet.layer),
     Layer.provide(services),
     Layer.provide(
-      ConfigProvider.layer(ConfigProvider.fromEnvRecord(stringVars(env))),
+      ConfigProvider.layer(
+        ConfigProvider.fromEnvRecord({
+          ...stringVars(env),
+          FLEET_OBJECT_ID: state.id.toString(),
+        }),
+      ),
     ),
   );
 };
 
 const makeRuntime = (env: Env, state: DurableObjectState) =>
   ManagedRuntime.make(fleetLayer(env, state));
+
+export const FLEET_NAME = "fleet";
 
 const PUBLISH_CHECK_MS = 5 * 60_000;
 const COMPACTOR_HOUR = "compactor:hour";
@@ -65,7 +72,16 @@ export class FleetObject extends DurableObject<Env> {
   constructor(state: DurableObjectState, env: Env) {
     super(state, env);
     this.runtime = makeRuntime(env, state);
-    void state.blockConcurrencyWhile(() => this.use((fleet) => fleet.start));
+    void state.blockConcurrencyWhile(() =>
+      this.isFleet()
+        ? this.use((fleet) => fleet.start)
+        : state.storage.deleteAlarm(),
+    );
+  }
+
+  // Objects under other names keep waking on their own alarms and would each run a feed, so only the one the Worker addresses runs.
+  private isFleet() {
+    return this.ctx.id.equals(this.env.FLEET.idFromName(FLEET_NAME));
   }
 
   private use<A>(
@@ -82,6 +98,7 @@ export class FleetObject extends DurableObject<Env> {
   }
 
   async alarm() {
+    if (!this.isFleet()) return this.ctx.storage.deleteAlarm();
     await this.use((fleet) => fleet.tick);
     const now = Date.now();
     if (now - this.publishCheckedAt >= PUBLISH_CHECK_MS) {
@@ -117,8 +134,9 @@ export class FleetObject extends DurableObject<Env> {
     await this.use((fleet) => fleet.start);
   }
 
-  async status(): Promise<FleetStatus> {
-    return this.use((fleet) => fleet.status);
+  async status(): Promise<FleetStatus & { readonly object: string }> {
+    const status = await this.use((fleet) => fleet.status);
+    return { ...status, object: this.ctx.id.toString().slice(0, 6) };
   }
 
   async live(): Promise<LiveDocument> {

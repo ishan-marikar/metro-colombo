@@ -194,3 +194,19 @@ test("the Fleet's alarm runs the publisher", async () => {
   });
   expect(report?.failed).toEqual(["occasions", "places", "routes"]);
 });
+
+test("a Fleet object under any other name clears its alarm instead of running", async () => {
+  const stub = testEnv.FLEET.get(
+    testEnv.FLEET.idFromName(`stray-${crypto.randomUUID()}`),
+  );
+  await runInDurableObject(stub, (_instance, state) =>
+    state.storage.setAlarm(Date.now() + 60_000),
+  );
+  expect(await runDurableObjectAlarm(stub)).toBe(true);
+  expect(
+    await runInDurableObject(stub, (_instance, state) =>
+      state.storage.getAlarm(),
+    ),
+  ).toBeNull();
+  expect(((await stub.status()) as Status).feed).toBe("down");
+});

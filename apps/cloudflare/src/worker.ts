@@ -5,13 +5,13 @@ import { EdgeCache, ObjectStore } from "@metro/core";
 import { FleetClient, type FleetStatus, type LiveDocument } from "@metro/fleet";
 import { ReferenceUpstreamFromConfig } from "@metro/upstream";
 import type { Env } from "./env.js";
-import { stringVars } from "./fleet-object.js";
+import { FLEET_NAME, stringVars } from "./fleet-object.js";
 import { cacheApiEdgeCache, r2ObjectStore } from "./ports.js";
 
 export { Compactor } from "./compactor.js";
 export { FleetObject } from "./fleet-object.js";
 
-const fleetStub = (env: Env) => env.FLEET.get(env.FLEET.idFromName("fleet"));
+const fleetStub = (env: Env) => env.FLEET.get(env.FLEET.idFromName(FLEET_NAME));
 
 const fleetClient = (env: Env) =>
   FleetClient.of({
