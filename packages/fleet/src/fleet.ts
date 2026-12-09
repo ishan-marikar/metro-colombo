@@ -21,7 +21,6 @@ export const ARCHIVE_ALERT_AFTER_MS = 15 * 60_000;
 export const SHUTDOWN_FLUSH_MS = 10_000;
 export const ROUTES_TIMEOUT_MS = 15_000;
 export const TICK_DEADLINE_MS = 30_000;
-export const ORPHANED_AFTER_MS = 60_000;
 
 // Only a session that delivered gps frames resets the backoff, so an upstream that keeps hanging up isn't redialled in a tight loop.
 export const reconnectDelay = (failures: number) =>
@@ -70,7 +69,6 @@ const makeFleet = Effect.gen(function* () {
   let restored = false;
   let shutDown = false;
   let ticking = false;
-  let lastTickAt = clock.currentTimeMillisUnsafe();
   const startedAt = clock.currentTimeMillisUnsafe();
 
   // Any gps frame counts, even an empty one, so a quiet night on a live feed doesn't read as the feed being down.
@@ -98,19 +96,6 @@ const makeFleet = Effect.gen(function* () {
     reconnectAt = clock.currentTimeMillisUnsafe() + reconnectDelay(failures);
   });
 
-  // Only the live instance gets ticks, so a feed still running in a replaced one ends instead of polling and minting on.
-  const orphaned = Effect.gen(function* () {
-    while (true) {
-      yield* Effect.sleep(ORPHANED_AFTER_MS / 4);
-      const now = yield* Clock.currentTimeMillis;
-      if (now - lastTickAt > ORPHANED_AFTER_MS)
-        return yield* Effect.logWarning(
-          "live feed stopped",
-          "the fleet stopped ticking",
-        );
-    }
-  });
-
   const superviseFeed = Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
     if (running && fiber && now - lastMessageAt > SILENT_AFTER_MS)
@@ -122,12 +107,13 @@ const makeFleet = Effect.gen(function* () {
       sessionHeardFrom = false;
       lastMessageAt = now;
       return restore(
-        feed.run(handlers).pipe(
-          Effect.raceFirst(orphaned),
-          Effect.catch((error) =>
-            Effect.logWarning("live feed closed", error.message),
+        feed
+          .run(handlers)
+          .pipe(
+            Effect.catch((error) =>
+              Effect.logWarning("live feed closed", error.message),
+            ),
           ),
-        ),
       ).pipe(
         Effect.ensuring(closed),
         Effect.forkIn(scope, { startImmediately: true }),
@@ -207,7 +193,6 @@ const makeFleet = Effect.gen(function* () {
   });
 
   const work = Effect.gen(function* () {
-    lastTickAt = yield* Clock.currentTimeMillis;
     yield* superviseFeed;
     yield* refreshRoutes;
     yield* publish;

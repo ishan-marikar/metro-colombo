@@ -179,26 +179,6 @@ export function fleetSuite(
       );
     }));
 
-  test(`${name}: a feed outliving the fleet's ticks is closed, as in a replaced instance`, () =>
-    withWiring(async (wiring) => {
-      const h = harness(wiring);
-      await h.runFleet((fleet) =>
-        Effect.gen(function* () {
-          yield* fleet.tick;
-          for (let second = 0; second < 50; second += 5) {
-            h.sessions[0].handlers.onMessage();
-            yield* TestClock.adjust(5 * SECOND);
-          }
-          assert.equal(h.sessions[0].isOpen(), true);
-          for (let second = 0; second < 30; second += 5) {
-            h.sessions[0].handlers.onMessage();
-            yield* TestClock.adjust(5 * SECOND);
-          }
-          assert.equal(h.sessions[0].isOpen(), false);
-        }),
-      );
-    }));
-
   test(`${name}: shutting down closes the feed and archives what it heard`, () =>
     withWiring(async (wiring) => {
       const h = harness(wiring);
