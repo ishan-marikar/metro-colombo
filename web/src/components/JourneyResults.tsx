@@ -775,7 +775,7 @@ export default function JourneyResults({
           </Button>
         }
       >
-        {t`Check your connection and try again.`}
+        {t`We can't reach the Lanka Metro service right now. We're working on it, so please try again in a little while.`}
       </Notice>
     );
   }

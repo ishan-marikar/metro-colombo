@@ -25,6 +25,9 @@ import { MAP_STATUS } from "./classNames";
 import { AppHeader } from "./components/AppHeader";
 import { BusCard } from "./components/BusCard";
 import { PrivacyChoicesLink } from "./components/ConsentPrompt";
+import { DemoBanner } from "./components/DemoBanner";
+import { DemoNotice } from "./components/DemoNotice";
+import { OutageBanner } from "./components/OutageBanner";
 import { HowToUse } from "./components/HowToUse";
 import JourneyResults, { journeyKey } from "./components/JourneyResults";
 import { LanguageSwitcher } from "./components/LanguageSwitcher";
@@ -41,6 +44,8 @@ import { Eyebrow } from "./components/ui/Eyebrow";
 import { IconButton } from "./components/ui/IconButton";
 import { Notice } from "./components/ui/Notice";
 import { Tabs } from "./components/ui/Tabs";
+import { isDemoHost } from "./lib/demo";
+import { liveProgress } from "./lib/liveStatus";
 import { intentSnap, snapHeights, type Snap } from "./lib/drawerSnap";
 import type { FollowState } from "./lib/follow";
 import { useLanguage } from "./lib/language";
@@ -70,6 +75,7 @@ import {
   busKey,
   findLiveBus,
   isOnRide,
+  resolveBusDirectionId,
   type CatalogStop,
   type JourneyOption,
   type LiveBus,
@@ -99,6 +105,7 @@ function Home() {
   const { language } = useLanguage();
   const { i18n, t } = useLingui();
   const festive = useOccasion();
+  const demo = isDemoHost(window.location.hostname);
   const { routesQuery, routes, catalog, places, routeColors, routeCodeById } =
     useTransitData();
   const [tab, setTab] = useState<"plan" | "routes">("plan");
@@ -346,6 +353,14 @@ function Home() {
     routes.find((route) => route.code === busLine?.routeCode),
     busLine?.directionId,
   )?.end_location;
+  const cardDirectionId = cardBus
+    ? resolveBusDirectionId(
+        routes.find((route) => route.code === cardRouteCode),
+        cardBus.direction_id,
+      )
+    : undefined;
+  const cardStops = useRouteStops(cardRouteCode, cardDirectionId).data?.stops;
+  const cardProgress = cardBus ? liveProgress(cardBus, cardStops) : null;
 
   const panelRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -494,6 +509,7 @@ function Home() {
       bus={cardBus}
       routeCode={cardRouteCode}
       destination={cardDestination}
+      progress={cardProgress}
       state={selection.followState ?? "following"}
       result={busJourney}
       color={routeColor(routeColors.get(cardRoute))}
@@ -886,6 +902,7 @@ function Home() {
         >
           <AppHeader
             homeLabel={t`Metro home`}
+            demo={demo}
             reloadHome
             className="max-md:border-line/70 max-md:bg-paper/80 max-md:backdrop-blur-md max-md:reduce-transparency:bg-paper max-md:reduce-transparency:backdrop-blur-none"
           >
@@ -913,6 +930,8 @@ function Home() {
               <LanguageSwitcher />
             </div>
           </AppHeader>
+          {demo ? <DemoBanner /> : live.unavailable && <OutageBanner />}
+          {demo && <DemoNotice />}
         </div>
         <main className="grid min-h-0 flex-1 grid-cols-[460px_minmax(0,1fr)] max-lg:grid-cols-[415px_minmax(0,1fr)] max-md:block 2xl:grid-cols-[490px_minmax(0,1fr)]">
           {phone ? (
@@ -991,36 +1010,34 @@ function Home() {
                 bottomInset={phone ? mapInset : 0}
               />
             )}
-            <div
-              className={`pointer-events-none absolute top-7.5 right-19 left-7.5 max-md:hidden ${
-                selectedBus ? "hidden" : ""
-              }`}
-            >
+            {(festive.theme || activeRoute) && (
               <div
-                className={`inline-flex max-w-full flex-col gap-1 px-4.5 py-3 shadow-float ${cardClass()}`}
+                className={`pointer-events-none absolute top-7.5 right-19 left-7.5 max-md:hidden ${
+                  selectedBus ? "hidden" : ""
+                }`}
               >
-                {festive.theme && !activeRoute ? (
-                  <OccasionGreeting
-                    theme={festive.theme}
-                    onTurnOff={festive.turnOff}
-                    variant="card"
-                  />
-                ) : (
-                  <>
-                    <Eyebrow>
-                      {festive.theme
-                        ? festive.theme.greeting(i18n)
-                        : t`Colombo & beyond`}
-                    </Eyebrow>
-                    <strong className="text-2xl font-semibold tracking-tight">
-                      {activeRoute
-                        ? activeRoute.name
-                        : t`Find your way around.`}
-                    </strong>
-                  </>
-                )}
+                <div
+                  className={`inline-flex max-w-full flex-col gap-1 px-4.5 py-3 shadow-float ${cardClass()}`}
+                >
+                  {festive.theme && !activeRoute ? (
+                    <OccasionGreeting
+                      theme={festive.theme}
+                      onTurnOff={festive.turnOff}
+                      variant="card"
+                    />
+                  ) : (
+                    <>
+                      {festive.theme && (
+                        <Eyebrow>{festive.theme.greeting(i18n)}</Eyebrow>
+                      )}
+                      <strong className="text-2xl font-semibold tracking-tight">
+                        {activeRoute?.name}
+                      </strong>
+                    </>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
             {festive.theme && !lineNoticeShown && !selectedBus && (
               <div className="pointer-events-none absolute top-[calc(var(--header-height,60px)+8px)] left-3 max-w-[calc(100%-1.5rem)] md:hidden">
                 <OccasionGreeting

@@ -40,6 +40,16 @@ export function normalizeBuses(values: readonly unknown[]): LiveBus[] {
       normalized.total_capacity = bus.total_capacity;
     if (isFiniteNumber(bus.timestamp)) normalized.timestamp = bus.timestamp;
     if (isFiniteNumber(bus.heading)) normalized.heading = bus.heading;
+    if (isFiniteNumber(bus.speed)) normalized.speed = bus.speed;
+    if (asString(bus.trip_id)) normalized.trip_id = asString(bus.trip_id);
+    if (isFiniteNumber(bus.gps_age_s)) normalized.gps_age_s = bus.gps_age_s;
+    if (isFiniteNumber(bus.accuracy)) normalized.accuracy = bus.accuracy;
+    if (isFiniteNumber(bus.speed_accuracy))
+      normalized.speed_accuracy = bus.speed_accuracy;
+    if (asString(bus.slot_id)) normalized.slot_id = asString(bus.slot_id);
+    if (isFiniteNumber(bus.last_stop)) normalized.last_stop = bus.last_stop;
+    if (asString(bus.stop_id)) normalized.stop_id = asString(bus.stop_id);
+    if (typeof bus.at_stop === "boolean") normalized.at_stop = bus.at_stop;
     buses.push(normalized);
   }
   return buses;

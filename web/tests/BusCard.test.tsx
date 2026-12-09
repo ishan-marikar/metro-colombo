@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BusCard } from "../src/components/BusCard";
 import type { BusJourney, JourneyStop, StripItem } from "../src/lib/busCard";
 import type { FollowState } from "../src/lib/follow";
+import type { LiveProgress } from "../src/lib/liveStatus";
 import { LanguageProvider } from "../src/lib/language";
 import type { BusJourneyResult } from "../src/state/useBusJourney";
 import type { LiveBus, Stop } from "../src/types";
@@ -113,11 +114,15 @@ function render(
     expanded = false,
     inline = true,
     onSeeAllStops = () => {},
+    progress = null,
+    live = {},
   }: {
     state?: FollowState;
     expanded?: boolean;
     inline?: boolean;
     onSeeAllStops?: () => void;
+    progress?: LiveProgress | null;
+    live?: Partial<LiveBus>;
   } = {},
 ): string {
   return renderToStaticMarkup(
@@ -125,9 +130,10 @@ function render(
       client: new QueryClient(),
       children: createElement(LanguageProvider, {
         children: createElement(BusCard, {
-          bus,
+          bus: { ...bus, ...live },
           routeCode: "100",
           destination: "Pettah",
+          progress,
           state,
           result,
           color: "#0a7d55",
@@ -247,4 +253,45 @@ test("See all stops hands over to the route view", () => {
     .find((props) => props.children === "See all stops")
     ?.onClick?.({} as never);
   assert.equal(opened, 1);
+});
+
+const progress: LiveProgress = {
+  next: stopAt("Maharagama"),
+  position: 6,
+  total: 24,
+};
+
+test("with no journey, the feed's next stop and place in the direction replace the shrug", () => {
+  const html = text(
+    render({ status: "unknown", reason: "offRoute" }, { progress }),
+  );
+  assert.match(html, /Next: Maharagama/);
+  assert.match(html, /Stop 6 of 24/);
+  assert.doesNotMatch(html, /We can’t tell where this bus is heading/);
+});
+
+test("a matched journey's strip wins over the feed's next stop", () => {
+  const html = text(render(ready(plain), { progress }));
+  assert.doesNotMatch(html, /Next: Maharagama/);
+  assert.doesNotMatch(html, /Stop 6 of 24/);
+});
+
+test("the card shows speed in km/h, or At stop instead while the bus is at one", () => {
+  assert.match(text(render(ready(plain), { live: { speed: 5 } })), /18 km\/h/);
+  const atStop = text(
+    render(ready(plain), { live: { speed: 5, at_stop: true } }),
+  );
+  assert.match(atStop, /At stop/);
+  assert.doesNotMatch(atStop, /km\/h/);
+});
+
+test("a frozen GPS fix is called out on the card", () => {
+  assert.match(
+    text(render(ready(plain), { live: { gps_age_s: 600 } })),
+    /Location may be out of date/,
+  );
+  assert.doesNotMatch(
+    text(render(ready(plain), { live: { gps_age_s: 40 } })),
+    /Location may be out of date/,
+  );
 });

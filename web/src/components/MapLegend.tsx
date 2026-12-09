@@ -36,11 +36,6 @@ export function MapLegend({
           {t`Live bus`}
         </span>
       )}
-      <span className={`${LEGEND_ITEM} max-lg:hidden`}>
-        {showLive
-          ? t`Tap a stop to plan · tap a bus to follow`
-          : t`Tap a stop to plan a trip`}
-      </span>
     </div>
   );
 }

@@ -5,12 +5,14 @@ import { BusFront } from "lucide-react";
 export function AppHeader({
   homeLabel,
   suffix,
+  demo = false,
   reloadHome = false,
   className = "",
   children,
 }: {
   homeLabel: string;
   suffix?: string;
+  demo?: boolean;
   reloadHome?: boolean;
   className?: string;
   children: ReactNode;
@@ -29,8 +31,15 @@ export function AppHeader({
           <BusFront size={25} className="max-md:size-[22px]" />
           <span className="absolute inset-x-0 bottom-1.5 h-0.5 bg-stripe" />
         </span>
-        <span>
-          metro<span className="text-brand">.</span>
+        <span className={demo ? "max-md:flex max-md:flex-col" : undefined}>
+          <span>
+            metro<span className="text-brand">.</span>
+          </span>
+          {demo && (
+            <span className="text-warning max-md:mt-0.5 max-md:text-[11px] max-md:tracking-[0.25em] max-md:uppercase">
+              demo
+            </span>
+          )}
           {suffix && <small>{suffix}</small>}
         </span>
       </Link>

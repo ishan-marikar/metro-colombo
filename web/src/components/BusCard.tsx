@@ -1,6 +1,6 @@
 import { plural } from "@lingui/core/macro";
 import { Plural, useLingui } from "@lingui/react/macro";
-import { ArrowRight, BusFront, ChevronDown, X } from "lucide-react";
+import { ArrowRight, BusFront, ChevronDown, Clock, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { towards } from "../i18n";
 import { track } from "../lib/analytics";
@@ -11,6 +11,7 @@ import {
 } from "../lib/busCard";
 import { liveSignal, type FollowState } from "../lib/follow";
 import { followStatus } from "../lib/followLabels";
+import { gpsStale, speedKmh, type LiveProgress } from "../lib/liveStatus";
 import { usePlaceName } from "../lib/placeNames";
 import type { BusJourneyResult } from "../state/useBusJourney";
 import {
@@ -33,6 +34,7 @@ export function BusCard({
   bus,
   routeCode,
   destination,
+  progress = null,
   state,
   result,
   color,
@@ -48,6 +50,7 @@ export function BusCard({
   bus: LiveBus;
   routeCode?: string;
   destination?: string;
+  progress?: LiveProgress | null;
   state: FollowState;
   result: BusJourneyResult | null;
   color: string;
@@ -96,6 +99,11 @@ export function BusCard({
   const journey = result?.status === "ready" ? result.journey : null;
   const board = journey?.board;
   const toBoard = journey?.stopsToBoard;
+  const kmh = speedKmh(bus);
+  const atStop = bus.at_stop === true;
+  const stale = gpsStale(bus);
+  const showMeta =
+    !!destination || !!occupancy(bus) || atStop || kmh !== undefined || stale;
 
   return (
     <section
@@ -137,7 +145,7 @@ export function BusCard({
               <RouteChip code={routeCode} color={color} size="xs" />
             )}
           </p>
-          {(destination || occupancy(bus)) && (
+          {showMeta && (
             <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
               {destination && (
                 <span className="inline-flex min-w-0 items-center gap-1 font-medium">
@@ -149,6 +157,19 @@ export function BusCard({
                   <span className="truncate">
                     {towards(i18n, place(destination))}
                   </span>
+                </span>
+              )}
+              {atStop ? (
+                <span className="font-semibold text-bus">{t`At stop`}</span>
+              ) : (
+                kmh !== undefined && (
+                  <span className="text-muted tabular-nums">{t`${kmh} km/h`}</span>
+                )
+              )}
+              {stale && (
+                <span className="inline-flex items-center gap-1 text-warning">
+                  <Clock size={12} aria-hidden="true" />
+                  {t`Location may be out of date`}
                 </span>
               )}
               <OccupancyMeter bus={bus} />
@@ -170,16 +191,25 @@ export function BusCard({
         </IconButton>
       </div>
 
-      {(result?.status === "unknown" || result?.status === "loading") && (
-        <p
-          role={result.status === "loading" ? "status" : undefined}
-          className={`mt-2 text-sm text-muted ${inline ? "" : "pb-3"}`}
-        >
-          {result.status === "loading"
-            ? t`Finding this bus’s stops…`
-            : t`We can’t tell where this bus is heading`}
-        </p>
+      {progress && !journey && (
+        <LiveProgressRow
+          progress={progress}
+          language={language}
+          inline={inline}
+        />
       )}
+
+      {(result?.status === "unknown" || result?.status === "loading") &&
+        !progress && (
+          <p
+            role={result.status === "loading" ? "status" : undefined}
+            className={`mt-2 text-sm text-muted ${inline ? "" : "pb-3"}`}
+          >
+            {result.status === "loading"
+              ? t`Finding this bus’s stops…`
+              : t`We can’t tell where this bus is heading`}
+          </p>
+        )}
 
       {journey && !open && (
         <div className={inline ? "mt-3" : "pt-1"} onClick={() => setOpen(true)}>
@@ -240,6 +270,39 @@ export function BusCard({
         </div>
       )}
     </section>
+  );
+}
+
+function LiveProgressRow({
+  progress,
+  language,
+  inline,
+}: {
+  progress: LiveProgress;
+  language: Language;
+  inline: boolean;
+}) {
+  const { t } = useLingui();
+  const name = stopName(progress.next, language);
+  const { position, total } = progress;
+  return (
+    <div className={inline ? "mt-3" : "pt-1 pb-3"}>
+      <p className="flex min-w-0 items-baseline justify-between gap-3 text-sm">
+        <span className="min-w-0 truncate font-medium">{t`Next: ${name}`}</span>
+        <span className="shrink-0 text-xs text-muted tabular-nums">
+          {t`Stop ${position} of ${total}`}
+        </span>
+      </p>
+      <span
+        className="mt-1.5 block h-1 overflow-hidden rounded-full bg-line"
+        aria-hidden="true"
+      >
+        <span
+          className="block h-full rounded-full bg-(--line)"
+          style={{ width: `${(position / total) * 100}%` }}
+        />
+      </span>
+    </div>
   );
 }
 

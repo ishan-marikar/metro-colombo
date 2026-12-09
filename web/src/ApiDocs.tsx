@@ -233,12 +233,12 @@ curl '${api}/routes/CM01/stops?direction=DIRECTION_ID'`}</pre>
 
         <Endpoint path="/api/live">
           <p>
-            Live bus positions, served from a single persistent connection to
-            Metro's ticketing-service WebSocket. The map polls this every 5
-            seconds, and the feed itself updates on that same cadence.{" "}
-            <code>success</code> is <code>true</code> while that feed is
-            connected; an empty <code>buses</code> array then means no bus is
-            reporting right now, not that the service has stopped.
+            Live bus positions, polled from Metro's public fleet snapshot with a
+            guest token. The map polls this every 5 seconds, and the feed itself
+            updates on that same cadence. <code>success</code> is{" "}
+            <code>true</code> while that feed is connected; an empty{" "}
+            <code>buses</code> array then means no bus is reporting right now,
+            not that the service has stopped.
           </p>
           <pre tabIndex={0}>{`curl ${api}/live`}</pre>
           <pre tabIndex={0}>{`{

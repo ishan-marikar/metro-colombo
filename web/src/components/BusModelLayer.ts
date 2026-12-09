@@ -17,6 +17,7 @@ import {
   previewCrowding,
   type CrowdingPreview,
 } from "../lib/busBounce";
+import { gpsStale } from "../lib/liveStatus";
 import {
   busKey,
   occupancy,
@@ -72,7 +73,11 @@ type BusInstance = {
   shadow: THREE.Mesh;
   halo: THREE.Mesh;
   offset: number;
+  stale: boolean;
 };
+
+// A bus whose GPS has stopped updating is drawn see-through so it doesn't read as live.
+const STALE_BUS_OPACITY = 0.4;
 
 const BOUNCE_FRAME_MS = 33;
 // How much smaller the shadow gets per metre the bus is off the road.
@@ -201,6 +206,11 @@ export class BusModelLayer implements CustomLayerInterface {
     BUS_RED,
     SELECTED_HALO_OPACITY,
   );
+  private readonly fadedMaterials = new Map<THREE.Material, THREE.Material>();
+  private readonly baseMaterials = new WeakMap<
+    THREE.Mesh,
+    THREE.Material | THREE.Material[]
+  >();
 
   onAdd(
     map: LibreMap,
@@ -301,6 +311,8 @@ export class BusModelLayer implements CustomLayerInterface {
     this.shadowMaterial.dispose();
     this.haloMaterial.dispose();
     this.selectedHaloMaterial.dispose();
+    this.fadedMaterials.forEach((material) => material.dispose());
+    this.fadedMaterials.clear();
     this.renderer?.dispose();
     this.map = undefined;
   }
@@ -353,10 +365,8 @@ export class BusModelLayer implements CustomLayerInterface {
         moving = true;
       this.positions.set(key, [bus.lng, bus.lat]);
       if (bus.heading !== undefined) this.headings.set(key, bus.heading);
-      const { group, bouncer, shadow, halo, offset } = this.instanceFor(
-        key,
-        template,
-      );
+      const instance = this.instanceFor(key, template);
+      const { group, bouncer, shadow, halo, offset } = instance;
       this.frame.toLocal(bus.lng, bus.lat, group.position);
       const crowding = previewCrowding(
         this.crowdingPreview,
@@ -386,6 +396,12 @@ export class BusModelLayer implements CustomLayerInterface {
       const selected = key === this.selected;
       group.scale.setScalar(scale * (selected ? SELECTED_BUS_SCALE : 1));
       halo.material = selected ? this.selectedHaloMaterial : this.haloMaterial;
+      const stale = gpsStale(bus);
+      if (instance.stale !== stale) {
+        this.fade(bouncer, stale);
+        instance.stale = stale;
+      }
+      halo.visible = selected || !stale;
     }
     for (const [key, { group }] of this.vehicles) {
       if (present.has(key)) continue;
@@ -395,6 +411,30 @@ export class BusModelLayer implements CustomLayerInterface {
       this.headings.delete(key);
     }
     return { moving, bouncing };
+  }
+
+  private fade(bouncer: THREE.Group, stale: boolean) {
+    bouncer.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) return;
+      const base = this.baseMaterials.get(object) ?? object.material;
+      this.baseMaterials.set(object, base);
+      object.material = !stale
+        ? base
+        : Array.isArray(base)
+          ? base.map((material) => this.fadedOf(material))
+          : this.fadedOf(base);
+    });
+  }
+
+  private fadedOf(material: THREE.Material): THREE.Material {
+    let faded = this.fadedMaterials.get(material);
+    if (!faded) {
+      faded = material.clone();
+      faded.transparent = true;
+      faded.opacity = material.opacity * STALE_BUS_OPACITY;
+      this.fadedMaterials.set(material, faded);
+    }
+    return faded;
   }
 
   private instanceFor(key: string, template: THREE.Group): BusInstance {
@@ -422,6 +462,7 @@ export class BusModelLayer implements CustomLayerInterface {
       shadow,
       halo,
       offset: bounceOffset(key),
+      stale: false,
     };
     this.vehicles.set(key, instance);
     this.scene.add(group);
