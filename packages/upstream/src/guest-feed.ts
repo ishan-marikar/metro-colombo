@@ -19,6 +19,7 @@ export const RETRY_AFTER_CAP_MS = 3_600_000;
 // Upstream allows each address three guest tokens in any hour.
 export const MINTS_PER_HOUR = 3;
 export const POOL_KEY = "guest-feed:pool";
+export const LEASE_KEY = "guest-feed:lease";
 const HOUR_MS = 3_600_000;
 const TOKEN_MARGIN_MS = 60_000;
 const SNAPSHOT_TIMEOUT = "15 seconds";
@@ -224,13 +225,32 @@ export const GuestFleetFeed = Layer.effect(
         notBefore = now + wait;
       });
 
+    // A replaced instance's run can outlive it, so each run holds a lease and stops once a newer run takes it or storage is gone.
     const run = (handlers: FeedHandlers) =>
-      Effect.forever(
-        Effect.gen(function* () {
-          const now = yield* Clock.currentTimeMillis;
-          if (now < notBefore) yield* Effect.sleep(notBefore - now);
-          yield* attempt(handlers);
-        }),
+      Effect.gen(function* () {
+        const lease = crypto.randomUUID();
+        yield* state.set(LEASE_KEY, lease);
+        const superseded = new FeedError({
+          message: "guest feed run superseded by a newer one",
+        });
+        return yield* Effect.forever(
+          Effect.gen(function* () {
+            const now = yield* Clock.currentTimeMillis;
+            if (now < notBefore) yield* Effect.sleep(notBefore - now);
+            const holder = yield* state.get(LEASE_KEY);
+            if (Option.getOrUndefined(holder) !== lease)
+              return yield* Effect.fail(superseded);
+            yield* attempt(handlers);
+          }),
+        );
+      }).pipe(
+        Effect.catchTag("StateError", (error) =>
+          Effect.fail(
+            new FeedError({
+              message: `guest feed lost its state: ${error.message}`,
+            }),
+          ),
+        ),
       );
 
     return LiveFeed.of({

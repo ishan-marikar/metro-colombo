@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { Clock, ConfigProvider, Effect, Fiber, Layer, Option } from "effect";
 import { HttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
-import { StateStore } from "@metro/core";
+import { StateError, StateStore } from "@metro/core";
 import {
   fakeHttpClient,
   memoryStateStore,
@@ -531,4 +531,85 @@ test("a relay that is refused hands the next token to the other one within secon
       [RELAYS[1], 10],
     ],
   );
+});
+
+test("a newer run takes the lease and the older one stops polling", async () => {
+  const auth: AuthClientShape = {
+    guest: () => Effect.succeed({ token: "shared", expiresInSeconds: 899 }),
+  };
+  const http = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
+  const outcome = await Effect.runPromise(
+    Effect.gen(function* () {
+      const feed = yield* LiveFeed;
+      const handlers = { onMessage: () => {}, onBatch: () => {} };
+      const older = yield* feed
+        .run(handlers)
+        .pipe(Effect.exit, Effect.forkChild({ startImmediately: true }));
+      for (let second = 0; second < 12; second++) {
+        yield* settle;
+        yield* TestClock.adjust("1 second");
+      }
+      const newer = yield* feed
+        .run(handlers)
+        .pipe(Effect.forkChild({ startImmediately: true }));
+      const before = http.requests.length;
+      for (let second = 0; second < 30; second++) {
+        yield* settle;
+        yield* TestClock.adjust("1 second");
+      }
+      const exit = yield* Fiber.join(older);
+      yield* Fiber.interrupt(newer);
+      return { exit, polledAfter: http.requests.length - before };
+    }).pipe(Effect.provide(feedLayer(auth, http, new Map(), 0))),
+  );
+  assert.equal(outcome.exit._tag, "Failure");
+  assert.match(String(outcome.exit.cause), /superseded/);
+  assert.ok(outcome.polledAfter >= 5 && outcome.polledAfter <= 7);
+});
+
+test("a run whose storage is gone stops instead of polling on", async () => {
+  const auth: AuthClientShape = {
+    guest: () => Effect.succeed({ token: "t", expiresInSeconds: 899 }),
+  };
+  const http = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
+  const backing = new Map<string, string>();
+  const broken = memoryStateStore(backing);
+  let alive = true;
+  const store = {
+    ...broken,
+    get: (key: string) =>
+      alive
+        ? broken.get(key)
+        : Effect.fail(new StateError({ message: "object was reset" })),
+  };
+  const exit = await Effect.runPromise(
+    Effect.gen(function* () {
+      const feed = yield* LiveFeed;
+      const fiber = yield* feed
+        .run({ onMessage: () => {}, onBatch: () => {} })
+        .pipe(Effect.exit, Effect.forkChild({ startImmediately: true }));
+      for (let second = 0; second < 12; second++) {
+        yield* settle;
+        yield* TestClock.adjust("1 second");
+      }
+      alive = false;
+      for (let second = 0; second < 12; second++) {
+        yield* settle;
+        yield* TestClock.adjust("1 second");
+      }
+      return yield* Fiber.join(fiber);
+    }).pipe(
+      Effect.provide(
+        GuestFleetFeed.pipe(
+          Layer.provide(Layer.succeed(StateStore, store)),
+          Layer.provide(Layer.succeed(AuthClient, auth)),
+          Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
+          Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))),
+          Layer.provideMerge(testClockAt(0)),
+        ),
+      ),
+    ),
+  );
+  assert.equal(exit._tag, "Failure");
+  assert.match(String(exit.cause), /lost its state/);
 });
