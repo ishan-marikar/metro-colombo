@@ -3,9 +3,10 @@ import { test } from "node:test";
 import { Clock, ConfigProvider, Effect, Fiber, Layer, Option } from "effect";
 import { HttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
-import { StateError, StateStore } from "@metro/core";
+import { ObjectStore, StateStore } from "@metro/core";
 import {
   fakeHttpClient,
+  memoryObjectStore,
   memoryStateStore,
   settle,
   testClockAt,
@@ -63,6 +64,7 @@ const stubAuth: AuthClientShape = {
 test("the guest feed polls the protobuf snapshot without a login", async () => {
   const http = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
   const layer = GuestFleetFeed.pipe(
+    Layer.provide(Layer.succeed(ObjectStore, memoryObjectStore())),
     Layer.provide(Layer.succeed(StateStore, memoryStateStore())),
     Layer.provide(Layer.succeed(AuthClient, stubAuth)),
     Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
@@ -128,6 +130,7 @@ test("a refused guest token is retried with backoff that stops at a minute", asy
   };
   const http = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
   const layer = GuestFleetFeed.pipe(
+    Layer.provide(Layer.succeed(ObjectStore, memoryObjectStore())),
     Layer.provide(Layer.succeed(StateStore, memoryStateStore())),
     Layer.provide(Layer.succeed(AuthClient, limited)),
     Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
@@ -176,6 +179,7 @@ test("a rate-limited guest token waits as long as the operator asks, up to an ho
   };
   const http = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
   const layer = GuestFleetFeed.pipe(
+    Layer.provide(Layer.succeed(ObjectStore, memoryObjectStore())),
     Layer.provide(Layer.succeed(StateStore, memoryStateStore())),
     Layer.provide(Layer.succeed(AuthClient, limited)),
     Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
@@ -222,6 +226,7 @@ test("a restarted run keeps the guest token and still waits out a rate limit", a
   };
   const http = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
   const layer = GuestFleetFeed.pipe(
+    Layer.provide(Layer.succeed(ObjectStore, memoryObjectStore())),
     Layer.provide(Layer.succeed(StateStore, memoryStateStore())),
     Layer.provide(Layer.succeed(AuthClient, auth)),
     Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
@@ -264,8 +269,10 @@ const feedLayer = (
   http: ReturnType<typeof fakeHttpClient>,
   backing: Map<string, string>,
   startAt: number,
+  objects = memoryObjectStore(),
 ) =>
   GuestFleetFeed.pipe(
+    Layer.provide(Layer.succeed(ObjectStore, objects)),
     Layer.provide(Layer.succeed(StateStore, memoryStateStore(backing))),
     Layer.provide(Layer.succeed(AuthClient, auth)),
     Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
@@ -407,6 +414,7 @@ const relayedLayer = (
   http: ReturnType<typeof fakeHttpClient>,
 ) =>
   GuestFleetFeed.pipe(
+    Layer.provide(Layer.succeed(ObjectStore, memoryObjectStore())),
     Layer.provide(Layer.succeed(StateStore, memoryStateStore())),
     Layer.provide(Layer.succeed(AuthClient, auth)),
     Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
@@ -567,49 +575,52 @@ test("a newer run takes the lease and the older one stops polling", async () => 
   assert.ok(outcome.polledAfter >= 5 && outcome.polledAfter <= 7);
 });
 
-test("a run whose storage is gone stops instead of polling on", async () => {
+const feedService = Effect.gen(function* () {
+  return yield* LiveFeed;
+});
+
+test("a run in an older build stops once a newer build takes the lease, and can't take it back", async () => {
   const auth: AuthClientShape = {
     guest: () => Effect.succeed({ token: "t", expiresInSeconds: 899 }),
   };
-  const http = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
-  const backing = new Map<string, string>();
-  const broken = memoryStateStore(backing);
-  let alive = true;
-  const store = {
-    ...broken,
-    get: (key: string) =>
-      alive
-        ? broken.get(key)
-        : Effect.fail(new StateError({ message: "object was reset" })),
-  };
-  const exit = await Effect.runPromise(
+  const objects = memoryObjectStore();
+  const olderHttp = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
+  const newerHttp = fakeHttpClient(() => ({ status: 200, bytes: snapshot }));
+  const handlers = { onMessage: () => {}, onBatch: () => {} };
+  const older = feedLayer(auth, olderHttp, new Map(), 0, objects);
+  const newer = feedLayer(auth, newerHttp, new Map(), 60_000, objects);
+  const outcome = await Effect.runPromise(
     Effect.gen(function* () {
-      const feed = yield* LiveFeed;
-      const fiber = yield* feed
-        .run({ onMessage: () => {}, onBatch: () => {} })
+      const olderFeed = yield* Effect.provide(feedService, older);
+      const first = yield* olderFeed
+        .run(handlers)
         .pipe(Effect.exit, Effect.forkChild({ startImmediately: true }));
       for (let second = 0; second < 12; second++) {
         yield* settle;
         yield* TestClock.adjust("1 second");
       }
-      alive = false;
+      const newerFeed = yield* Effect.provide(feedService, newer);
+      const live = yield* newerFeed
+        .run(handlers)
+        .pipe(Effect.forkChild({ startImmediately: true }));
       for (let second = 0; second < 12; second++) {
         yield* settle;
         yield* TestClock.adjust("1 second");
       }
-      return yield* Fiber.join(fiber);
-    }).pipe(
-      Effect.provide(
-        GuestFleetFeed.pipe(
-          Layer.provide(Layer.succeed(StateStore, store)),
-          Layer.provide(Layer.succeed(AuthClient, auth)),
-          Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
-          Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))),
-          Layer.provideMerge(testClockAt(0)),
-        ),
-      ),
-    ),
+      const stopped = yield* Fiber.join(first);
+      const polledBefore = olderHttp.requests.length;
+      const retried = yield* olderFeed.run(handlers).pipe(Effect.exit);
+      yield* Fiber.interrupt(live);
+      return {
+        stopped,
+        retried,
+        olderPolledOnRetry: olderHttp.requests.length - polledBefore,
+        newerPolled: newerHttp.requests.length,
+      };
+    }).pipe(Effect.provide(testClockAt(0))),
   );
-  assert.equal(exit._tag, "Failure");
-  assert.match(String(exit.cause), /lost its state/);
+  assert.match(String(outcome.stopped), /superseded/);
+  assert.match(String(outcome.retried), /superseded/);
+  assert.equal(outcome.olderPolledOnRetry, 0);
+  assert.ok(outcome.newerPolled >= 2);
 });

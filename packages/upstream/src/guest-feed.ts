@@ -1,6 +1,6 @@
 import { Clock, Effect, Layer, Option, Semaphore } from "effect";
 import { HttpClient } from "effect/http";
-import { StateStore } from "@metro/core";
+import { ObjectStore, StateStore } from "@metro/core";
 import { AuthClient } from "./auth.js";
 import {
   LankaMetroConfig,
@@ -19,7 +19,7 @@ export const RETRY_AFTER_CAP_MS = 3_600_000;
 // Upstream allows each address three guest tokens in any hour.
 export const MINTS_PER_HOUR = 3;
 export const POOL_KEY = "guest-feed:pool";
-export const LEASE_KEY = "guest-feed:lease";
+export const LEASE_OBJECT = "control/guest-feed-lease.json";
 const HOUR_MS = 3_600_000;
 const TOKEN_MARGIN_MS = 60_000;
 const SNAPSHOT_TIMEOUT = "15 seconds";
@@ -32,6 +32,20 @@ type Egress = {
   guest: Guest | null;
   mints: number[];
   notBefore: number;
+};
+
+type Lease = { readonly generation: number; readonly run: string };
+
+const parseLease = (body: Uint8Array): Option.Option<Lease> => {
+  try {
+    const value = JSON.parse(new TextDecoder().decode(body)) as Lease;
+    return typeof value?.generation === "number" &&
+      typeof value.run === "string"
+      ? Option.some(value)
+      : Option.none();
+  } catch {
+    return Option.none();
+  }
 };
 
 type StoredEgress = Pick<Egress, "guest" | "mints" | "notBefore">;
@@ -57,6 +71,8 @@ export const GuestFleetFeed = Layer.effect(
     const auth = yield* AuthClient;
     const http = yield* HttpClient.HttpClient;
     const state = yield* StateStore;
+    const objects = yield* ObjectStore;
+    const generation = yield* Clock.currentTimeMillis;
     const reference = `${relayBase(eimskyBase, relay)}/fare-service/api/v1`;
 
     // Each address has its own hourly guest-token budget, so tokens, recent mints and rate limits are kept per address and outlive a restart.
@@ -69,6 +85,7 @@ export const GuestFleetFeed = Layer.effect(
       mints: [],
       notBefore: 0,
     }));
+    const build = crypto.randomUUID().slice(0, 8);
     let restored = false;
     let failures = 0;
     let notBefore = 0;
@@ -167,12 +184,16 @@ export const GuestFleetFeed = Layer.effect(
       }),
     );
 
-    const attempt = (handlers: FeedHandlers) =>
+    // A relay logs and strips the fi tag, so its access log shows which build and run each poll came from.
+    const attempt = (handlers: FeedHandlers, lease: string) =>
       Effect.gen(function* () {
         const healthy = yield* Effect.gen(function* () {
           const { egress, bearer } = yield* token;
+          const tag = Option.isSome(egress.relay)
+            ? `?fi=${build}.${lease.slice(0, 8)}`
+            : "";
           const response = yield* http.get(
-            `${egress.key}/ticketing-service/api/v1/fleet/snapshot`,
+            `${egress.key}/ticketing-service/api/v1/fleet/snapshot${tag}`,
             {
               headers: {
                 ...relayRequestHeaders(egress.relay),
@@ -225,29 +246,50 @@ export const GuestFleetFeed = Layer.effect(
         notBefore = now + wait;
       });
 
-    // A replaced instance's run can outlive it, so each run holds a lease and stops once a newer run takes it or storage is gone.
+    const readLease = objects
+      .get(LEASE_OBJECT)
+      .pipe(Effect.map(Option.flatMap(({ body }) => parseLease(body))));
+
+    // A replaced Durable Object keeps running and ticking against its own copy of storage, so the lease lives in the object store, which every instance sees alike, and the newest build holds it.
     const run = (handlers: FeedHandlers) =>
       Effect.gen(function* () {
         const lease = crypto.randomUUID();
-        yield* state.set(LEASE_KEY, lease);
         const superseded = new FeedError({
           message: "guest feed run superseded by a newer one",
         });
+        const held = yield* readLease;
+        if (Option.isSome(held) && held.value.generation > generation)
+          return yield* Effect.fail(superseded);
+        yield* objects.put(
+          LEASE_OBJECT,
+          new TextEncoder().encode(JSON.stringify({ generation, run: lease })),
+          { contentType: "application/json", cacheControl: "no-store" },
+        );
         return yield* Effect.forever(
           Effect.gen(function* () {
             const now = yield* Clock.currentTimeMillis;
             if (now < notBefore) yield* Effect.sleep(notBefore - now);
-            const holder = yield* state.get(LEASE_KEY);
-            if (Option.getOrUndefined(holder) !== lease)
+            const holder = yield* readLease.pipe(
+              Effect.catch((error) =>
+                Effect.as(
+                  Effect.logWarning(
+                    "guest feed lease read failed",
+                    error.message,
+                  ),
+                  Option.none<Lease>(),
+                ),
+              ),
+            );
+            if (Option.isSome(holder) && holder.value.run !== lease)
               return yield* Effect.fail(superseded);
-            yield* attempt(handlers);
+            yield* attempt(handlers, lease);
           }),
         );
       }).pipe(
-        Effect.catchTag("StateError", (error) =>
+        Effect.catchTag("StoreError", (error) =>
           Effect.fail(
             new FeedError({
-              message: `guest feed lost its state: ${error.message}`,
+              message: `guest feed lease not taken: ${error.message}`,
             }),
           ),
         ),
