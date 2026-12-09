@@ -94,24 +94,26 @@ flowchart LR
   Browser["Browser"]
   DuckDB["DuckDB"]
 
-  LMT -->|"login, live WebSocket"| Fleet
+  LMT -->|"guest token,<br/>protobuf fleet snapshot"| Fleet
   Fleet -->|"live + reference files,<br/>every position"| R2
   Fleet -->|"starts hourly"| Compactor
   Compactor -->|"Parquet + DuckDB catalog"| R2
-  Fleet -->|"live snapshot, session"| Worker
+  Fleet -->|"live snapshot"| Worker
   R2 -->|"reference files"| Worker
-  Worker -->|"journey search"| LMT
+  Worker -->|"network + timetable"| LMT
   Worker -->|"via CDN"| Browser
   R2 -->|"Parquet"| DuckDB
 ```
 
-- **One login, shared by everyone.** The operator's API needs a signed-in
-  account. A single **Fleet** Durable Object holds that session, the live GPS
-  WebSocket and the archive recorder, so visitors never log in.
+- **No account needed.** The operator now exposes an unauthenticated
+  `/public/network` and `/public/timetable`, and mints a short-lived guest token
+  for the protobuf fleet snapshot. A single **Fleet** Durable Object polls that
+  snapshot and records the archive; visitors never log in and no customer
+  session is stored.
 - **Publish, don't serve.** Live positions and reference data (routes, stops,
-  shapes, GTFS) are written to R2 as files and served through the CDN. Only
-  journey search runs per request. Readers cost almost nothing and never touch
-  the upstream.
+  shapes, GTFS) are written to R2 as files and served through the CDN. Journey
+  search runs per request over the published network and timetable. Readers
+  cost almost nothing and never touch the upstream.
 - **Runs anywhere.** The domain lives in plain Effect-TS packages with no
   Cloudflare or Node imports. `apps/cloudflare` wires them to Workers, Durable
   Objects and R2; `apps/node` wires the same packages to one Node process and
@@ -139,18 +141,16 @@ The example config replays a real recorded day of buses and reads routes and
 journeys from metro.manasa.ai, so you don't need an LMT-GO account. Routes
 answer a few seconds after start, once the first reference publish lands.
 
+For live data with no account, set `LIVE_FEED=guest` and `UPSTREAM=public` in
+`apps/node/.env`. The server mints a guest token, polls the protobuf fleet
+snapshot every 5 s, and reads routes, stops, places and timetables from the
+unauthenticated public API. The production host must be reachable from where
+the server runs; use `METRO_RELAY_URL` if it is not.
+
 `npm run dev` restarts the server on changes. For UI work, run
 `npm --prefix web run dev` (http://localhost:5173) next to it; Vite forwards
 `/api/*` to port 8789. Add `-- --host` to try it on a phone on the same
 network.
-
-### With your own login
-
-Set `LIVE_FEED=lankametro` and `UPSTREAM=lankametro` in `apps/node/.env`, plus
-`METRO_PHONE` and `OTP_SECRET` for an LMT-GO account of your own (register it
-in the official app). On start the server texts a login code to that phone;
-see [Logging in](#logging-in). Don't use the same account as another running
-server: a new login can end its session.
 
 ### Docker
 
@@ -219,8 +219,8 @@ the catalogs.
 ```
 packages/
   core/              domain: schemas, params, GTFS, archive rows, ports (no runtime imports)
-  upstream/          LMT-GO clients: login, live feed, reference reads, replay, proxy
-  fleet/             the Fleet: session, live snapshot, recorder, alerts
+  upstream/          LMT-GO clients: guest token, live feed, public reference, replay, proxy
+  fleet/             the Fleet: live snapshot, recorder, alerts
   publisher/         writes reference files and GTFS to the object store
   api/               HTTP routes: reference, journey, live, status, catalog
 apps/
@@ -260,9 +260,8 @@ Stop references accept a `stop_code` (e.g. `MMC-1`) or a stop UUID. Errors are
 Upstream data is served stale when a refresh fails, so the API keeps answering
 through an upstream outage.
 
-**Live positions.** The Fleet keeps one WebSocket open to the operator's GPS
-feed (the source the official tracker uses), which sends the whole fleet about
-every 5 s; a bus silent for 60 s is dropped. `success` reports whether the feed
+**Live positions.** The Fleet polls the operator's public fleet snapshot (the
+protobuf the official app reads, with a guest token) every 5 s; a bus silent for 60 s is dropped. `success` reports whether the feed
 is connected, so an empty list from a connected feed means no bus is
 reporting, not an outage. `age_ms` is how long ago the current positions
 arrived: polling `5000 − age_ms` later picks up the next update as it lands,
@@ -361,51 +360,43 @@ and `ARCHIVE_R2_ACCOUNT_ID`, `ARCHIVE_R2_ACCESS_KEY_ID` and
 `Range` from any origin so the browser shell can read it, and don't let your
 CDN cache 404s for `.parquet` files.
 
-### Logging in
+### Fleet admin and relay
 
-The operator's API needs a signed-in account for everything this app uses.
-The Fleet signs in with one account on behalf of every visitor, keeps the
-session in its state (`FLEET_STATE_PATH`, or Durable Object storage on
-Cloudflare) and renews it on its own.
+`GET /fleet/status` shows the feed state and archive backlog, and
+`POST /fleet/restart` restarts the Fleet instance so a deploy or a changed
+setting takes effect. Both need `Authorization: Bearer <FLEET_SECRET>`; with a
+wrong secret, or with `FLEET_SECRET` unset, they answer 404.
 
-When there is no session, or the operator rejects it, the Fleet stops
-refreshing, sends an alert to `ALERT_WEBHOOK_URL`, and texts a code to
-`METRO_PHONE` (at most every 10 minutes). Post the code back:
+The guest token lasts about 15 minutes and is renewed before it expires. When
+minting one or reading the snapshot fails, the feed backs off from 10 s up to a
+minute between attempts, so a rate limit (`GUEST_TOKEN_RATE_LIMITED`) is never
+hammered.
 
-```
-POST /fleet/otp
-Authorization: Bearer <OTP_SECRET>
-{"code":"123456"}
-```
-
-Replies: 200 accepted, 400 not a code or rejected, 409 no code pending, 404
-wrong secret or `OTP_SECRET` unset. `GET /fleet/status` with the same header
-shows the login and feed state. An iPhone Shortcuts automation on the phone
-(trigger: a message from `LMT-GO` containing "verification code", run
-immediately) can take the code with `(?<=is:\s)\d{6}` and post it, so the
-server recovers without a laptop. A refresh token you already have can seed
-the first session as `METRO_REFRESH_TOKEN`.
-
-Treat `apps/node/.env` and the Fleet's state file like a password: they act
-as the account that signed in. Both are gitignored.
+If the operator refuses calls coming from where the Fleet runs, point
+`METRO_RELAY_URL` at a small relay outside that network and give it the same
+`METRO_RELAY_SECRET`. The relay must forward only
+`/user-service/api/v1/auth/guest-token`, `/fare-service/api/v1/*` and
+`/ticketing-service/api/v1/fleet/snapshot`, and strip the secret before
+passing the call on.
 
 ### Configuration
 
 `apps/node/.env.example` lists every variable with its default. The main ones:
 
-| Variable                                  | Default                             | Purpose                                                       |
-| ----------------------------------------- | ----------------------------------- | ------------------------------------------------------------- |
-| `LIVE_FEED`                               | none (required)                     | `replay` a recorded day, or `lankametro` for the real feed    |
-| `UPSTREAM`                                | none (required)                     | `proxy` another instance's `/api`, or `lankametro`            |
-| `UPSTREAM_PROXY_URL`                      | none                                | the instance to proxy, e.g. `https://metro.manasa.ai`         |
-| `PUBLIC_DATA_URL`                         | none (required)                     | public URL of the data bucket, for the DuckDB catalog         |
-| `METRO_PHONE` / `OTP_SECRET`              | none (login code off)               | where login codes are texted, and the bearer for `/fleet/otp` |
-| `ALERT_WEBHOOK_URL`                       | none (log only)                     | where login alerts are POSTed, e.g. an ntfy topic             |
-| `DATA_DIR` / `FLEET_STATE_PATH`           | `.fleet-data` / `.fleet-state.json` | local storage and the Fleet's session                         |
-| `S3_ENDPOINT` / `S3_*` / `ARCHIVE_BUCKET` | unset (local files)                 | an S3-compatible bucket such as R2 instead of `DATA_DIR`      |
-| `HOST` / `PORT`                           | `127.0.0.1` / `8789`                | listen address; set `HOST=0.0.0.0` to accept other machines   |
-| `WEB_DIST`                                | `../../web/dist`                    | built UI served next to the API                               |
-| `OTEL_*`                                  | unset (no telemetry)                | traces, logs and metrics over OTLP                            |
+| Variable                                  | Default                             | Purpose                                                                                    |
+| ----------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------ |
+| `LIVE_FEED`                               | none (required)                     | `guest` for the public protobuf snapshot, or `replay` a recorded day                       |
+| `UPSTREAM`                                | none (required)                     | `public` for `/public/network` + `/public/timetable`, or `proxy` another instance's `/api` |
+| `UPSTREAM_PROXY_URL`                      | none                                | the instance to proxy, e.g. `https://metro.manasa.ai`                                      |
+| `PUBLIC_DATA_URL`                         | none (required)                     | public URL of the data bucket, for the DuckDB catalog                                      |
+| `FLEET_SECRET`                            | none (admin endpoints off)          | the bearer for `/fleet/status` and `/fleet/restart`                                        |
+| `METRO_RELAY_URL` / `METRO_RELAY_SECRET`  | none (call upstream directly)       | relay for the guest token, network and snapshot calls                                      |
+| `ALERT_WEBHOOK_URL`                       | none (log only)                     | where feed and archive alerts are POSTed, e.g. an ntfy topic                               |
+| `DATA_DIR` / `FLEET_STATE_PATH`           | `.fleet-data` / `.fleet-state.json` | local storage and the Fleet's state                                                        |
+| `S3_ENDPOINT` / `S3_*` / `ARCHIVE_BUCKET` | unset (local files)                 | an S3-compatible bucket such as R2 instead of `DATA_DIR`                                   |
+| `HOST` / `PORT`                           | `127.0.0.1` / `8789`                | listen address; set `HOST=0.0.0.0` to accept other machines                                |
+| `WEB_DIST`                                | `../../web/dist`                    | built UI served next to the API                                                            |
+| `OTEL_*`                                  | unset (no telemetry)                | traces, logs and metrics over OTLP                                                         |
 
 `VITE_GA_MEASUREMENT_ID` is read when building the UI, not by the server; see
 [Analytics](#analytics).

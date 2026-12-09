@@ -96,6 +96,15 @@ export interface LiveBus {
   current_capacity?: number;
   total_capacity?: number;
   timestamp?: number;
+  speed?: number;
+  trip_id?: string;
+  gps_age_s?: number;
+  accuracy?: number;
+  speed_accuracy?: number;
+  slot_id?: string;
+  last_stop?: number;
+  stop_id?: string;
+  at_stop?: boolean;
 }
 
 export function busKey(bus: LiveBus): string {

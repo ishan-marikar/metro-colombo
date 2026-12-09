@@ -1,21 +1,13 @@
 import { DurableObject } from "cloudflare:workers";
-import {
-  ConfigProvider,
-  Effect,
-  Layer,
-  ManagedRuntime,
-  Option,
-  Redacted,
-} from "effect";
+import { ConfigProvider, Effect, Layer, ManagedRuntime, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
-import { ObjectStore, Scheduler, Socket, StateStore } from "@metro/core";
+import { ObjectStore, Scheduler, StateStore } from "@metro/core";
 import {
   Fleet,
   type FleetShape,
   type FleetStatus,
   type LiveDocument,
   NtfyAlerts,
-  type SubmitOutcome,
 } from "@metro/fleet";
 import {
   type PublishReport,
@@ -23,19 +15,13 @@ import {
   type ReferencePublisherShape,
 } from "@metro/publisher";
 import {
-  AuthClient,
   LiveFeedFromConfig,
   ReferenceUpstreamFromConfig,
 } from "@metro/upstream";
 import type { CompactorRun } from "./compactor.js";
 import { compactorHourDue } from "./compactor-schedule.js";
 import type { Env } from "./env.js";
-import {
-  alarmScheduler,
-  doStateStore,
-  r2ObjectStore,
-  workerSocket,
-} from "./ports.js";
+import { alarmScheduler, doStateStore, r2ObjectStore } from "./ports.js";
 
 export const stringVars = (env: Record<string, unknown>) =>
   Object.fromEntries(
@@ -49,11 +35,9 @@ export const fleetLayer = (env: Env, state: DurableObjectState) => {
     Layer.succeed(ObjectStore, r2ObjectStore(env.ARCHIVE)),
     Layer.succeed(StateStore, doStateStore(state.storage)),
     Layer.succeed(Scheduler, alarmScheduler(state.storage)),
-    Layer.succeed(Socket, workerSocket),
   );
   const services = Layer.mergeAll(
     LiveFeedFromConfig,
-    AuthClient.layer,
     NtfyAlerts,
     ReferenceUpstreamFromConfig,
   ).pipe(Layer.provideMerge(ports), Layer.provideMerge(FetchHttpClient.layer));
@@ -141,21 +125,19 @@ export class FleetObject extends DurableObject<Env> {
     return this.use((fleet) => fleet.live);
   }
 
-  async submitCode(code: string): Promise<SubmitOutcome> {
-    return this.use((fleet) => fleet.submitCode(code));
+  // A deploy doesn't replace a running instance, so this is how new code and settings take effect.
+  // Aborting alone leaves the old feed polling and minting guest tokens from a detached instance, so it's stopped first.
+  async restart(): Promise<boolean> {
+    await this.runtime
+      .dispose()
+      .catch(() => console.log("fleet shutdown before restart failed"));
+    setTimeout(() => this.ctx.abort("restart"), 0);
+    return true;
   }
 
   async publishReferenceIfDue(): Promise<PublishReport | null> {
     return this.use((_fleet, publisher) =>
       Effect.map(publisher.runIfDue, Option.getOrNull),
-    );
-  }
-
-  async sessionToken(): Promise<string | null> {
-    return this.use((fleet) =>
-      Effect.map(fleet.token, (token) =>
-        Option.match(token, { onNone: () => null, onSome: Redacted.value }),
-      ),
     );
   }
 }

@@ -59,11 +59,7 @@ export const NtfyAlerts = Layer.effect(
   }),
 );
 
-export type Problem =
-  | "login"
-  | "feed_stale"
-  | "archive_failing"
-  | "reference_failing";
+export type Problem = "feed_stale" | "archive_failing" | "reference_failing";
 
 // No bus runs overnight, so a silent feed then is expected rather than a fault.
 export const QUIET_HOURS = { from: 23, until: 5 } as const;

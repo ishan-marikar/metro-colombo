@@ -4,7 +4,7 @@ import type { RouteCode } from "@metro/upstream";
 export const FRESH_FIX_MS = 60_000;
 export const FEED_QUIET_MS = 120_000;
 
-export type StaleReason = "login_needed" | "feed_down";
+export type StaleReason = "feed_down";
 
 export type LiveDocument = S.LiveFeed & {
   readonly stale: boolean;
@@ -53,10 +53,5 @@ export function liveDocument(input: {
 export const staleReason = (input: {
   readonly now: number;
   readonly lastBatchAt: number;
-  readonly loginNeeded: boolean;
 }): StaleReason | undefined =>
-  input.now - input.lastBatchAt <= FEED_QUIET_MS
-    ? undefined
-    : input.loginNeeded
-      ? "login_needed"
-      : "feed_down";
+  input.now - input.lastBatchAt <= FEED_QUIET_MS ? undefined : "feed_down";

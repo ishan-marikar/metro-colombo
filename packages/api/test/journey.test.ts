@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Effect, Logger, Layer, Option, Redacted } from "effect";
+import { Effect, type Layer } from "effect";
 import { JourneyRoutes } from "@metro/api";
 import { UpstreamError } from "@metro/upstream";
 import { harness, type HarnessOptions } from "./support/harness.ts";
@@ -13,7 +13,6 @@ const PLAN = {
   is_now: true,
   options: [{ duration: 12 }],
 };
-const SECRET = "webview-secret";
 const UUID_A = "cac3f318-8978-4ef4-b530-19919deadcb8";
 const UUID_B = "881f4119-2a64-414a-ba11-65424a857fe6";
 
@@ -22,47 +21,29 @@ const q = (from: string, to: string, date?: string) =>
 
 const journeySite = async (
   options: HarnessOptions & {
-    needsLogin?: boolean;
     fail?: UpstreamError;
     routes?: Layer.Layer<never, unknown, unknown>;
   } = {},
 ) => {
   const calls: Array<[string, string, string]> = [];
   let failure = options.fail;
-  const tokens: Array<string | undefined> = [];
-  let tokenCalls = 0;
   const h = await harness(options.routes ?? JourneyRoutes, {
     ...options,
     upstream: {
-      needsLogin: options.needsLogin ?? false,
-      journey: (token, from, to, date) =>
+      journey: (from, to, date) =>
         Effect.suspend(() => {
           calls.push([from, to, date]);
-          tokens.push(Option.getOrUndefined(Option.map(token, Redacted.value)));
           return failure
             ? Effect.fail(failure)
             : Effect.succeed({ ...PLAN, date });
         }),
     },
-    client: {
-      token: Effect.sync(() => {
-        tokenCalls++;
-        return Option.some(Redacted.make(SECRET));
-      }),
-    },
   });
   return {
     ...h,
     calls,
-    tokens,
-    tokenCalls: () => tokenCalls,
     failWith: (error: UpstreamError | undefined) => void (failure = error),
   };
-};
-
-const sleepersAppear = async (time: { pending: () => number }) => {
-  while (time.pending() === 0)
-    await new Promise((resolve) => setTimeout(resolve, 1));
 };
 
 const expectError = async (
@@ -174,88 +155,6 @@ test("an upstream 400 with a message is passed on, and any other failure is 502"
     502,
     '{"error":"transit data is temporarily unavailable"}',
   );
-});
-
-test("with a login the Fleet's token is used and never shown or logged; without one it isn't asked for", async () => {
-  const lines: string[] = [];
-  const logs = Logger.layer([
-    Logger.make(({ message }) => void lines.push(JSON.stringify(message))),
-  ]);
-  const authed = await journeySite({
-    routes: Layer.merge(JourneyRoutes, logs),
-    needsLogin: true,
-    fail: new UpstreamError({
-      message: "upstream answered HTTP 401",
-      status: 401,
-    }),
-  });
-  const response = await authed.get(q("KCR100", "KCR101"));
-  assert.doesNotMatch(await response.text(), new RegExp(SECRET));
-  assert.deepEqual(authed.tokens, [SECRET]);
-  assert.notEqual(lines.length, 0);
-  assert.equal(lines.filter((line) => line.includes(SECRET)).length, 0);
-  const open = await journeySite();
-  await open.get(q("KCR100", "KCR101"));
-  assert.equal(open.tokenCalls(), 0);
-  assert.deepEqual(open.tokens, [undefined]);
-});
-
-test("a token that never answers is given up on after 3 seconds and the plan goes out without a login", async () => {
-  const calls: Array<string | undefined> = [];
-  const h = await harness(JourneyRoutes, {
-    upstream: {
-      needsLogin: true,
-      journey: (token, _from, _to, date) =>
-        Effect.sync(() => {
-          calls.push(Option.getOrUndefined(Option.map(token, Redacted.value)));
-          return { ...PLAN, date };
-        }),
-    },
-    client: { token: Effect.never },
-  });
-  const pending = h.get(q("KCR100", "KCR101"));
-  await sleepersAppear(h.time);
-  assert.deepEqual(calls, []);
-  h.time.advance(3_000);
-  const response = await pending;
-  assert.equal(response.status, 200);
-  assert.deepEqual(calls, [undefined]);
-});
-
-test("a slow token read is abandoned after 3 seconds but never interrupted", async () => {
-  let started = 0;
-  let finished = 0;
-  let interrupted = 0;
-  let release!: () => void;
-  const done = new Promise<void>((resolve) => (release = resolve));
-  const tokens: Array<string | undefined> = [];
-  const h = await harness(JourneyRoutes, {
-    upstream: {
-      needsLogin: true,
-      journey: (token, _from, _to, date) =>
-        Effect.sync(() => {
-          tokens.push(Option.getOrUndefined(Option.map(token, Redacted.value)));
-          return { ...PLAN, date };
-        }),
-    },
-    client: {
-      token: Effect.gen(function* () {
-        started++;
-        yield* Effect.promise(() => done);
-        finished++;
-        return Option.some(Redacted.make(SECRET));
-      }).pipe(Effect.onInterrupt(() => Effect.sync(() => void interrupted++))),
-    },
-  });
-  const pending = h.get(q("KCR100", "KCR101"));
-  await sleepersAppear(h.time);
-  h.time.advance(3_000);
-  const response = await pending;
-  assert.equal(response.status, 200);
-  assert.deepEqual(tokens, [undefined]);
-  release();
-  await new Promise((resolve) => setTimeout(resolve, 20));
-  assert.deepEqual([started, finished, interrupted], [1, 1, 0]);
 });
 
 test("a stop list that can't be read is the fixed 502, not cached", async () => {

@@ -1,13 +1,8 @@
-import { ConfigProvider, Effect, Layer, Option, Redacted } from "effect";
+import { ConfigProvider, Effect, Layer } from "effect";
 import { FetchHttpClient, HttpRouter, HttpServerResponse } from "effect/http";
 import { SiteRoutes, UiIndex } from "@metro/api";
 import { EdgeCache, ObjectStore } from "@metro/core";
-import {
-  FleetClient,
-  type FleetStatus,
-  type LiveDocument,
-  type SubmitOutcome,
-} from "@metro/fleet";
+import { FleetClient, type FleetStatus, type LiveDocument } from "@metro/fleet";
 import { ReferenceUpstreamFromConfig } from "@metro/upstream";
 import type { Env } from "./env.js";
 import { stringVars } from "./fleet-object.js";
@@ -26,14 +21,8 @@ const fleetClient = (env: Env) =>
     live: Effect.promise(
       async () => (await fleetStub(env).live()) as LiveDocument,
     ),
-    submitCode: (code) =>
-      Effect.promise(
-        async () => (await fleetStub(env).submitCode(code)) as SubmitOutcome,
-      ),
-    token: Effect.promise(() => fleetStub(env).sessionToken()).pipe(
-      Effect.map((token) =>
-        token === null ? Option.none() : Option.some(Redacted.make(token)),
-      ),
+    restart: Effect.promise(
+      async () => (await fleetStub(env).restart()) as boolean,
     ),
   });
 

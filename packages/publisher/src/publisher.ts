@@ -28,11 +28,10 @@ import {
   VERSIONED_CACHE,
   versionedKey,
 } from "@metro/core";
-import { AlertBook, type AlertBookShape, Fleet } from "@metro/fleet";
+import { AlertBook, type AlertBookShape } from "@metro/fleet";
 import {
   ReferenceUpstream,
   type ReferenceUpstreamShape,
-  type Token,
   UpstreamError,
 } from "@metro/upstream";
 
@@ -53,7 +52,6 @@ export type PublisherDeps = {
   readonly store: ObjectStoreShape;
   readonly upstream: ReferenceUpstreamShape;
   readonly book: AlertBookShape;
-  readonly token: Effect.Effect<Token>;
 };
 
 export type ReferencePublisherShape = {
@@ -96,7 +94,6 @@ const firstOf = <A>(items: ReadonlyArray<A>, key: (item: A) => string) => {
 
 const fetchAll = (
   upstream: ReferenceUpstreamShape,
-  token: Token,
   colours: ReadonlyMap<string, string>,
 ) =>
   Effect.gen(function* () {
@@ -125,7 +122,7 @@ const fetchAll = (
 
     const [fetched, places, occasions] = yield* Effect.all(
       [
-        attempt(ReferenceName.routes, upstream.routes(token)),
+        attempt(ReferenceName.routes, upstream.routes),
         attempt(ReferenceName.places, upstream.places),
         attempt(ReferenceName.occasions, upstream.occasions),
       ],
@@ -152,11 +149,11 @@ const fetchAll = (
         Effect.gen(function* () {
           const stops = yield* attempt(
             ReferenceName.stops(route.code),
-            upstream.stops(token, route, direction),
+            upstream.stops(route, direction),
           );
           const geojson = yield* attempt(
             ReferenceName.path(route.code, direction.id),
-            upstream.geometry(token, route, direction),
+            upstream.geometry(route, direction),
           );
           const shape = Option.map(
             geojson,
@@ -259,7 +256,6 @@ export const makeReferencePublisher = ({
   store,
   upstream,
   book,
-  token,
 }: PublisherDeps) =>
   Effect.gen(function* () {
     const lock = yield* Semaphore.make(1);
@@ -329,11 +325,7 @@ export const makeReferencePublisher = ({
           route.color_hex === undefined ? [] : [[route.code, route.color_hex]],
         ),
       );
-      const { built, failed, routes, raw } = yield* fetchAll(
-        upstream,
-        yield* token,
-        colours,
-      );
+      const { built, failed, routes, raw } = yield* fetchAll(upstream, colours);
       if (
         failed.has(ReferenceName.occasions) &&
         !Object.hasOwn(before, ReferenceName.occasions)
@@ -455,10 +447,7 @@ export const makeReferencePublisher = ({
         );
         if (published) return false;
       }
-      // A run before the first login could only fail, and its status would hold off the next one for an hour.
-      if (!upstream.needsLogin || Option.isSome(yield* token)) return true;
-      yield* Effect.logInfo("reference publish waits for a session");
-      return false;
+      return true;
     });
 
     const logged = bounded.pipe(
@@ -490,12 +479,10 @@ export class ReferencePublisher extends Context.Service<
   static readonly layer = Layer.effect(
     ReferencePublisher,
     Effect.gen(function* () {
-      const fleet = yield* Fleet;
       return yield* makeReferencePublisher({
         store: yield* ObjectStore,
         upstream: yield* ReferenceUpstream,
         book: yield* AlertBook,
-        token: fleet.token,
       });
     }),
   );

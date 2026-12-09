@@ -11,28 +11,20 @@ import {
   writeFileSync,
 } from "node:fs";
 import { open } from "node:fs/promises";
-import { createServer } from "node:http";
-import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { Effect, Exit, Fiber, Redacted } from "effect";
 import { TestClock } from "effect/testing";
-import { type WebSocket, WebSocketServer } from "ws";
 import { fakeHttpClient, settle, testClockAt } from "@metro/core/testing";
 import { clockSuite } from "../../../packages/core/test/suites/clock.suite.ts";
 import { objectStoreSuite } from "../../../packages/core/test/suites/object-store.suite.ts";
 import { schedulerSuite } from "../../../packages/core/test/suites/scheduler.suite.ts";
-import {
-  type ServeSocket,
-  socketSuite,
-} from "../../../packages/core/test/suites/socket.suite.ts";
 import { stateStoreSuite } from "../../../packages/core/test/suites/state-store.suite.ts";
 import { fileObjectStore } from "../src/ports/file-object-store.ts";
 import { fileStateStore } from "../src/ports/file-state-store.ts";
 import { makeNodeTicker } from "../src/ports/node-ticker.ts";
 import { s3ObjectStore } from "../src/ports/s3-object-store.ts";
-import { wsSocket } from "../src/ports/ws-socket.ts";
 
 const temp = (prefix: string) => mkdtempSync(join(tmpdir(), prefix));
 
@@ -107,48 +99,6 @@ const fakeS3 = (bucket: string) => {
   });
 };
 
-const serveWs: ServeSocket = async (options = {}) => {
-  const server = createServer();
-  const sockets = new WebSocketServer({
-    server,
-    verifyClient: (_info, done) => done(!options.refuse, 401),
-  });
-  let headers: Record<string, string> = {};
-  let peer: WebSocket | undefined;
-  let resolveOpened!: () => void;
-  let resolveClosed!: () => void;
-  const opened = new Promise<void>((resolve) => (resolveOpened = resolve));
-  const clientClosed = new Promise<void>(
-    (resolve) => (resolveClosed = resolve),
-  );
-  sockets.on("connection", (socket, request) => {
-    peer = socket;
-    headers = Object.fromEntries(
-      Object.entries(request.headers).filter(
-        (entry): entry is [string, string] => typeof entry[1] === "string",
-      ),
-    );
-    socket.on("close", () => resolveClosed());
-    resolveOpened();
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
-  return {
-    url: `ws://127.0.0.1:${port}/ticketing-service/ws`,
-    upgradeHeaders: () => headers,
-    opened,
-    clientClosed,
-    send: (text) => peer?.send(text),
-    sendBinary: (bytes) => peer?.send(bytes),
-    close: () => peer?.close(1000, "bye"),
-    stop: () =>
-      new Promise<void>((resolve) => {
-        sockets.close();
-        server.close(() => resolve());
-      }),
-  };
-};
-
 const s3Settings = {
   endpoint: "https://s3.test",
   bucket: "metro-data-staging",
@@ -169,7 +119,6 @@ stateStoreSuite(test, "file", (body) => {
 schedulerSuite(test, "node ticker", async (body) =>
   body((await Effect.runPromise(makeNodeTicker)).scheduler),
 );
-socketSuite(test, "ws", wsSocket, serveWs);
 clockSuite(test, "node");
 
 test("the state file is readable only by its owner", async () => {
@@ -295,31 +244,6 @@ test("an S3 failure names neither the credentials nor the signature", async () =
   assert.ok(signature);
   for (const leak of ["AKIDSTAGINGKEY", "staging-secret-value", signature])
     assert.ok(!shown.includes(leak), `leaked ${leak}`);
-});
-
-test("a socket error never shows the URL or its token", async () => {
-  const server = createServer((_request, response) => {
-    response.writeHead(302, { location: "ws://127.0.0.1:1/elsewhere" });
-    response.end();
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
-  for (const url of [
-    `ws://127.0.0.1:${port}/ticketing-service/ws?token=secret-token`,
-    "not a url ?token=secret-token",
-  ]) {
-    const exit = await Effect.runPromise(
-      Effect.exit(wsSocket.connect(url, {}, () => {})),
-    );
-    assert.ok(Exit.isFailure(exit));
-    const shown = String(exit.cause);
-    assert.match(shown, /SocketError/);
-    assert.ok(
-      !shown.includes("secret-token") && !shown.includes("127.0.0.1"),
-      shown,
-    );
-  }
-  await new Promise<void>((resolve) => server.close(() => resolve()));
 });
 
 test("the node ticker runs a tick when its wake-up is due", async () => {

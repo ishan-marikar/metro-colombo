@@ -90,7 +90,7 @@ test("the Node app serves the Fleet's status behind the secret and stops on SIGT
         DATA_DIR: join(dir, "data"),
         FLEET_STATE_PATH: join(dir, "state.json"),
         PORT: String(port),
-        OTP_SECRET: "smoke-secret",
+        FLEET_SECRET: "smoke-secret",
       },
       stdio: "ignore",
     },
@@ -108,8 +108,8 @@ test("the Node app serves the Fleet's status behind the secret and stops on SIGT
     }
     assert.ok(status?.ok, "the app never answered");
     assert.equal(
-      ((await status.json()) as { login: string }).login,
-      "not_used",
+      ((await status.json()) as { feed: string }).feed !== undefined,
+      true,
     );
     assert.equal(
       (await fetch(`http://127.0.0.1:${port}/fleet/status`)).status,

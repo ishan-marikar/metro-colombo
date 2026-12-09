@@ -1,23 +1,28 @@
 import { type Config, Effect, Layer } from "effect";
 import type { HttpClient } from "effect/http";
-import type { ObjectStore, Socket } from "@metro/core";
+import type { ObjectStore, StateStore } from "@metro/core";
+import { AuthClient } from "./auth.js";
 import { LiveFeedConfig, UpstreamKindConfig } from "./config.js";
-import { LankaMetroReference } from "./lankametro-reference.js";
-import { type FeedError, LankaMetroFeed, type LiveFeed } from "./live-feed.js";
+import { GuestFleetFeed } from "./guest-feed.js";
+import { type FeedError, type LiveFeed } from "./live-feed.js";
 import { ProxyUpstream } from "./proxy.js";
+import { PublicReference } from "./public-reference.js";
 import type { ReferenceUpstream } from "./reference.js";
 import { ReplayFeed } from "./replay.js";
 
 type FeedLayer = Layer.Layer<
   LiveFeed,
   Config.ConfigError | FeedError,
-  ObjectStore | Socket | HttpClient.HttpClient
+  ObjectStore | StateStore | HttpClient.HttpClient
 >;
 
 export const LiveFeedFromConfig: FeedLayer = Layer.unwrap(
   Effect.gen(function* () {
+    const kind = yield* LiveFeedConfig;
     const layer: FeedLayer =
-      (yield* LiveFeedConfig) === "replay" ? ReplayFeed : LankaMetroFeed;
+      kind === "replay"
+        ? ReplayFeed
+        : GuestFleetFeed.pipe(Layer.provide(AuthClient.layer));
     return layer;
   }),
 );
@@ -30,10 +35,7 @@ type ReferenceLayer = Layer.Layer<
 
 export const ReferenceUpstreamFromConfig: ReferenceLayer = Layer.unwrap(
   Effect.gen(function* () {
-    const layer: ReferenceLayer =
-      (yield* UpstreamKindConfig) === "proxy"
-        ? ProxyUpstream
-        : LankaMetroReference;
-    return layer;
+    const kind = yield* UpstreamKindConfig;
+    return kind === "proxy" ? ProxyUpstream : PublicReference;
   }),
 );

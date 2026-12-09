@@ -14,7 +14,7 @@ import { emptyArchive, testEnv } from "./env.ts";
 const DAY = "2026-10-11";
 const HOUR_MS = 3_600_000;
 const fleet = () => testEnv.FLEET.get(testEnv.FLEET.idFromName("fleet"));
-type Status = { login: string; feed: string };
+type Status = { feed: string };
 
 const waitFor = async (ready: () => Promise<boolean>) => {
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -49,7 +49,6 @@ test("alarms replay the archived hour into live.json and vehicles.pb", async () 
   );
 
   const stub = fleet();
-  expect(((await stub.status()) as Status).login).toBe("not_used");
   expect(await runDurableObjectAlarm(stub)).toBe(true);
   await waitFor(
     async () => ((await stub.status()) as Status).feed === "connected",
@@ -71,29 +70,27 @@ test("alarms replay the archived hour into live.json and vehicles.pb", async () 
 });
 
 test("the Worker hides the Fleet's endpoints without the secret and forwards them with it", async () => {
-  const post = (authorization?: string) =>
+  const status = (authorization?: string) =>
     worker.fetch(
-      new Request("https://metro-staging.test/fleet/otp", {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          ...(authorization ? { authorization } : {}),
-        },
-        body: JSON.stringify({ code: "123456" }),
+      new Request("https://metro-staging.test/fleet/status", {
+        headers: authorization ? { authorization } : {},
       }),
       testEnv as never,
     );
-  expect((await post()).status).toBe(404);
-  expect((await post("Bearer wrong")).status).toBe(404);
-  expect((await post(`Bearer ${testEnv.OTP_SECRET}`)).status).toBe(409);
-  const status = await worker.fetch(
-    new Request("https://metro-staging.test/fleet/status", {
-      headers: { authorization: `Bearer ${testEnv.OTP_SECRET}` },
+  expect((await status()).status).toBe(404);
+  expect((await status("Bearer wrong")).status).toBe(404);
+  const ok = await status(`Bearer ${testEnv.FLEET_SECRET}`);
+  expect(ok.status).toBe(200);
+  expect(((await ok.json()) as Status).feed).toBeDefined();
+  const otp = await worker.fetch(
+    new Request("https://metro-staging.test/fleet/otp", {
+      method: "POST",
+      headers: { authorization: `Bearer ${testEnv.FLEET_SECRET}` },
+      body: JSON.stringify({ code: "123456" }),
     }),
     testEnv as never,
   );
-  expect(status.status).toBe(200);
-  expect(((await status.json()) as Status).login).toBe("not_used");
+  expect(otp.status).toBe(404);
 });
 
 test("the staging Worker writes only to the staging bucket, on workers.dev, replaying, with no seed token", () => {
@@ -134,9 +131,11 @@ test("the production env is metro on metro.manasa.ai, recording live data into m
   expect(production.durable_objects).toEqual(config.durable_objects);
   expect(production.migrations).toEqual(config.migrations);
   expect(production.vars).toEqual({
-    LIVE_FEED: "lankametro",
+    LIVE_FEED: "guest",
     FLEET_INSTANCE: "fleet",
-    UPSTREAM: "lankametro",
+    UPSTREAM: "public",
+    METRO_RELAY_URL:
+      "https://129-212-230-139.sslip.io,https://143-198-207-117.sslip.io",
     PUBLIC_DATA_URL: "https://data.metro.manasa.ai",
     ARCHIVE_ROOT: "r2://metro-data",
   });
@@ -194,8 +193,4 @@ test("the Fleet's alarm runs the publisher", async () => {
     return instance.publishing;
   });
   expect(report?.failed).toEqual(["occasions", "places", "routes"]);
-});
-
-test("a replaying Fleet hands out no session token", async () => {
-  expect(await fleet().sessionToken()).toBeNull();
 });

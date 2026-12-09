@@ -39,7 +39,7 @@ test("the container gets the archive settings and the three secrets, and nothing
     ARCHIVE_R2_ACCESS_KEY_ID: "id",
     ARCHIVE_R2_SECRET_ACCESS_KEY: "secret",
     ARCHIVE_R2_ACCOUNT_ID: "account",
-    OTP_SECRET: "otp",
+    FLEET_SECRET: "fleet",
   };
   expect(compactorEnv(env)).toEqual({
     ARCHIVE_ROOT: "r2://metro-data-test",
@@ -96,4 +96,19 @@ test("the Fleet starts the compactor once per Colombo hour, from minute 7, and r
   );
   expect(await startAt("2099-01-01T10:50:00")).toBeNull();
   expect(await startAt("2099-01-01T11:07:00")).not.toBeNull();
+});
+
+test("a restart stops the old instance's feed before the object is replaced", async () => {
+  const stub = testEnv.FLEET.get(
+    testEnv.FLEET.idFromName(`restart-${crypto.randomUUID()}`),
+  );
+  const stopped = await runInDurableObject(stub, async (instance) => {
+    await instance.ensureRunning();
+    await instance.restart();
+    return instance.status().then(
+      () => false,
+      () => true,
+    );
+  }).catch(() => true);
+  expect(stopped).toBe(true);
 });

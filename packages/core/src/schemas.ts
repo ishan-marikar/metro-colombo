@@ -61,6 +61,16 @@ export const LiveBus = Schema.Struct({
   current_capacity: Schema.optional(Schema.Number),
   total_capacity: Schema.optional(Schema.Number),
   timestamp: Schema.optional(Schema.Number),
+  // Metres per second, whole numbers, as the fleet sends it.
+  speed: Schema.optional(Schema.Number),
+  trip_id: Schema.optional(Schema.String),
+  gps_age_s: Schema.optional(Schema.Number),
+  accuracy: Schema.optional(Schema.Number),
+  speed_accuracy: Schema.optional(Schema.Number),
+  slot_id: Schema.optional(Schema.String),
+  last_stop: Schema.optional(Schema.Number),
+  stop_id: Schema.optional(Schema.String),
+  at_stop: Schema.optional(Schema.Boolean),
 });
 
 export const LiveFeed = Schema.Struct({

@@ -1,6 +1,6 @@
 # apps/cloudflare
 
-The production home of metro.manasa.ai: one Worker that serves the site and the API, the **Fleet** Durable Object that holds the upstream login and the live feed, and the **Compactor** Durable Object that runs the archive compactor in a container. The domain code lives in `packages/`; this folder wires it to Workers, Durable Objects and R2.
+The production home of metro.manasa.ai: one Worker that serves the site and the API, the **Fleet** Durable Object that polls the live feed with a guest token, and the **Compactor** Durable Object that runs the archive compactor in a container. The domain code lives in `packages/`; this folder wires it to Workers, Durable Objects and R2.
 
 ## Setup
 
@@ -20,13 +20,13 @@ Wrangler warns when no `--env` is given, because there are two environments; `--
 
 ## Environments
 
-|                     | Staging (default)                      | Production (`--env production`)   |
-| ------------------- | -------------------------------------- | --------------------------------- |
-| Worker              | `metro-staging`, on `workers.dev`      | `metro`, on `metro.manasa.ai/*`   |
-| `ARCHIVE` bucket    | `metro-data-staging`                   | `metro-data`                      |
-| Live feed           | replays a recorded day (`REPLAY_DATE`) | logs in and records the real feed |
-| Routes and journeys | proxied from `https://metro.manasa.ai` | read from Lanka Metro directly    |
-| `ARCHIVE_ROOT`      | `r2://metro-data-staging`              | `r2://metro-data`                 |
+|                     | Staging (default)                      | Production (`--env production`)                          |
+| ------------------- | -------------------------------------- | -------------------------------------------------------- |
+| Worker              | `metro-staging`, on `workers.dev`      | `metro`, on `metro.manasa.ai/*`                          |
+| `ARCHIVE` bucket    | `metro-data-staging`                   | `metro-data`                                             |
+| Live feed           | replays a recorded day (`REPLAY_DATE`) | `LIVE_FEED=guest`: polls and records the public snapshot |
+| Routes and journeys | proxied from `https://metro.manasa.ai` | `UPSTREAM=public`: Lanka Metro's public network          |
+| `ARCHIVE_ROOT`      | `r2://metro-data-staging`              | `r2://metro-data`                                        |
 
 Production can't proxy to `https://metro.manasa.ai`, because that's itself. Wrangler warns that `REPLAY_DATE`, `REPLAY_SPEED` and `UPSTREAM_PROXY_URL` are missing from `env.production.vars`; they are left out on purpose. Everything else (the Durable Object bindings and migrations, the container, the assets and `PUBLIC_DATA_URL`) is the same in both.
 
@@ -42,14 +42,13 @@ The workflow needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE
 
 Secrets never go in the config. Set them per environment with `./node_modules/.bin/wrangler secret put <NAME> --env production`.
 
-| Secret                         | Used by   | Without it                                        |
-| ------------------------------ | --------- | ------------------------------------------------- |
-| `METRO_PHONE`                  | Fleet     | no login code can be texted when the session dies |
-| `OTP_SECRET`                   | Fleet     | `POST /fleet/otp` is off                          |
-| `ALERT_WEBHOOK_URL`            | Fleet     | login alerts are only logged                      |
-| `ARCHIVE_R2_ACCESS_KEY_ID`     | Compactor | the compactor doesn't start (it needs all three)  |
-| `ARCHIVE_R2_SECRET_ACCESS_KEY` | Compactor |                                                   |
-| `ARCHIVE_R2_ACCOUNT_ID`        | Compactor |                                                   |
+| Secret                         | Used by   | Without it                                       |
+| ------------------------------ | --------- | ------------------------------------------------ |
+| `FLEET_SECRET`                 | Fleet     | `/fleet/status` and `/fleet/restart` are off     |
+| `ALERT_WEBHOOK_URL`            | Fleet     | feed and archive alerts are only logged          |
+| `ARCHIVE_R2_ACCESS_KEY_ID`     | Compactor | the compactor doesn't start (it needs all three) |
+| `ARCHIVE_R2_SECRET_ACCESS_KEY` | Compactor |                                                  |
+| `ARCHIVE_R2_ACCOUNT_ID`        | Compactor |                                                  |
 
 ## Scheduling
 

@@ -11,6 +11,15 @@ export type RecordedFix = {
   readonly current_capacity?: number;
   readonly total_capacity?: number;
   readonly timestamp?: number;
+  readonly speed?: number;
+  readonly trip_id?: string;
+  readonly gps_age_s?: number;
+  readonly accuracy?: number;
+  readonly speed_accuracy?: number;
+  readonly slot_id?: string;
+  readonly last_stop?: number;
+  readonly stop_id?: string;
+  readonly at_stop?: boolean;
 };
 
 export type ArchiveRow = {
@@ -26,6 +35,15 @@ export type ArchiveRow = {
   readonly capacity?: number;
   readonly reported_at?: number;
   readonly received_at: number;
+  readonly speed?: number;
+  readonly trip_id?: string;
+  readonly gps_age_s?: number;
+  readonly accuracy?: number;
+  readonly speed_accuracy?: number;
+  readonly slot_id?: string;
+  readonly last_stop?: number;
+  readonly stop_id?: string;
+  readonly at_stop?: boolean;
 };
 
 export const optional = <K extends string, V>(key: K, value: V | undefined) =>
@@ -45,6 +63,15 @@ export function toArchiveRow(fix: RecordedFix): ArchiveRow {
     ...optional("capacity", fix.total_capacity),
     ...optional("reported_at", fix.timestamp),
     received_at: fix.receivedAt,
+    ...optional("speed", fix.speed),
+    ...optional("trip_id", fix.trip_id),
+    ...optional("gps_age_s", fix.gps_age_s),
+    ...optional("accuracy", fix.accuracy),
+    ...optional("speed_accuracy", fix.speed_accuracy),
+    ...optional("slot_id", fix.slot_id),
+    ...optional("last_stop", fix.last_stop),
+    ...optional("stop_id", fix.stop_id),
+    ...optional("at_stop", fix.at_stop),
   };
 }
 

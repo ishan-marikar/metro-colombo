@@ -56,22 +56,6 @@ export class StateStore extends Context.Service<StateStore, StateStoreShape>()(
   "metro/StateStore",
 ) {}
 
-export class SocketError extends Data.TaggedError("SocketError")<{
-  readonly message: string;
-}> {}
-
-export type SocketShape = {
-  readonly connect: (
-    url: string,
-    headers: Readonly<Record<string, string>>,
-    onText: (text: string) => void,
-  ) => Effect.Effect<void, SocketError>;
-};
-
-export class Socket extends Context.Service<Socket, SocketShape>()(
-  "metro/Socket",
-) {}
-
 export type SchedulerShape = {
   readonly wakeAfter: (ms: number) => Effect.Effect<void>;
   readonly next: Effect.Effect<Option.Option<number>>;

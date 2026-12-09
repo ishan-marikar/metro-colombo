@@ -82,12 +82,12 @@ test("resolving a problem that never alerted sends nothing", async () => {
 test("the book survives a restart", async () => {
   const backing = new Map<string, string>();
   const alerts = recordingAlerts();
-  await withBook(backing, alerts, T0, (book) => book.raise("login", down));
+  await withBook(backing, alerts, T0, (book) => book.raise("feed_stale", down));
   const open = await withBook(backing, alerts, T0 + 10 * MINUTE, (book) =>
-    Effect.andThen(book.raise("login", down), book.open),
+    Effect.andThen(book.raise("feed_stale", down), book.open),
   );
   assert.equal(alerts.sent.length, 1);
-  assert.deepEqual(open, ["login"]);
+  assert.deepEqual(open, ["feed_stale"]);
 });
 
 test("two raises at once for one problem send once", async () => {
@@ -99,9 +99,12 @@ test("two raises at once for one problem send once", async () => {
     },
   };
   await withBook(new Map(), slow, T0, (book) =>
-    Effect.all([book.raise("login", down), book.raise("login", down)], {
-      concurrency: "unbounded",
-    }),
+    Effect.all(
+      [book.raise("feed_stale", down), book.raise("feed_stale", down)],
+      {
+        concurrency: "unbounded",
+      },
+    ),
   );
   assert.equal(alerts.sent.length, 1);
 });

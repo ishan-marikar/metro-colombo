@@ -32,6 +32,15 @@ COLUMNS = {
     "capacity": "INTEGER",
     "reported_at": "BIGINT",
     "received_at": "BIGINT",
+    "speed": "INTEGER",
+    "trip_id": "VARCHAR",
+    "gps_age_s": "INTEGER",
+    "accuracy": "INTEGER",
+    "speed_accuracy": "INTEGER",
+    "slot_id": "VARCHAR",
+    "last_stop": "INTEGER",
+    "stop_id": "VARCHAR",
+    "at_stop": "BOOLEAN",
 }
 COLUMNS_SQL = "{" + ", ".join(f"'{k}': '{v}'" for k, v in COLUMNS.items()) + "}"
 # Colombo wall-clock time without time-zone functions, which DuckDB in the browser lacks; Sri Lanka has no daylight saving.

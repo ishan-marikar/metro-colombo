@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Effect, Fiber, Option, Redacted } from "effect";
+import { Effect, Fiber, Option } from "effect";
 import { TestClock } from "effect/testing";
 import {
   FALLBACK_OCCASIONS,
@@ -95,11 +95,9 @@ const OCCASIONS = [
 const fakeUpstream = () => {
   const failing = new Set<string>();
   const hanging = new Set<string>();
-  const tokens: Array<string | undefined> = [];
   const fake = {
     failing,
     hanging,
-    tokens,
     onHang: () => {},
     slow: false,
     inFlight: 0,
@@ -142,25 +140,15 @@ const fakeUpstream = () => {
       );
     });
   const upstream: ReferenceUpstreamShape = {
-    needsLogin: true,
-    routes: (token) =>
-      Effect.andThen(
-        Effect.sync(
-          () =>
-            void tokens.push(
-              Option.getOrUndefined(Option.map(token, Redacted.value)),
-            ),
-        ),
-        answer("routes", () => fake.data.routes),
-      ),
-    stops: (_token, route, direction) =>
+    routes: answer("routes", () => fake.data.routes),
+    stops: (route, direction) =>
       perDirection(
         answer(
           `stops/${route.code}/${direction.id}`,
           () => fake.data.stops[direction.id],
         ),
       ),
-    geometry: (_token, route, direction) =>
+    geometry: (route, direction) =>
       perDirection(
         answer(`paths/${route.code}/${direction.id}`, () =>
           line(fake.lines[direction.id] ?? 79.86),
@@ -195,9 +183,6 @@ const flaky = (inner: ObjectStoreShape) => {
 };
 
 const setup = () => {
-  let session: Option.Option<Redacted.Redacted<string>> = Option.some(
-    Redacted.make("webview-1"),
-  );
   const storage = flaky(memoryObjectStore());
   const objects = spyObjectStore(storage.store);
   const fake = fakeUpstream();
@@ -214,14 +199,8 @@ const setup = () => {
       store: objects.store,
       upstream: fake.upstream,
       book,
-      token: Effect.sync(() => session),
     }),
   );
-  const signIn = (signedIn: boolean) => {
-    session = signedIn
-      ? Option.some(Redacted.make("webview-1"))
-      : Option.none();
-  };
   const at = <A>(ms: number, effect: Effect.Effect<A>) =>
     Effect.runPromise(effect.pipe(Effect.provide(testClockAt(ms))));
   const read = async (key: string) => {
@@ -247,7 +226,6 @@ const setup = () => {
     manifest,
     file,
     putsSince,
-    signIn,
   };
 };
 
@@ -288,7 +266,6 @@ test("a first run writes every file under a versioned name, then the manifest, t
     consecutive_failures: 0,
     last_success_at: T0,
   });
-  assert.deepEqual(h.fake.tokens, ["webview-1"]);
 });
 
 test("the files hold what production serves", async () => {
@@ -464,16 +441,6 @@ test("runIfDue runs with no status, waits 55 minutes, and doesn't wait on a stat
   assert.ok(Option.isNone(await h.at(T0 + 54 * MINUTE, h.publisher.runIfDue)));
   assert.ok(Option.isSome(await h.at(T0 + 55 * MINUTE, h.publisher.runIfDue)));
   assert.ok(Option.isSome(await h.at(T0 - 10 * HOUR, h.publisher.runIfDue)));
-});
-
-test("before the first login a due run waits without writing anything, and runs once signed in", async () => {
-  const h = setup();
-  h.signIn(false);
-  assert.ok(Option.isNone(await h.at(T0, h.publisher.runIfDue)));
-  assert.deepEqual(h.putsSince(0), []);
-  h.signIn(true);
-  assert.ok(Option.isSome(await h.at(T0 + 5 * MINUTE, h.publisher.runIfDue)));
-  await h.manifest();
 });
 
 test("a failed run with nothing published stays due", async () => {

@@ -11,4 +11,13 @@ export const ARCHIVE_COLUMNS = [
   ["capacity", "INTEGER"],
   ["reported_at", "BIGINT"],
   ["received_at", "BIGINT"],
+  ["speed", "INTEGER"],
+  ["trip_id", "VARCHAR"],
+  ["gps_age_s", "INTEGER"],
+  ["accuracy", "INTEGER"],
+  ["speed_accuracy", "INTEGER"],
+  ["slot_id", "VARCHAR"],
+  ["last_stop", "INTEGER"],
+  ["stop_id", "VARCHAR"],
+  ["at_stop", "BOOLEAN"],
 ] as const satisfies ReadonlyArray<readonly [string, string]>;

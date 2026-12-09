@@ -85,7 +85,7 @@ export const ReplayFeed = Layer.effect(
         ),
       );
 
-    const run = (_token: unknown, handlers: FeedHandlers) =>
+    const run = (handlers: FeedHandlers) =>
       Effect.gen(function* () {
         let hour = -1;
         let rows: ArchiveRow[] = [];
@@ -143,6 +143,6 @@ export const ReplayFeed = Layer.effect(
         ),
       );
 
-    return LiveFeed.of({ needsLogin: false, run, routes });
+    return LiveFeed.of({ run, routes });
   }),
 );

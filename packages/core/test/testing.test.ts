@@ -1,56 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Effect, Exit, Fiber, Option } from "effect";
+import { Effect, Exit, Option } from "effect";
 import { HttpBody, HttpClientRequest } from "effect/http";
 import {
   fakeHttpClient,
   memoryObjectStore,
   recordingAlerts,
-  scriptedSocket,
   settle,
   spyObjectStore,
 } from "@metro/core/testing";
 
 const bytes = (text: string) => new TextEncoder().encode(text);
-
-test("scriptedSocket: connect ends normally when the connection closes", async () => {
-  const { socket, connections } = scriptedSocket();
-  const received: string[] = [];
-  const session = Effect.runPromise(
-    socket.connect("wss://x", { a: "b" }, (text) => void received.push(text)),
-  );
-  await Effect.runPromise(settle);
-  const [connection] = connections;
-  assert.ok(connection?.isOpen());
-  assert.equal(connection.url, "wss://x");
-  assert.deepEqual(connection.headers, { a: "b" });
-  connection.send("hi");
-  connection.close();
-  connection.send("late");
-  await session;
-  assert.deepEqual(received, ["hi"]);
-  assert.equal(connection.isOpen(), false);
-});
-
-test("scriptedSocket: a refused connect fails with SocketError", async () => {
-  const { socket, connections, setRefuse } = scriptedSocket();
-  setRefuse(true);
-  const exit = await Effect.runPromise(
-    Effect.exit(socket.connect("wss://x", {}, () => {})),
-  );
-  assert.ok(Exit.isFailure(exit));
-  assert.match(String(exit.cause), /SocketError/);
-  assert.equal(connections.length, 0);
-});
-
-test("scriptedSocket: interrupting the session closes the connection", async () => {
-  const { socket, connections } = scriptedSocket();
-  const fiber = Effect.runFork(socket.connect("wss://x", {}, () => {}));
-  await Effect.runPromise(settle);
-  assert.equal(connections[0]?.isOpen(), true);
-  await Effect.runPromise(Fiber.interrupt(fiber));
-  assert.equal(connections[0]?.isOpen(), false);
-});
 
 test("fakeHttpClient: captures the request and replies with json", async () => {
   const { client, requests } = fakeHttpClient(() => ({

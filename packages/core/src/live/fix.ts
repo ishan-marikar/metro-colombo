@@ -10,19 +10,30 @@ const finite = (value: unknown): number | undefined =>
   Predicate.isNumber(value) && Number.isFinite(value) ? value : undefined;
 const nonEmpty = (value: unknown): string | undefined =>
   Predicate.isString(value) && value.length > 0 ? value : undefined;
+const bool = (value: unknown): boolean | undefined =>
+  Predicate.isBoolean(value) ? value : undefined;
 
 const OPTIONAL_TEXT = [
   "route_code",
   "route_id",
   "direction_id",
   "registration_number",
+  "trip_id",
+  "slot_id",
+  "stop_id",
 ] as const;
 const OPTIONAL_NUMBERS = [
   "heading",
   "current_capacity",
   "total_capacity",
   "timestamp",
+  "speed",
+  "gps_age_s",
+  "accuracy",
+  "speed_accuracy",
+  "last_stop",
 ] as const;
+const OPTIONAL_BOOL = ["at_stop"] as const;
 
 export function toFix(input: unknown, receivedAt: number): Fix | undefined {
   if (!Predicate.isObject(input)) return undefined;
@@ -48,6 +59,10 @@ export function toFix(input: unknown, receivedAt: number): Fix | undefined {
   }
   for (const key of OPTIONAL_NUMBERS) {
     const value = finite(bus[key]);
+    if (value !== undefined) fix[key] = value;
+  }
+  for (const key of OPTIONAL_BOOL) {
+    const value = bool(bus[key]);
     if (value !== undefined) fix[key] = value;
   }
   return fix;

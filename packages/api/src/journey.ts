@@ -1,4 +1,4 @@
-import { Clock, Effect, Fiber, Layer, Option, Schema } from "effect";
+import { Clock, Effect, Layer, Option, Schema } from "effect";
 import { HttpRouter, HttpServerRequest } from "effect/http";
 import {
   colomboDay,
@@ -9,14 +9,12 @@ import {
   ReferenceName,
   StopIdsFile,
 } from "@metro/core";
-import { FleetClient } from "@metro/fleet";
 import { ReferenceUpstream } from "@metro/upstream";
 import { type ReferenceMissing, ReferenceReader } from "./reader.js";
 import { BadRequest, CACHE, respond } from "./responses.js";
 
 export const JOURNEY_TTL_SECONDS = 60;
 export const JOURNEY_STALE_TTL_SECONDS = JOURNEY_TTL_SECONDS + 120;
-const TOKEN_TIMEOUT = "3 seconds";
 
 const JourneyQuery = Schema.Struct({
   from: Schema.NonEmptyString,
@@ -28,18 +26,8 @@ export const JourneyRoutes = Layer.unwrap(
   Effect.gen(function* () {
     const reader = yield* ReferenceReader;
     const upstream = yield* ReferenceUpstream;
-    const client = yield* FleetClient;
     const cache = yield* EdgeCache;
     const clock = yield* Clock.Clock;
-    const token = upstream.needsLogin
-      ? client.token.pipe(
-          Effect.forkDetach,
-          Effect.flatMap(Fiber.join),
-          Effect.timeoutOption(TOKEN_TIMEOUT),
-          Effect.map(Option.flatten),
-          Effect.provideService(Clock.Clock, clock),
-        )
-      : Effect.succeed(Option.none());
     const utf8 = new TextEncoder();
     const decoder = new TextDecoder();
 
@@ -84,22 +72,20 @@ export const JourneyRoutes = Layer.unwrap(
         );
       const cached = yield* kept(key);
       if (Option.isSome(cached)) return cached.value;
-      const searched = yield* upstream
-        .journey(yield* token, from, to, date)
-        .pipe(
-          Effect.map((plan) => ({ plan, fresh: true })),
-          Effect.catchIf(
-            (error) => error.status === 400 && error.detail !== undefined,
-            (error) => Effect.fail(new BadRequest({ message: error.detail! })),
+      const searched = yield* upstream.journey(from, to, date).pipe(
+        Effect.map((plan) => ({ plan, fresh: true })),
+        Effect.catchIf(
+          (error) => error.status === 400 && error.detail !== undefined,
+          (error) => Effect.fail(new BadRequest({ message: error.detail! })),
+        ),
+        Effect.catchTag("UpstreamError", (error) =>
+          Effect.flatMap(kept(staleKey), (stale) =>
+            Option.isSome(stale)
+              ? Effect.succeed({ plan: stale.value, fresh: false })
+              : Effect.fail(error),
           ),
-          Effect.catchTag("UpstreamError", (error) =>
-            Effect.flatMap(kept(staleKey), (stale) =>
-              Option.isSome(stale)
-                ? Effect.succeed({ plan: stale.value, fresh: false })
-                : Effect.fail(error),
-            ),
-          ),
-        );
+        ),
+      );
       if (searched.fresh) {
         const body = utf8.encode(JSON.stringify(searched.plan));
         yield* cache.put(key, body, JOURNEY_TTL_SECONDS);

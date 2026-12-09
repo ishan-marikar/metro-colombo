@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ConfigProvider, Effect, Exit, Fiber, Layer, Option } from "effect";
+import { ConfigProvider, Effect, Exit, Fiber, Layer } from "effect";
 import { TestClock } from "effect/testing";
 import { encodeArchiveChunk, ObjectStore, type ArchiveRow } from "@metro/core";
 import {
@@ -84,7 +84,7 @@ const replay = (
     Effect.gen(function* () {
       const feed = yield* LiveFeed;
       const fiber = yield* feed
-        .run(Option.none(), {
+        .run({
           onMessage: () => {},
           onBatch: (payload) =>
             void batches.push(
@@ -170,7 +170,7 @@ test("route codes come from the prepared routes file, and none is an empty list"
   const routes = (store: typeof spy.store) =>
     Effect.runPromise(
       Effect.gen(function* () {
-        return yield* (yield* LiveFeed).routes(Option.none());
+        return yield* (yield* LiveFeed).routes();
       }).pipe(Effect.provide(replayLayer(store, Date.now()))),
     );
   assert.deepEqual(await routes(spy.store), [{ id: "route-1", code: "138" }]);

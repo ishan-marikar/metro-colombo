@@ -1,15 +1,13 @@
-import { Context, Effect, Layer, Option, Redacted, Schema } from "effect";
+import { Context, Effect, Layer, Option, Redacted } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { FleetConfig } from "./config.js";
 import type { FleetStatus } from "./fleet.js";
-import type { SubmitOutcome } from "./session.js";
 import type { LiveDocument } from "./snapshot.js";
 
 export type FleetClientShape = {
   readonly status: Effect.Effect<FleetStatus>;
   readonly live: Effect.Effect<LiveDocument>;
-  readonly submitCode: (code: string) => Effect.Effect<SubmitOutcome>;
-  readonly token: Effect.Effect<Option.Option<Redacted.Redacted<string>>>;
+  readonly restart: Effect.Effect<boolean>;
 };
 
 export class FleetClient extends Context.Service<
@@ -41,41 +39,27 @@ const reply = (status: number, body: unknown) =>
     headers: { "cache-control": "no-store" },
   });
 
-const CodeBody = Schema.Struct({ code: Schema.String });
-
-// The iPhone shortcut posts each SMS code here; anyone without the secret sees no endpoint at all.
+// Anyone without the secret sees no endpoint at all.
 export const FleetRoutes = Layer.unwrap(
   Effect.gen(function* () {
-    const { otpSecret } = yield* FleetConfig;
+    const { fleetSecret } = yield* FleetConfig;
     const client = yield* FleetClient;
 
     const authorised = Effect.gen(function* () {
-      if (Option.isNone(otpSecret)) return false;
+      if (Option.isNone(fleetSecret)) return false;
       const request = yield* HttpServerRequest.HttpServerRequest;
       return yield* bearerMatches(
         request.headers["authorization"],
-        Redacted.value(otpSecret.value),
+        Redacted.value(fleetSecret.value),
       );
     });
 
-    const otp = Effect.gen(function* () {
+    const restart = Effect.gen(function* () {
       if (!(yield* authorised)) return reply(404, { error: "not found" });
-      const body = yield* HttpServerRequest.schemaBodyJson(CodeBody).pipe(
-        Effect.option,
-      );
-      const code = Option.map(body, ({ code }) => code.trim());
-      if (Option.isNone(code) || !/^\d{6}$/.test(code.value))
-        return reply(400, { error: "expected a six-digit code" });
-      const outcome = yield* client.submitCode(code.value);
-      switch (outcome._tag) {
-        case "Accepted":
-          return reply(200, { ok: true });
-        case "NoCodePending":
-          return reply(409, { error: "no code is pending" });
-        case "CodeRejected":
-          return reply(400, { error: outcome.message });
-      }
-    }).pipe(Effect.withSpan("fleet.otp"));
+      return (yield* client.restart)
+        ? reply(200, { ok: true })
+        : reply(503, { error: "restart not supported" });
+    }).pipe(Effect.withSpan("fleet.restart"));
 
     const status = Effect.gen(function* () {
       if (!(yield* authorised)) return reply(404, { error: "not found" });
@@ -83,7 +67,7 @@ export const FleetRoutes = Layer.unwrap(
     });
 
     return Layer.mergeAll(
-      HttpRouter.add("POST", "/fleet/otp", otp),
+      HttpRouter.add("POST", "/fleet/restart", restart),
       HttpRouter.add("GET", "/fleet/status", status),
     );
   }),

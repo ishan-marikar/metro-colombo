@@ -9,7 +9,6 @@ import { EdgeCache, makeMemoryEdgeCache } from "@metro/core";
 import { Fleet, FleetClient, NtfyAlerts } from "@metro/fleet";
 import { ReferencePublisher } from "@metro/publisher";
 import {
-  AuthClient,
   LiveFeedFromConfig,
   ReferenceUpstreamFromConfig,
 } from "@metro/upstream";
@@ -22,7 +21,6 @@ export const PUBLISH_CHECK_EVERY = "5 minutes";
 
 const Services = Layer.mergeAll(
   LiveFeedFromConfig,
-  AuthClient.layer,
   NtfyAlerts,
   ReferenceUpstreamFromConfig,
   Layer.effect(EdgeCache, makeMemoryEdgeCache()),
@@ -57,8 +55,7 @@ const Client = Layer.effect(
     return FleetClient.of({
       status: fleet.status,
       live: fleet.live,
-      submitCode: fleet.submitCode,
-      token: fleet.token,
+      restart: Effect.succeed(false),
     });
   }),
 );

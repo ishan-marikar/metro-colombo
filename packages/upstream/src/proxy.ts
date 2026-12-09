@@ -28,18 +28,16 @@ export const ProxyUpstream = Layer.effect(
       `/api/routes/${encodeURIComponent(route.code)}/${what}?${new URLSearchParams({ direction: direction.id })}`;
 
     return ReferenceUpstream.of({
-      needsLogin: false,
-      routes: () =>
-        get("/api/routes").pipe(
-          Effect.flatMap(checkedAs(RoutesBody)),
-          Effect.map((body) => body.routes),
-        ),
-      stops: (_token, route, direction) =>
+      routes: get("/api/routes").pipe(
+        Effect.flatMap(checkedAs(RoutesBody)),
+        Effect.map((body) => body.routes),
+      ),
+      stops: (route, direction) =>
         get(routePath(route, direction, "stops")).pipe(
           Effect.flatMap(checkedAs(S.RouteStops)),
           Effect.map((body) => body.stops),
         ),
-      geometry: (_token, route, direction) =>
+      geometry: (route, direction) =>
         get(routePath(route, direction, "geometry")),
       places: get("/api/places").pipe(
         Effect.flatMap(checkedAs(PlacesBody)),
@@ -49,7 +47,7 @@ export const ProxyUpstream = Layer.effect(
         Effect.flatMap(checkedAs(OccasionsBody)),
         Effect.map((body) => body.occasions),
       ),
-      journey: (_token, from, to, date) =>
+      journey: (from, to, date) =>
         get(`/api/journey?${new URLSearchParams({ from, to, date })}`).pipe(
           Effect.flatMap(checkedAs(S.JourneyPlan)),
         ),

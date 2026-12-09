@@ -51,7 +51,6 @@ const PLAN = {
   is_now: true,
   options: [],
 };
-const none = Option.none();
 
 const setup = (
   handle: (request: FakeRequest) => FakeReply,
@@ -84,7 +83,7 @@ test("routes come back exactly as production wrote them, colour last", async () 
     status: 200,
     json: { routes: ROUTES },
   }));
-  const routes = await run((u) => u.routes(none));
+  const routes = await run((u) => u.routes);
   assert.equal(JSON.stringify(routes), JSON.stringify(ROUTES));
   assert.equal(
     http.requests[0].url.toString(),
@@ -103,7 +102,7 @@ test("a direction's stops are read from production's stops route", async () => {
       stops: [STOP],
     },
   }));
-  const stops = await run((u) => u.stops(none, ROUTES[0], direction));
+  const stops = await run((u) => u.stops(ROUTES[0], direction));
   assert.deepEqual(stops, [STOP]);
   assert.equal(
     http.requests[0].url.toString(),
@@ -136,7 +135,7 @@ test("geometry, places and occasions are passed through", async () => {
         };
     }
   });
-  assert.deepEqual(await run((u) => u.geometry(none, ROUTES[0], direction)), {
+  assert.deepEqual(await run((u) => u.geometry(ROUTES[0], direction)), {
     type: "FeatureCollection",
     features: [],
   });
@@ -148,7 +147,7 @@ test("geometry, places and occasions are passed through", async () => {
 test("a journey is asked for by stop ids and date", async () => {
   const { run, http } = setup(() => ({ status: 200, json: PLAN }));
   assert.deepEqual(
-    await run((u) => u.journey(none, "stop-1", "stop-2", "2026-10-13")),
+    await run((u) => u.journey("stop-1", "stop-2", "2026-10-13")),
     PLAN,
   );
   assert.equal(
@@ -162,16 +161,14 @@ test("production's 400 carries its message as the detail, and a 502 its status",
     status: 400,
     json: { error: "unknown stop: X" },
   }));
-  const refused = await bad.fail((u) =>
-    u.journey(none, "a", "b", "2026-10-13"),
-  );
+  const refused = await bad.fail((u) => u.journey("a", "b", "2026-10-13"));
   assert.equal(refused.status, 400);
   assert.equal(refused.detail, "unknown stop: X");
   const down = setup(() => ({
     status: 502,
     json: { error: "transit data is temporarily unavailable" },
   }));
-  const failure = await down.fail((u) => u.routes(none));
+  const failure = await down.fail((u) => u.routes);
   assert.equal(failure.status, 502);
   assert.equal(failure.detail, undefined);
 });
@@ -181,7 +178,7 @@ test("a 400's detail is cut to 200 characters", async () => {
     status: 400,
     json: { error: "x".repeat(300) },
   }));
-  const refused = await fail((u) => u.journey(none, "a", "b", "2026-10-13"));
+  const refused = await fail((u) => u.journey("a", "b", "2026-10-13"));
   assert.equal(refused.detail, "x".repeat(200));
 });
 
@@ -191,7 +188,7 @@ test("a body of the wrong shape is unreadable", async () => {
     json: { routes: [{ code: 1 }] },
   }));
   assert.equal(
-    (await fail((u) => u.routes(none))).message,
+    (await fail((u) => u.routes)).message,
     "upstream reply unreadable",
   );
 });
@@ -218,7 +215,7 @@ test("a request that never answers fails after 15 seconds", async () => {
   const error = await Effect.runPromise(
     Effect.gen(function* () {
       const upstream = yield* ReferenceUpstream;
-      const fiber = yield* Effect.forkChild(Effect.flip(upstream.routes(none)));
+      const fiber = yield* Effect.forkChild(Effect.flip(upstream.routes));
       // The clock moves only once the request is waiting, whatever ran before it.
       yield* Effect.promise(() => reached);
       yield* TestClock.adjust("15 seconds");
@@ -228,9 +225,7 @@ test("a request that never answers fails after 15 seconds", async () => {
   assert.equal(error.message, "upstream timed out");
 });
 
-test("the proxy needs no login and no proxy URL means no proxy", async () => {
-  const { run } = setup(() => ({ status: 200, json: {} }));
-  assert.equal(await run((u) => Effect.succeed(u.needsLogin)), false);
+test("no proxy URL means no proxy", async () => {
   await assert.rejects(
     Effect.runPromise(
       Effect.gen(function* () {

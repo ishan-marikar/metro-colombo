@@ -7,8 +7,6 @@ import {
   type ObjectStoreShape,
   type PutOptions,
   type SchedulerShape,
-  SocketError,
-  type SocketShape,
   type StateStoreShape,
   StoreError,
   type StoredObject,
@@ -94,48 +92,6 @@ export const spyObjectStore = (inner: ObjectStoreShape) => {
     puts,
     gets,
     setFailing: (value: boolean) => void (failing = value),
-  };
-};
-
-export type ScriptedConnection = {
-  readonly url: string;
-  readonly headers: Readonly<Record<string, string>>;
-  readonly send: (text: string) => void;
-  readonly close: () => void;
-  readonly isOpen: () => boolean;
-};
-
-export const scriptedSocket = () => {
-  const connections: ScriptedConnection[] = [];
-  let refuse = false;
-  const socket: SocketShape = {
-    connect: (url, headers, onText) =>
-      Effect.callback<void, SocketError>((resume) => {
-        if (refuse) {
-          resume(Effect.fail(new SocketError({ message: "refused" })));
-          return;
-        }
-        let open = true;
-        connections.push({
-          url,
-          headers,
-          send: (text) => {
-            if (open) onText(text);
-          },
-          close: () => {
-            if (!open) return;
-            open = false;
-            resume(Effect.void);
-          },
-          isOpen: () => open,
-        });
-        return Effect.sync(() => void (open = false));
-      }),
-  };
-  return {
-    socket,
-    connections,
-    setRefuse: (value: boolean) => void (refuse = value),
   };
 };
 

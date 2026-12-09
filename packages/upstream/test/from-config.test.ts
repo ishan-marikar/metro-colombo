@@ -1,19 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ConfigProvider, Effect, Exit, Layer } from "effect";
-import { ObjectStore } from "@metro/core";
-import { memoryObjectStore } from "@metro/core/testing";
+import { ObjectStore, StateStore } from "@metro/core";
+import { memoryObjectStore, memoryStateStore } from "@metro/core/testing";
 import { LiveFeed, LiveFeedFromConfig } from "@metro/upstream";
 
 const build = (env: Record<string, string>) =>
   Effect.runPromise(
     Effect.exit(
       Effect.gen(function* () {
-        return (yield* LiveFeed).needsLogin;
+        yield* LiveFeed;
+        return true;
       }).pipe(
         Effect.provide(
           LiveFeedFromConfig.pipe(
             Layer.provide(Layer.succeed(ObjectStore, memoryObjectStore())),
+            Layer.provide(Layer.succeed(StateStore, memoryStateStore())),
             Layer.provide(
               ConfigProvider.layer(ConfigProvider.fromEnvRecord(env)),
             ),
@@ -31,5 +33,5 @@ test("a missing LIVE_FEED fails the layer", async () => {
 
 test("LIVE_FEED=replay selects the replay feed", async () => {
   const exit = await build({ LIVE_FEED: "replay", REPLAY_DATE: "2026-10-11" });
-  assert.deepEqual(exit, Exit.succeed(false));
+  assert.deepEqual(exit, Exit.succeed(true));
 });

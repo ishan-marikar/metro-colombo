@@ -5,7 +5,7 @@ export type TestEnv = {
   readonly PROBE: DurableObjectNamespace;
   readonly FLEET: DurableObjectNamespace;
   readonly COMPACTOR: DurableObjectNamespace;
-  readonly OTP_SECRET: string;
+  readonly FLEET_SECRET: string;
 };
 
 export const testEnv = env as unknown as TestEnv;

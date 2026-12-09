@@ -1,4 +1,4 @@
-import { ConfigProvider, Effect, Layer, Option } from "effect";
+import { ConfigProvider, Effect, Layer } from "effect";
 import { HttpClient, HttpRouter, HttpServerResponse } from "effect/http";
 import {
   EdgeCache,
@@ -46,8 +46,7 @@ export const harness = async (
     );
   const objects = spyObjectStore(options.wrapStore?.(inner) ?? inner);
   const upstream: ReferenceUpstreamShape = {
-    needsLogin: false,
-    routes: () => unused,
+    routes: unused,
     stops: () => unused,
     geometry: () => unused,
     places: unused,
@@ -58,8 +57,7 @@ export const harness = async (
   const client = FleetClient.of({
     status: unused,
     live: unused,
-    submitCode: () => unused,
-    token: Effect.succeed(Option.none()),
+    restart: unused,
     ...options.client,
   });
   const ui =

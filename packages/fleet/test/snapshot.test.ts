@@ -45,32 +45,22 @@ test("a stale snapshot republishes the frozen buses with its reason", () => {
     routes,
     lastBatchAt: T0 - 300_000,
     frozen,
-    reason: "login_needed",
+    reason: "feed_down",
   });
   assert.equal(doc.success, false);
   assert.equal(doc.stale, true);
-  assert.equal(doc.reason, "login_needed");
+  assert.equal(doc.reason, "feed_down");
   assert.deepEqual(doc.buses, frozen);
   assert.equal(doc.age_ms, 300_000);
 });
 
-test("a snapshot is stale only after 2 minutes without positions, whatever the login says", () => {
+test("a snapshot is stale only after 2 minutes without positions", () => {
+  assert.equal(staleReason({ now: T0, lastBatchAt: T0 - 119_000 }), undefined);
   assert.equal(
-    staleReason({ now: T0, lastBatchAt: T0 - 119_000, loginNeeded: true }),
-    undefined,
-  );
-  assert.equal(
-    staleReason({ now: T0, lastBatchAt: T0 - 121_000, loginNeeded: true }),
-    "login_needed",
-  );
-  assert.equal(
-    staleReason({ now: T0, lastBatchAt: T0 - 121_000, loginNeeded: false }),
+    staleReason({ now: T0, lastBatchAt: T0 - 121_000 }),
     "feed_down",
   );
-  assert.equal(
-    staleReason({ now: T0, lastBatchAt: 0, loginNeeded: false }),
-    "feed_down",
-  );
+  assert.equal(staleReason({ now: T0, lastBatchAt: 0 }), "feed_down");
 });
 
 test("a snapshot with no positions yet has no age", () => {

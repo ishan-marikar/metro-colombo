@@ -9,20 +9,22 @@ import {
   type FakeRequest,
   testClockAt,
 } from "@metro/core/testing";
-import {
-  AuthClient,
-  type AuthClientShape,
-  isDeadToken,
-  normalizePhone,
-} from "@metro/upstream";
+import { AuthClient, type AuthClientShape } from "@metro/upstream";
 
 const BASE = "https://metrobusapiprod.eimsky.com/user-service/api/v1/auth";
+const GUEST = {
+  status: 200,
+  json: { data: { guest_token: "g1", expires_in: 899 } },
+};
 
-const setup = (reply: (request: FakeRequest) => FakeReply) => {
+const setup = (
+  reply: (request: FakeRequest) => FakeReply,
+  env: Record<string, string> = {},
+) => {
   const http = fakeHttpClient(reply);
   const layer = AuthClient.layer.pipe(
     Layer.provide(Layer.succeed(HttpClient.HttpClient, http.client)),
-    Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))),
+    Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord(env))),
   );
   const run = <A, E>(use: (auth: AuthClientShape) => Effect.Effect<A, E>) =>
     Effect.runPromise(
@@ -33,104 +35,55 @@ const setup = (reply: (request: FakeRequest) => FakeReply) => {
   return { requests: http.requests, run };
 };
 
-test("refresh posts the refresh token and returns the new pair", async () => {
-  const { requests, run } = setup(() => ({
-    status: 200,
-    json: { data: { access_token: "a2", refresh_token: "r2" } },
-  }));
-  assert.deepEqual(await run((auth) => auth.refresh("r1")), {
-    accessToken: "a2",
-    refreshToken: "r2",
+test("a guest token is minted without a session", async () => {
+  const { requests, run } = setup(() => GUEST);
+  assert.deepEqual(await run((auth) => auth.guest()), {
+    token: "g1",
+    expiresInSeconds: 899,
   });
   assert.equal(requests[0].method, "POST");
-  assert.equal(requests[0].url.toString(), `${BASE}/refresh`);
-  assert.deepEqual(JSON.parse(requests[0].text), { refresh_token: "r1" });
+  assert.equal(requests[0].url.toString(), `${BASE}/guest-token`);
+  assert.deepEqual(JSON.parse(requests[0].text), {});
   assert.equal(requests[0].headers["authorization"], undefined);
 });
 
-test("a 4xx on refresh is a dead token and a 5xx is an outage", async () => {
-  const dead = await setup(() => ({
-    status: 400,
-    json: { error: { code: "INVALID_REFRESH_TOKEN" } },
-  })).run((auth) => Effect.flip(auth.refresh("r1")));
-  const outage = await setup(() => ({
-    status: 503,
-    text: "upstream connect error",
-  })).run((auth) => Effect.flip(auth.refresh("r1")));
-  assert.equal(dead.status, 400);
-  assert.equal(isDeadToken(dead), true);
-  assert.equal(outage.status, 503);
-  assert.equal(isDeadToken(outage), false);
-});
-
-test("a timeout or rate limit on refresh is an outage, and a 401 is still a dead token", async () => {
-  const statusOf = (status: number) =>
-    setup(() => ({ status, json: {} })).run((auth) =>
-      Effect.flip(auth.refresh("r1")),
-    );
-  assert.equal(isDeadToken(await statusOf(408)), false);
-  assert.equal(isDeadToken(await statusOf(429)), false);
-  assert.equal(isDeadToken(await statusOf(401)), true);
-});
-
-test("an unreadable refresh reply is an error without a status", async () => {
-  const error = await setup(() => ({ status: 200, json: { data: {} } })).run(
-    (auth) => Effect.flip(auth.refresh("r1")),
+test("with a relay configured, the guest call goes through it with the shared secret", async () => {
+  const { requests, run } = setup(() => GUEST, {
+    METRO_RELAY_URL: "https://relay.test/",
+    METRO_RELAY_SECRET: "s3cret",
+  });
+  await run((auth) => auth.guest());
+  assert.equal(
+    requests[0].url.toString(),
+    "https://relay.test/user-service/api/v1/auth/guest-token",
   );
-  assert.equal(error.status, undefined);
-  assert.equal(isDeadToken(error), false);
+  assert.equal(requests[0].headers["x-relay-secret"], "s3cret");
 });
 
-test("the webview token is fetched with the access token as bearer", async () => {
-  const { requests, run } = setup(() => ({
+test("a refused guest token keeps its status, and an unreadable one has none", async () => {
+  const limited = await setup(() => ({
+    status: 429,
+    json: {
+      error: {
+        code: "GUEST_TOKEN_RATE_LIMITED",
+        details: { reason: "device_hourly_limit", retry_after_seconds: 1225 },
+      },
+    },
+  })).run((auth) => Effect.flip(auth.guest()));
+  assert.equal(limited._tag, "AuthHttpError");
+  assert.equal(limited.status, 429);
+  assert.equal(limited.retryAfterMs, 1_225_000);
+  assert.match(limited.message, /HTTP 429/);
+  const unreadable = await setup(() => ({
     status: 200,
-    json: { data: { webview_token: "w", expires_in: 3600 } },
-  }));
-  assert.deepEqual(await run((auth) => auth.webview("a2")), {
-    token: "w",
-    expiresInSeconds: 3600,
-  });
-  assert.equal(requests[0].url.toString(), `${BASE}/webview-token`);
-  assert.equal(requests[0].headers["authorization"], "Bearer a2");
+    json: { data: {} },
+  })).run((auth) => Effect.flip(auth.guest()));
+  assert.equal(unreadable.status, undefined);
+  assert.match(unreadable.message, /unreadable/);
 });
 
-test("a code request posts the phone and returns the OTP reference", async () => {
-  const { requests, run } = setup(() => ({
-    status: 200,
-    json: { data: { otp_reference: "ref-1", has_account: true } },
-  }));
-  assert.equal(await run((auth) => auth.checkPhone("+94771234567")), "ref-1");
-  assert.equal(requests[0].url.toString(), `${BASE}/customer/check-phone`);
-  assert.deepEqual(JSON.parse(requests[0].text), { phone: "+94771234567" });
-});
-
-test("verify-otp finds the nested tokens, and a reply without them is an error", async () => {
-  const ok = setup(() => ({
-    status: 200,
-    json: { data: { tokens: { access_token: "a", refresh_token: "r" } } },
-  }));
-  assert.deepEqual(await ok.run((auth) => auth.verifyOtp("ref-1", "123456")), {
-    accessToken: "a",
-    refreshToken: "r",
-  });
-  assert.equal(ok.requests[0].url.toString(), `${BASE}/customer/verify-otp`);
-  assert.deepEqual(JSON.parse(ok.requests[0].text), {
-    otp_reference: "ref-1",
-    otp_code: "123456",
-  });
-  const empty = await setup(() => ({ status: 200, json: { data: {} } })).run(
-    (auth) => Effect.flip(auth.verifyOtp("ref-1", "123456")),
-  );
-  assert.equal(empty.message, "verify-otp returned no tokens");
-  const wrong = await setup(() => ({
-    status: 400,
-    json: { error: { code: "INVALID_OTP" } },
-  })).run((auth) => Effect.flip(auth.verifyOtp("ref-1", "000000")));
-  assert.equal(wrong.status, 400);
-});
-
-test("a request that never answers fails after 15 seconds as an outage", async () => {
-  const http = fakeHttpClient(() => ({ status: 200, json: {} }));
+test("a guest request that never answers fails after 15 seconds", async () => {
+  const http = fakeHttpClient(() => GUEST);
   const hanging = http.client.pipe(
     HttpClient.transform((response) => Effect.andThen(response, Effect.never)),
   );
@@ -139,35 +92,17 @@ test("a request that never answers fails after 15 seconds as an outage", async (
     Layer.provide(ConfigProvider.layer(ConfigProvider.fromEnvRecord({}))),
     Layer.provideMerge(testClockAt(0)),
   );
-  const errors = await Effect.runPromise(
+  const { early, late } = await Effect.runPromise(
     Effect.gen(function* () {
       const auth = yield* AuthClient;
-      const calls = [
-        auth.refresh("r1"),
-        auth.webview("a1"),
-        auth.checkPhone("+94710000000"),
-        auth.verifyOtp("ref-1", "123456"),
-      ];
-      const fibers = yield* Effect.forEach(calls, (call) =>
-        Effect.forkChild(Effect.flip(call)),
-      );
+      const fiber = yield* Effect.forkChild(Effect.flip(auth.guest()));
       yield* TestClock.adjust("14999 millis");
-      const early = fibers.map((fiber) => fiber.pollUnsafe());
+      const early = fiber.pollUnsafe();
       yield* TestClock.adjust("1 millis");
-      return { early, late: yield* Effect.forEach(fibers, Fiber.join) };
+      return { early, late: yield* Fiber.join(fiber) };
     }).pipe(Effect.provide(layer)),
   );
-  assert.deepEqual(errors.early, [undefined, undefined, undefined, undefined]);
-  for (const error of errors.late) {
-    assert.equal(error._tag, "AuthHttpError");
-    assert.equal(error.status, undefined);
-    assert.equal(isDeadToken(error), false);
-    assert.match(error.message, /timed out/);
-  }
-});
-
-test("Sri Lankan numbers are normalised and anything else is rejected", () => {
-  assert.equal(normalizePhone("077 123 4567"), "+94771234567");
-  assert.equal(normalizePhone("+94 77 123 4567"), "+94771234567");
-  assert.equal(normalizePhone("12345"), undefined);
+  assert.equal(early, undefined);
+  assert.equal(late.status, undefined);
+  assert.match(late.message, /timed out/);
 });

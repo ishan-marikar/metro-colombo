@@ -1,12 +1,11 @@
 import { Effect, Layer, Option } from "effect";
 import { HttpClient } from "effect/http";
-import { ObjectStore, Scheduler, Socket, StateStore } from "@metro/core";
+import { ObjectStore, Scheduler, StateStore } from "@metro/core";
 import { guardBucket, NodeConfig } from "./config.js";
 import { fileObjectStore } from "./ports/file-object-store.js";
 import { fileStateStore } from "./ports/file-state-store.js";
 import { NodeTicker } from "./ports/node-ticker.js";
 import { s3ObjectStore } from "./ports/s3-object-store.js";
-import { wsSocket } from "./ports/ws-socket.js";
 
 export const NodePorts = Layer.unwrap(
   Effect.gen(function* () {
@@ -27,7 +26,6 @@ export const NodePorts = Layer.unwrap(
     return Layer.mergeAll(
       Layer.succeed(ObjectStore, objects),
       Layer.succeed(StateStore, fileStateStore(config.statePath)),
-      Layer.succeed(Socket, wsSocket),
       Layer.succeed(Scheduler, ticker.scheduler),
     );
   }),

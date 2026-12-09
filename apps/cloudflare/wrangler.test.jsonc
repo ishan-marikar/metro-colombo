@@ -20,7 +20,7 @@
     "REPLAY_DATE": "2026-10-11",
     "REPLAY_SPEED": "1",
     "FLEET_INSTANCE": "fleet",
-    "OTP_SECRET": "test-secret",
+    "FLEET_SECRET": "test-secret",
     "UPSTREAM": "proxy",
     "UPSTREAM_PROXY_URL": "http://127.0.0.1:9",
     "PUBLIC_DATA_URL": "http://127.0.0.1:9",
