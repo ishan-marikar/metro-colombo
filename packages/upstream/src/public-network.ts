@@ -37,8 +37,9 @@ const PublicPlace = Schema.Struct({
 const Fare = Schema.Struct({
   category_id: Schema.String,
   priced: Schema.Number,
-  full: Schema.Array(Schema.Number),
-  half: Schema.optional(Schema.Array(Schema.Number)),
+  // Upstream sends null for a stop pair it hasn't priced.
+  full: Schema.Array(Schema.NullOr(Schema.Number)),
+  half: Schema.optional(Schema.Array(Schema.NullOr(Schema.Number))),
 });
 const PublicDirection = Schema.Struct({
   id: Schema.String,

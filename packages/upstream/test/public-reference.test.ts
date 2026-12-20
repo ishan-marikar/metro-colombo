@@ -190,3 +190,37 @@ test("places and journeys are built locally", async () => {
   assert.equal(plan.options.length, 1);
   assert.equal(plan.options[0]?.total_fare.full_amount, 80);
 });
+
+test("an unpriced stop pair leaves the fare incomplete and the rest readable", async () => {
+  const [first, ...others] = network.data.directions;
+  const sparse = {
+    data: {
+      ...network.data,
+      directions: [
+        {
+          ...first,
+          fares: [
+            {
+              category_id: "cat",
+              priced: 2,
+              full: [50, null, 50],
+              half: [25, null, 25],
+            },
+          ],
+        },
+        ...others,
+      ],
+    },
+  };
+  const { run } = setup({
+    "https://metrobusapiprod.eimsky.com/fare-service/api/v1/public/network": {
+      status: 200,
+      json: sparse,
+    },
+  });
+  const routes = await run((u) => u.routes);
+  assert.equal(routes.length, 1);
+  const plan = await run((u) => u.journey("s0", "s2", "2026-12-10"));
+  assert.equal(plan.options.length, 1);
+  assert.equal(plan.options[0]?.total_fare.complete, false);
+});
