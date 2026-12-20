@@ -7,6 +7,7 @@ import {
   RotateCcw,
   Route as RouteIcon,
   Search,
+  Plus,
   Star,
   X,
 } from "lucide-react";
@@ -46,10 +47,10 @@ import { PhoneDrawer } from "./components/PhoneDrawer";
 import { RouteDetail, RouteList } from "./components/RoutesPanel";
 import { PlaceSheet } from "./components/PlaceSheet";
 import {
-  SavedShortcuts,
+  SavedPlacesEditor,
   SLOT_ICONS,
   useSlotNames,
-} from "./components/SavedShortcuts";
+} from "./components/SavedPlacesEditor";
 import { SpotStop } from "./components/SpotStop";
 import { StarButton } from "./components/StarButton";
 import { StopCard } from "./components/StopCard";
@@ -79,7 +80,6 @@ import {
   removeStar,
   resolveStop,
   SLOTS,
-  type SavedPlace,
   type SavedTarget,
 } from "./lib/savedPlaces";
 import { savedName, spotOf, targetOf } from "./lib/spot";
@@ -429,6 +429,20 @@ function Home() {
   );
 
   const slotNames = useSlotNames();
+  const [editingSaved, setEditingSaved] = useState(false);
+  const openPlacing = (next: Placing) => {
+    wantPlaces();
+    setSelectedStop(null);
+    snapBeforeStop.current = null;
+    if (tab !== "plan") changeTab("plan");
+    // Following a bus would carry the pin along with it.
+    selection.dispatch({ type: "pan" });
+    placing.open(next);
+    setSnap("half");
+  };
+  // The saved rows are memoised, so they reach the latest opener through a ref.
+  const openPlacingNow = useRef(openPlacing);
+  openPlacingNow.current = openPlacing;
   const savedChoices = useMemo<SpotChoice[]>(() => {
     const choice = (
       id: string | null,
@@ -437,15 +451,25 @@ function Home() {
       title?: string,
     ): SpotChoice[] => {
       const place = saved.places.find((item) => item.id === id);
-      const found = place && resolveStop(place.target.stop, catalog.stops);
-      if (!place || found?.status !== "ready") return [];
+      if (!place || !catalog.stops.length) return [];
+      const found = resolveStop(place.target.stop, catalog.stops);
       const own = savedName(place, catalog.stops, language) || t`Pinned place`;
       const name = title ?? own;
+      const shared = { key, icon, title: name };
+      // A stop that was retired or moved has to be looked at before it's used.
+      if (found.status !== "ready")
+        return [
+          {
+            ...shared,
+            detail: t`Check stop`,
+            warning: true,
+            spot: null,
+            onSelect: () => openPlacingNow.current({ kind: "move", place }),
+          },
+        ];
       return [
         {
-          key,
-          icon,
-          title: name,
+          ...shared,
           detail: title && own !== title ? own : undefined,
           spot: spotOf(place, name),
           stop: found.stop,
@@ -453,9 +477,20 @@ function Home() {
       ];
     };
     return [
-      ...SLOTS.flatMap((slot) =>
-        choice(saved[slot], slot, SLOT_ICONS[slot], slotNames[slot]),
-      ),
+      ...SLOTS.flatMap((slot): SpotChoice[] => {
+        const name = slotNames[slot];
+        return saved[slot]
+          ? choice(saved[slot], slot, SLOT_ICONS[slot], name)
+          : [
+              {
+                key: slot,
+                icon: <Plus size={18} aria-hidden="true" />,
+                title: t`Set ${name}`,
+                spot: null,
+                onSelect: () => openPlacingNow.current({ kind: "slot", slot }),
+              },
+            ];
+      }),
       ...saved.starred.flatMap((id) =>
         choice(id, id, <Star size={18} aria-hidden="true" />),
       ),
@@ -468,37 +503,26 @@ function Home() {
         title: t`Saved places`,
         stops: [],
         spots: savedChoices,
+        onEdit: saved.places.length ? () => setEditingSaved(true) : undefined,
       },
       { key: "recent", title: t`Recent`, stops: trip.recentStops },
       { key: "nearby", title: t`Near you`, stops: trip.nearbyStops },
       { key: "popular", title: t`Popular`, stops: popularStops },
     ],
-    [t, savedChoices, trip.recentStops, trip.nearbyStops, popularStops],
+    [
+      t,
+      savedChoices,
+      saved.places.length,
+      trip.recentStops,
+      trip.nearbyStops,
+      popularStops,
+    ],
   );
   const recentName = (stop: RecentStop) => {
     const entry = findStop(catalog.stops, stop);
     return entry ? stopName(entry, language) : stop.name;
   };
 
-  const openPlacing = (next: Placing) => {
-    wantPlaces();
-    setSelectedStop(null);
-    snapBeforeStop.current = null;
-    if (tab !== "plan") changeTab("plan");
-    // Following a bus would carry the pin along with it.
-    selection.dispatch({ type: "pan" });
-    placing.open(next);
-    setSnap("half");
-  };
-  // A saved place fills the destination, or the start when only that is missing.
-  const fillFromSaved = (place: SavedPlace, name: string) => {
-    const found = resolveStop(place.target.stop, catalog.stops);
-    if (found.status !== "ready") return;
-    const end = trip.to && !trip.from ? "from" : "to";
-    const spot = spotOf(place, name);
-    if (spot) wantPlaces();
-    trip.changeEnd(end, found.stop, spot);
-  };
   const starOf = (target: SavedTarget) => {
     const place = findSaved(saved, target);
     const starred = !!place && saved.starred.includes(place.id);
@@ -958,13 +982,13 @@ function Home() {
                 onPickerOpen={wantPlaces}
               />
             </div>
-            <SavedShortcuts
+            <SavedPlacesEditor
               state={savedPlaces}
               stops={catalog.stops}
               language={language}
-              onUse={fillFromSaved}
-              onSet={(slot) => openPlacing({ kind: "slot", slot })}
+              editing={editingSaved}
               onMove={(place) => openPlacing({ kind: "move", place })}
+              onDone={() => setEditingSaved(false)}
             />
             {trip.recentTrips.length > 0 && (
               <div className="mt-7 max-md:mt-6">

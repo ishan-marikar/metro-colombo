@@ -38,6 +38,8 @@ type Choice = {
   title?: string;
   detail?: string;
   icon?: ReactNode;
+  warning?: boolean;
+  onSelect?: () => void;
 };
 
 /** A saved or public place listed beside the stops. */
@@ -48,6 +50,10 @@ export interface SpotChoice {
   icon?: ReactNode;
   spot: Spot | null;
   stop?: CatalogStop;
+  /** Flags the detail as something the rider has to sort out. */
+  warning?: boolean;
+  /** Runs in place of filling the field, for a row that sets a place up. */
+  onSelect?: () => void;
 }
 
 export interface StopSection {
@@ -55,9 +61,15 @@ export interface StopSection {
   title: string;
   stops: readonly CatalogStop[];
   spots?: readonly SpotChoice[];
+  onEdit?: () => void;
 }
 
-type Group = { key: string; title?: string; choices: Choice[] };
+type Group = {
+  key: string;
+  title?: string;
+  choices: Choice[];
+  onEdit?: () => void;
+};
 
 function startIndex(step: 1 | -1, count: number): number {
   return step === 1 ? 0 : count - 1;
@@ -150,6 +162,7 @@ export default function StopPicker({
         .map((section) => ({
           key: section.key,
           title: section.title,
+          onEdit: section.onEdit,
           choices: [
             ...(section.spots ?? []).map((item) => ({
               ...item,
@@ -173,9 +186,22 @@ export default function StopPicker({
         stops.find((item) => item.stop_code === place.stop_code);
       return stop ? [{ key: `place-${place.id}`, stop, place }] : [];
     });
+    const savedChoices = sections.flatMap((section) =>
+      (section.spots ?? []).flatMap((item) =>
+        !item.onSelect && matches([item.title, item.detail])
+          ? [
+              {
+                ...item,
+                key: `${section.key}-${item.key}`,
+                spot: item.spot ?? undefined,
+              },
+            ]
+          : [],
+      ),
+    );
     const matchesGroup = {
       key: "matches",
-      choices: [...placeChoices, ...stopChoices],
+      choices: [...savedChoices, ...placeChoices, ...stopChoices],
     };
     const found = searchPlaces(publicPlaces, query).map((place) => ({
       key: `osm-${place.id}`,
@@ -281,7 +307,13 @@ export default function StopPicker({
     setActiveIndex(-1);
   }
 
-  function choose({ stop, spot: chosen }: Choice) {
+  function choose({ stop, spot: chosen, onSelect }: Choice) {
+    if (onSelect) {
+      closePicker();
+      inputRef.current?.blur();
+      onSelect();
+      return;
+    }
     const entry = stop ?? (chosen && stopFor?.(chosen));
     if (!entry) return;
     setDraft("");
@@ -343,6 +375,8 @@ export default function StopPicker({
     const { key, stop, place, title } = choice;
     const stopLabel = stop ? stopName(stop, language) : "";
     const walk = place ? walkLabel(i18n, place.walk_meters) : "";
+    // A row that sets a place up sits quieter than the places you can go to.
+    const setup = !!choice.onSelect && !choice.warning;
     // A landmark is only a shortcut to its stop, so it never shows as chosen.
     const isValue =
       !place &&
@@ -361,7 +395,13 @@ export default function StopPicker({
           aria-selected={isValue}
           className={`flex w-full items-start gap-2.5 rounded-md text-left active:bg-tint-100 hover-fine:bg-tint-100 [&>svg]:mt-1 [&>svg]:text-muted ${
             index === activeIndex || isValue ? "bg-tint-100" : ""
-          } ${inSheet ? "min-h-14 px-3 py-3.5" : "min-h-13 px-2 py-3"}`}
+          } ${inSheet ? "px-3" : "px-2"} ${
+            setup
+              ? "min-h-11 py-2.5"
+              : inSheet
+                ? "min-h-14 py-3.5"
+                : "min-h-13 py-3"
+          }`}
           onClick={() => choose(choice)}
           onMouseEnter={() => setActiveIndex(index)}
         >
@@ -372,12 +412,22 @@ export default function StopPicker({
               <MapPin size={18} aria-hidden="true" />
             ))}
           <span className="min-w-0 flex-1">
-            <span className="block text-lg leading-normal font-semibold">
+            <span
+              className={`block leading-normal ${setup ? "text-md font-medium" : "text-lg font-semibold"}`}
+            >
               {title ?? (place ? placeTitle(place, language) : stopLabel)}
             </span>
             {title ? (
               choice.detail && (
-                <span className={OPTION_DETAIL}>{choice.detail}</span>
+                <span
+                  className={
+                    choice.warning
+                      ? "mt-0.5 block text-xs font-semibold text-warning"
+                      : OPTION_DETAIL
+                  }
+                >
+                  {choice.detail}
+                </span>
               )
             ) : place ? (
               <span className={OPTION_DETAIL}>
@@ -433,13 +483,27 @@ export default function StopPicker({
           const headingId = `${listId}-${group.key}`;
           return (
             <li key={group.key} role="group" aria-labelledby={headingId}>
-              <span
-                id={headingId}
-                role="presentation"
-                className="block px-2 pt-3 pb-1 text-xs font-semibold text-muted"
-              >
-                {group.title}
-              </span>
+              <div className="flex min-h-9 items-end justify-between gap-3 pr-1 pb-1 pl-2">
+                <span
+                  id={headingId}
+                  role="presentation"
+                  className="text-xs font-semibold text-muted"
+                >
+                  {group.title}
+                </span>
+                {group.onEdit && (
+                  <button
+                    type="button"
+                    className="-my-2 min-h-11 min-w-11 rounded-md px-2 text-xs font-semibold text-ink underline decoration-line-strong underline-offset-4 hover-fine:bg-tint-100"
+                    onClick={() => {
+                      closePicker();
+                      group.onEdit?.();
+                    }}
+                  >
+                    {t`Edit`}
+                  </button>
+                )}
+              </div>
               <ul role="presentation">{options}</ul>
             </li>
           );
@@ -526,9 +590,10 @@ export default function StopPicker({
 
       {expanded && !mobile && (
         <div className="absolute top-[calc(100%+8px)] -right-10 -left-8 z-20 overflow-hidden rounded-lg border border-line-strong bg-white shadow-menu max-md:inset-x-0">
+          {/* Spoken always; shown only when there's nothing to list yet. */}
           <p
             id={helpId}
-            className={`border-b border-line ${STATUS}`}
+            className={loading || choices.length === 0 ? STATUS : "sr-only"}
             role="status"
             aria-live="polite"
           >

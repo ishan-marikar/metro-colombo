@@ -44,7 +44,7 @@ msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, other {# 件の候補}}"
 
 #. placeholder {0}: choices.length
-#: src/components/StopPicker.tsx:300
+#: src/components/StopPicker.tsx:332
 msgid "{0, plural, one {# place. Choose it, or keep typing.} other {# places. Choose one, or keep typing.}}"
 msgstr "{0, plural, other {# か所。選ぶか、続けて入力してください。}}"
 
@@ -96,7 +96,7 @@ msgstr "{total} 席中 {current} 席が使用中"
 msgid "{daysCounted}, leaving between {start} and {end}, {since} to {through}."
 msgstr "{daysCounted}、{start}~{end} 発、{since}~{through}。"
 
-#: src/components/StopPicker.tsx:72
+#: src/components/StopPicker.tsx:84
 msgid "{distance} walk"
 msgstr "徒歩 {distance}"
 
@@ -157,11 +157,11 @@ msgstr "{dates} 日間の {rides} 便を、バスの位置情報から計算し�
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "{rides} 便中 {steady} 便が、通常との差 10 分以内でした。"
 
-#: src/components/StopPicker.tsx:307
+#: src/components/StopPicker.tsx:339
 msgid "{stopCount, plural, one {# stop. Tap one to select.} other {# stops. Tap one to select.}}"
 msgstr "{stopCount, plural, other {# 停留所。タップして選択します。}}"
 
-#: src/components/StopPicker.tsx:313
+#: src/components/StopPicker.tsx:345
 msgid "{stopCount, plural, one {# stop. Use the arrow keys to choose, then press Enter.} other {# stops. Use the arrow keys to choose, then press Enter.}}"
 msgstr "{stopCount, plural, other {# 停留所。矢印キーで選び、Enter を押します。}}"
 
@@ -214,7 +214,7 @@ msgstr "道路で約{road}、渋滞時{0}～{1}分。"
 msgid "All bus routes"
 msgstr "すべてのバス路線"
 
-#: src/components/StopPicker.tsx:166
+#: src/components/StopPicker.tsx:179
 msgid "All stops"
 msgstr "すべての停留所"
 
@@ -247,7 +247,7 @@ msgstr "到着時刻を指定"
 msgid "Arrive by (Sri Lanka time)"
 msgstr "到着時刻(スリランカ時間)"
 
-#: src/App.tsx:889
+#: src/App.tsx:913
 msgid "Arrive by {arrivalClock}"
 msgstr "{arrivalClock} までに到着"
 
@@ -311,15 +311,15 @@ msgstr "バスが到着"
 msgid "Bus live"
 msgstr "バス運行中"
 
-#: src/App.tsx:1231
+#: src/App.tsx:1255
 msgid "Bus route map"
 msgstr "バス路線図"
 
-#: src/App.tsx:707
+#: src/App.tsx:731
 msgid "Bus routes"
 msgstr "バス路線"
 
-#: src/App.tsx:855
+#: src/App.tsx:879
 msgctxt "tab"
 msgid "Bus routes"
 msgstr "バス路線"
@@ -349,7 +349,7 @@ msgstr "今日は遅めです。直近の便は {tookToday}で、通常より {o
 msgid "Buses for your trip"
 msgstr "この行程のバス"
 
-#: src/components/SavedShortcuts.tsx:232
+#: src/components/SavedPlacesEditor.tsx:185
 msgid "Cancel"
 msgstr "キャンセル"
 
@@ -357,11 +357,11 @@ msgstr "キャンセル"
 msgid "Change bus at {changeName}"
 msgstr "{changeName} で乗り換え"
 
-#: src/App.tsx:762
+#: src/App.tsx:786
 msgid "Change this place"
 msgstr "この場所を変更"
 
-#: src/components/SavedShortcuts.tsx:182
+#: src/components/SavedPlacesEditor.tsx:135
 msgid "Change where {name} is"
 msgstr "{name} の場所を変更"
 
@@ -369,7 +369,7 @@ msgstr "{name} の場所を変更"
 msgid "Check both stops and choose today or a later date."
 msgstr "両方の停留所を確認し、今日かそれ以降の日付を選んでください。"
 
-#: src/components/SavedShortcuts.tsx:89
+#: src/App.tsx:464
 msgid "Check stop"
 msgstr "停留所を確認"
 
@@ -377,8 +377,8 @@ msgstr "停留所を確認"
 msgid "Choose a different destination from your starting stop."
 msgstr "出発の停留所とは別の目的地を選んでください。"
 
-#: src/App.tsx:760
-#: src/components/StopPicker.tsx:461
+#: src/App.tsx:784
+#: src/components/StopPicker.tsx:525
 msgid "Choose a point on the map"
 msgstr "地図上の地点を選ぶ"
 
@@ -394,23 +394,23 @@ msgstr "降りたい場所を選びます。"
 msgid "Choose your starting stop and destination to find a journey."
 msgstr "出発の停留所と目的地を選ぶと、行程が見つかります。"
 
-#: src/App.tsx:976
+#: src/App.tsx:1000
 msgctxt "recent trips"
 msgid "Clear"
 msgstr "クリア"
 
-#: src/components/StopPicker.tsx:519
-#: src/components/StopPicker.tsx:594
+#: src/components/StopPicker.tsx:583
+#: src/components/StopPicker.tsx:659
 msgid "Clear {label}"
 msgstr "{label} をクリア"
 
-#: src/components/SavedShortcuts.tsx:251
+#: src/components/SavedPlacesEditor.tsx:204
 msgid "Clear saved places"
 msgstr "保存した場所を消去"
 
-#: src/App.tsx:1348
+#: src/App.tsx:1372
 #: src/components/PlaceSheet.tsx:123
-#: src/components/StopPicker.tsx:555
+#: src/components/StopPicker.tsx:620
 msgid "Close"
 msgstr "閉じる"
 
@@ -445,11 +445,11 @@ msgstr "12月"
 msgid "Decorations"
 msgstr "装飾"
 
-#: src/components/SavedShortcuts.tsx:226
+#: src/components/SavedPlacesEditor.tsx:179
 msgid "Delete"
 msgstr "削除"
 
-#: src/components/SavedShortcuts.tsx:189
+#: src/components/SavedPlacesEditor.tsx:142
 msgid "Delete {name}"
 msgstr "{name} を削除"
 
@@ -465,7 +465,7 @@ msgstr "詳細"
 msgid "Direction"
 msgstr "方面"
 
-#: src/components/SavedShortcuts.tsx:105
+#: src/components/SavedPlacesEditor.tsx:84
 #: src/components/TrackingPanel.tsx:293
 #: src/components/TrackingPanel.tsx:378
 msgid "Done"
@@ -483,7 +483,7 @@ msgstr "運転席ビュー"
 msgid "Duration unavailable"
 msgstr "所要時間は不明です"
 
-#: src/components/SavedShortcuts.tsx:105
+#: src/components/StopPicker.tsx:503
 #: src/components/TripSummary.tsx:52
 msgid "Edit"
 msgstr "変更"
@@ -502,7 +502,7 @@ msgstr "行程を終了"
 msgid "Everything on this site is a replay of real buses recorded on {day}. The buses on the map are not where they are right now, and arrival times and crowding are from that day."
 msgstr "このサイトの内容はすべて、{day} に記録された実際のバスのリプレイです。地図上のバスは現在の位置ではなく、到着時刻や混雑状況もその日のものです。"
 
-#: src/App.tsx:843
+#: src/App.tsx:867
 msgid "Explore Metro"
 msgstr "Metro を探す"
 
@@ -527,15 +527,15 @@ msgstr "2月"
 msgid "Filling up"
 msgstr "やや混雑"
 
-#: src/App.tsx:784
+#: src/App.tsx:808
 msgid "Find a place"
 msgstr "場所を検索"
 
-#: src/App.tsx:1009
+#: src/App.tsx:1033
 msgid "Find buses for the way back, from {end} to {start}"
 msgstr "帰りのバスを探す:{end} から {start} まで"
 
-#: src/App.tsx:995
+#: src/App.tsx:1019
 msgid "Find buses from {start} to {end}"
 msgstr "バスを探す:{start} から {end} まで"
 
@@ -705,7 +705,7 @@ msgstr "リアルタイムのバスを隠す"
 msgid "Hide stops"
 msgstr "停留所を隠す"
 
-#: src/components/SavedShortcuts.tsx:39
+#: src/components/SavedPlacesEditor.tsx:35
 msgctxt "saved place"
 msgid "Home"
 msgstr "自宅"
@@ -771,11 +771,11 @@ msgstr "今の選択を維持"
 msgid "Language"
 msgstr "言語"
 
-#: src/App.tsx:1337
+#: src/App.tsx:1361
 msgid "Lanka Metro isn’t sending this route line right now."
 msgstr "Lanka Metro は現在、この路線の線を送信していません。"
 
-#: src/App.tsx:891
+#: src/App.tsx:915
 #: src/components/TripForm.tsx:126
 msgid "Last buses"
 msgstr "終盤のバス"
@@ -848,11 +848,11 @@ msgstr "リアルタイム予想"
 msgid "Live position lost; showing schedule"
 msgstr "現在位置が取得できません。時刻表を表示します"
 
-#: src/App.tsx:1104
+#: src/App.tsx:1128
 msgid "Load missing stops"
 msgstr "不足している停留所を読み込む"
 
-#: src/App.tsx:1051
+#: src/App.tsx:1075
 msgid "Loading bus routes…"
 msgstr "バス路線を読み込み中…"
 
@@ -860,12 +860,12 @@ msgstr "バス路線を読み込み中…"
 msgid "Loading bus times…"
 msgstr "時刻を読み込み中…"
 
-#: src/App.tsx:1236
+#: src/App.tsx:1260
 #: src/components/MapView.tsx:1665
 msgid "Loading map…"
 msgstr "地図を読み込み中…"
 
-#: src/components/StopPicker.tsx:296
+#: src/components/StopPicker.tsx:328
 msgid "Loading stops…"
 msgstr "停留所を読み込み中…"
 
@@ -927,7 +927,7 @@ msgstr "5月"
 msgid "Merry Christmas"
 msgstr "メリークリスマス"
 
-#: src/App.tsx:1178
+#: src/App.tsx:1202
 msgid "Metro home"
 msgstr "Metro ホーム"
 
@@ -944,11 +944,11 @@ msgstr "月"
 msgid "Most rides take between {quick} and {slow}."
 msgstr "ほとんどの便は {quick}~{slow}です。"
 
-#: src/components/SavedShortcuts.tsx:172
+#: src/components/SavedPlacesEditor.tsx:125
 msgid "Move {name} down"
 msgstr "{name} を下へ"
 
-#: src/components/SavedShortcuts.tsx:164
+#: src/components/SavedPlacesEditor.tsx:117
 msgid "Move {name} up"
 msgstr "{name} を上へ"
 
@@ -956,7 +956,7 @@ msgstr "{name} を上へ"
 msgid "Name (optional)"
 msgstr "名前(任意)"
 
-#: src/components/SavedShortcuts.tsx:152
+#: src/components/SavedPlacesEditor.tsx:105
 msgid "Name for {name}"
 msgstr "{name} の名前"
 
@@ -964,7 +964,7 @@ msgstr "{name} の名前"
 msgid "near {nearName}"
 msgstr "{nearName} の近く"
 
-#: src/App.tsx:473
+#: src/App.tsx:509
 msgid "Near you"
 msgstr "近くの停留所"
 
@@ -972,7 +972,7 @@ msgstr "近くの停留所"
 msgid "nearby, {distance} in a straight line"
 msgstr "付近、直線距離 {distance}"
 
-#: src/components/StopPicker.tsx:384
+#: src/components/StopPicker.tsx:434
 msgid "Nearest stop: {stopLabel} · {walk}"
 msgstr "最寄りの停留所:{stopLabel} · {walk}"
 
@@ -1021,7 +1021,7 @@ msgstr "{deadlineLabel} までに着くバスで、今から表示できるも�
 msgid "No buses reporting here right now."
 msgstr "現在、ここで位置を送信しているバスはありません。"
 
-#: src/components/StopPicker.tsx:298
+#: src/components/StopPicker.tsx:330
 msgid "No matching stops. Try another stop name or a place."
 msgstr "一致する停留所がありません。別の停留所名か地名をお試しください。"
 
@@ -1053,7 +1053,7 @@ msgstr "表示できる時刻がありません。"
 msgid "None heading this way right now · {elsewhere} on the other direction"
 msgstr "今この方面へ向かうバスはありません · 反対方面に {elsewhere} 台"
 
-#: src/App.tsx:1115
+#: src/App.tsx:1139
 msgid "Not affiliated with <0>Lanka Metro Transit</0> or the official <1>LMT GO app</1>."
 msgstr "<0>Lanka Metro Transit</0> および公式の <1>LMT GO アプリ</1>とは関係ありません。"
 
@@ -1091,7 +1091,7 @@ msgstr "接近中"
 msgid "On your way to {alight}"
 msgstr "{alight} に向かっています"
 
-#: src/App.tsx:1048
+#: src/App.tsx:1072
 msgid "Open a route to see its stops and where its buses are now."
 msgstr "路線を開くと、停留所とバスの現在位置が見られます。"
 
@@ -1123,9 +1123,9 @@ msgstr "パネル:最小"
 msgid "Pick a date"
 msgstr "日付を選択"
 
-#: src/App.tsx:442
+#: src/App.tsx:456
 #: src/components/PlaceSheet.tsx:89
-#: src/components/SavedShortcuts.tsx:69
+#: src/components/SavedPlacesEditor.tsx:64
 msgid "Pinned place"
 msgstr "ピンの場所"
 
@@ -1133,15 +1133,15 @@ msgstr "ピンの場所"
 msgid "Pins and names stay on this device."
 msgstr "ピンと名前はこの端末だけに保存されます。"
 
-#: src/components/StopPicker.tsx:191
+#: src/components/StopPicker.tsx:217
 msgid "Places · © OpenStreetMap contributors"
 msgstr "場所 · © OpenStreetMap contributors"
 
-#: src/App.tsx:850
+#: src/App.tsx:874
 msgid "Plan a trip"
 msgstr "行程を計画"
 
-#: src/App.tsx:707
+#: src/App.tsx:731
 msgid "Plan your bus trip"
 msgstr "バスの行程を計画"
 
@@ -1161,11 +1161,11 @@ msgstr "午後"
 msgid "Point north"
 msgstr "北を上にする"
 
-#: src/App.tsx:474
+#: src/App.tsx:510
 msgid "Popular"
 msgstr "人気"
 
-#: src/App.tsx:1024
+#: src/App.tsx:1048
 msgid "Popular starting stops"
 msgstr "人気の出発停留所"
 
@@ -1193,11 +1193,11 @@ msgstr "祝日"
 msgid "Reach {toName} at {reachAt}"
 msgstr "{toName}に {reachAt} 着"
 
-#: src/App.tsx:472
+#: src/App.tsx:508
 msgid "Recent"
 msgstr "最近"
 
-#: src/App.tsx:973
+#: src/App.tsx:997
 msgid "Recent trips"
 msgstr "最近の行程"
 
@@ -1205,7 +1205,7 @@ msgstr "最近の行程"
 msgid "Remove {name} from starred places"
 msgstr "{name} をスター付きから外す"
 
-#: src/components/SavedShortcuts.tsx:209
+#: src/components/SavedPlacesEditor.tsx:162
 msgid "Remove from {slotName}"
 msgstr "{slotName}から外す"
 
@@ -1229,7 +1229,7 @@ msgstr "{route} 番、{spokenPlaces} 方面"
 msgid "Route and stop codes and how many days ahead you search."
 msgstr "路線と停留所のコード、何日先を検索したか。"
 
-#: src/components/StopPicker.tsx:397
+#: src/components/StopPicker.tsx:447
 msgid "Routes"
 msgstr "路線"
 
@@ -1246,7 +1246,7 @@ msgstr "土"
 msgid "Saturdays"
 msgstr "土曜日"
 
-#: src/App.tsx:768
+#: src/App.tsx:792
 msgid "Save this place"
 msgstr "この場所を保存"
 
@@ -1254,12 +1254,12 @@ msgstr "この場所を保存"
 msgid "Save to starred places"
 msgstr "スター付きの場所に保存"
 
-#: src/App.tsx:468
-#: src/components/SavedShortcuts.tsx:98
+#: src/App.tsx:503
+#: src/components/SavedPlacesEditor.tsx:82
 msgid "Saved places"
 msgstr "保存した場所"
 
-#: src/components/SavedShortcuts.tsx:242
+#: src/components/SavedPlacesEditor.tsx:195
 msgid "Saved places stay on this device. Clearing your browser’s storage removes them."
 msgstr "保存した場所はこの端末だけに残ります。ブラウザの保存データを消すと消えます。"
 
@@ -1298,11 +1298,11 @@ msgstr "9月"
 msgid "Served by"
 msgstr "運行路線"
 
-#: src/App.tsx:1148
+#: src/App.tsx:1172
 msgid "Service status"
 msgstr "運行状況"
 
-#: src/components/SavedShortcuts.tsx:123
+#: src/App.tsx:488
 msgid "Set {name}"
 msgstr "{name}を設定"
 
@@ -1359,7 +1359,7 @@ msgstr "明日のバスを表示"
 msgid "Some map content could not load. The map or network connection may be unavailable. You can still plan your journey."
 msgstr "地図の一部を読み込めませんでした。地図またはネットワーク接続が使えない可能性があります。行程は引き続き計画できます。"
 
-#: src/App.tsx:1108
+#: src/App.tsx:1132
 msgid "Some stops couldn’t be loaded. Search may be incomplete."
 msgstr "一部の停留所を読み込めませんでした。検索結果が不完全な場合があります。"
 
@@ -1437,7 +1437,7 @@ msgstr "地図にはインターネット接続とブラウザの WebGL 対応�
 msgid "The stops couldn’t be loaded."
 msgstr "停留所を読み込めませんでした。"
 
-#: src/components/SavedShortcuts.tsx:217
+#: src/components/SavedPlacesEditor.tsx:170
 msgid "This also clears {used}."
 msgstr "{used}の設定も消えます。"
 
@@ -1539,8 +1539,8 @@ msgstr "{start} からこの停留所までの行程"
 msgid "Trip from this stop to {end}"
 msgstr "この停留所から {end} までの行程"
 
-#: src/App.tsx:1090
-#: src/App.tsx:1343
+#: src/App.tsx:1114
+#: src/App.tsx:1367
 #: src/components/DepartureBoard.tsx:202
 #: src/components/JourneyResults.tsx:1030
 #: src/components/JourneyResults.tsx:1061
@@ -1567,7 +1567,7 @@ msgstr "火"
 msgid "Turn off festive touches"
 msgstr "お祝いの装飾をオフにする"
 
-#: src/App.tsx:785
+#: src/App.tsx:809
 #: src/components/TripForm.tsx:286
 msgid "Type a stop or a place"
 msgstr "停留所か場所を入力"
@@ -1584,7 +1584,7 @@ msgstr "現在地を使う"
 msgid "Use my location for the nearest stop"
 msgstr "現在地から最寄りの停留所を探す"
 
-#: src/App.tsx:768
+#: src/App.tsx:792
 msgid "Use this place"
 msgstr "この場所を使う"
 
@@ -1609,7 +1609,7 @@ msgstr "{fromName}からの徒歩は含みません"
 msgid "Walk to {toName} not included"
 msgstr "{toName}までの徒歩は含みません"
 
-#: src/App.tsx:1094
+#: src/App.tsx:1118
 msgid "We can’t connect to Metro right now."
 msgstr "今は Metro に接続できません。"
 
@@ -1647,7 +1647,7 @@ msgstr "平日"
 msgid "What we collect"
 msgstr "収集する情報"
 
-#: src/App.tsx:761
+#: src/App.tsx:785
 msgid "Where is {slotName}?"
 msgstr "{slotName}はどこですか?"
 
@@ -1655,12 +1655,12 @@ msgstr "{slotName}はどこですか?"
 msgid "Where this comes from"
 msgstr "この情報について"
 
-#: src/App.tsx:828
+#: src/App.tsx:852
 #: src/components/TripForm.tsx:285
 msgid "Where to?"
 msgstr "どこへ行く?"
 
-#: src/App.tsx:921
+#: src/App.tsx:945
 #: src/components/JourneyResults.tsx:1043
 msgid "Where would you like to go?"
 msgstr "どこへ行きますか?"
@@ -1673,7 +1673,7 @@ msgstr "どのバスにしますか?"
 msgid "With your OK, we count how the app is used, like which trips people search and which features they use, so we know what to improve next."
 msgstr "ご同意いただくと、どんな行程が検索され、どの機能が使われているかなど、アプリの使われ方を集計し、次の改善に役立てます。"
 
-#: src/components/SavedShortcuts.tsx:40
+#: src/components/SavedPlacesEditor.tsx:36
 msgctxt "saved place"
 msgid "Work"
 msgstr "職場"
@@ -1703,7 +1703,7 @@ msgstr "到着しました"
 msgid "Your browser cannot find your location. Please choose a stop."
 msgstr "ブラウザで現在地を取得できません。停留所を選んでください。"
 
-#: src/components/SavedShortcuts.tsx:137
+#: src/components/SavedPlacesEditor.tsx:90
 msgid "Your browser won’t keep these. They last until you close this page."
 msgstr "このブラウザには保存できません。ページを閉じるまで残ります。"
 

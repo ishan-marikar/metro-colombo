@@ -44,7 +44,7 @@ msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, one {# optio} other {# optiones}}"
 
 #. placeholder {0}: choices.length
-#: src/components/StopPicker.tsx:300
+#: src/components/StopPicker.tsx:332
 msgid "{0, plural, one {# place. Choose it, or keep typing.} other {# places. Choose one, or keep typing.}}"
 msgstr "{0, plural, one {# locus. Elige eum aut perge scribere.} other {# loci. Unum elige aut perge scribere.}}"
 
@@ -96,7 +96,7 @@ msgstr "Loca occupata: {current} ex {total}"
 msgid "{daysCounted}, leaving between {start} and {end}, {since} to {through}."
 msgstr "{daysCounted}, profectio inter {start} et {end}, {since} – {through}."
 
-#: src/components/StopPicker.tsx:72
+#: src/components/StopPicker.tsx:84
 msgid "{distance} walk"
 msgstr "{distance} pedibus"
 
@@ -157,11 +157,11 @@ msgstr "{rides} itinera per {dates} dies, ex locis omnibuum computata."
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "{steady} ex {rides} intra 10 min. a tempore solito fuerunt."
 
-#: src/components/StopPicker.tsx:307
+#: src/components/StopPicker.tsx:339
 msgid "{stopCount, plural, one {# stop. Tap one to select.} other {# stops. Tap one to select.}}"
 msgstr "{stopCount, plural, one {# statio. Unam tange ut eligas.} other {# stationes. Unam tange ut eligas.}}"
 
-#: src/components/StopPicker.tsx:313
+#: src/components/StopPicker.tsx:345
 msgid "{stopCount, plural, one {# stop. Use the arrow keys to choose, then press Enter.} other {# stops. Use the arrow keys to choose, then press Enter.}}"
 msgstr "{stopCount, plural, one {# statio. Clavibus sagittarum elige, deinde Enter preme.} other {# stationes. Clavibus sagittarum elige, deinde Enter preme.}}"
 
@@ -214,7 +214,7 @@ msgstr "Circiter {road} per viam, {0}–{1} min in commeatu."
 msgid "All bus routes"
 msgstr "Omnes lineae omnibus"
 
-#: src/components/StopPicker.tsx:166
+#: src/components/StopPicker.tsx:179
 msgid "All stops"
 msgstr "Omnes stationes"
 
@@ -247,7 +247,7 @@ msgstr "Adveni ante"
 msgid "Arrive by (Sri Lanka time)"
 msgstr "Adveni ante (hora Sri Lankae)"
 
-#: src/App.tsx:889
+#: src/App.tsx:913
 msgid "Arrive by {arrivalClock}"
 msgstr "Adventus ante {arrivalClock}"
 
@@ -311,15 +311,15 @@ msgstr "Omnibus adest"
 msgid "Bus live"
 msgstr "Omnibus in vivo"
 
-#: src/App.tsx:1231
+#: src/App.tsx:1255
 msgid "Bus route map"
 msgstr "Tabula linearum omnibus"
 
-#: src/App.tsx:707
+#: src/App.tsx:731
 msgid "Bus routes"
 msgstr "Lineae omnibus"
 
-#: src/App.tsx:855
+#: src/App.tsx:879
 msgctxt "tab"
 msgid "Bus routes"
 msgstr "Lineae"
@@ -349,7 +349,7 @@ msgstr "Hodie tardius eunt: itinera proxima {tookToday} duraverunt, {off} plus q
 msgid "Buses for your trip"
 msgstr "Omnibus itineri tuo"
 
-#: src/components/SavedShortcuts.tsx:232
+#: src/components/SavedPlacesEditor.tsx:185
 msgid "Cancel"
 msgstr "Abice"
 
@@ -357,11 +357,11 @@ msgstr "Abice"
 msgid "Change bus at {changeName}"
 msgstr "Ad {changeName} omnibus muta"
 
-#: src/App.tsx:762
+#: src/App.tsx:786
 msgid "Change this place"
 msgstr "Hunc locum muta"
 
-#: src/components/SavedShortcuts.tsx:182
+#: src/components/SavedPlacesEditor.tsx:135
 msgid "Change where {name} is"
 msgstr "Situm muta: {name}"
 
@@ -369,7 +369,7 @@ msgstr "Situm muta: {name}"
 msgid "Check both stops and choose today or a later date."
 msgstr "Utramque stationem inspice et hodie aut diem posteriorem elige."
 
-#: src/components/SavedShortcuts.tsx:89
+#: src/App.tsx:464
 msgid "Check stop"
 msgstr "Stationem inspice"
 
@@ -377,8 +377,8 @@ msgstr "Stationem inspice"
 msgid "Choose a different destination from your starting stop."
 msgstr "Metam elige quae ab initio differat."
 
-#: src/App.tsx:760
-#: src/components/StopPicker.tsx:461
+#: src/App.tsx:784
+#: src/components/StopPicker.tsx:525
 msgid "Choose a point on the map"
 msgstr "Punctum in tabula elige"
 
@@ -394,23 +394,23 @@ msgstr "Elige ubi descendere velis."
 msgid "Choose your starting stop and destination to find a journey."
 msgstr "Stationem initii et metam elige ut iter invenias."
 
-#: src/App.tsx:976
+#: src/App.tsx:1000
 msgctxt "recent trips"
 msgid "Clear"
 msgstr "Dele"
 
-#: src/components/StopPicker.tsx:519
-#: src/components/StopPicker.tsx:594
+#: src/components/StopPicker.tsx:583
+#: src/components/StopPicker.tsx:659
 msgid "Clear {label}"
 msgstr "{label} dele"
 
-#: src/components/SavedShortcuts.tsx:251
+#: src/components/SavedPlacesEditor.tsx:204
 msgid "Clear saved places"
 msgstr "Locos servatos dele"
 
-#: src/App.tsx:1348
+#: src/App.tsx:1372
 #: src/components/PlaceSheet.tsx:123
-#: src/components/StopPicker.tsx:555
+#: src/components/StopPicker.tsx:620
 msgid "Close"
 msgstr "Claude"
 
@@ -445,11 +445,11 @@ msgstr "Dec"
 msgid "Decorations"
 msgstr "Ornamenta"
 
-#: src/components/SavedShortcuts.tsx:226
+#: src/components/SavedPlacesEditor.tsx:179
 msgid "Delete"
 msgstr "Dele"
 
-#: src/components/SavedShortcuts.tsx:189
+#: src/components/SavedPlacesEditor.tsx:142
 msgid "Delete {name}"
 msgstr "Dele: {name}"
 
@@ -465,7 +465,7 @@ msgstr "Singula"
 msgid "Direction"
 msgstr "Cursus"
 
-#: src/components/SavedShortcuts.tsx:105
+#: src/components/SavedPlacesEditor.tsx:84
 #: src/components/TrackingPanel.tsx:293
 #: src/components/TrackingPanel.tsx:378
 msgid "Done"
@@ -483,7 +483,7 @@ msgstr "Aurigae prospectus"
 msgid "Duration unavailable"
 msgstr "Spatium temporis ignotum"
 
-#: src/components/SavedShortcuts.tsx:105
+#: src/components/StopPicker.tsx:503
 #: src/components/TripSummary.tsx:52
 msgid "Edit"
 msgstr "Muta"
@@ -502,7 +502,7 @@ msgstr "Iter conclude"
 msgid "Everything on this site is a replay of real buses recorded on {day}. The buses on the map are not where they are right now, and arrival times and crowding are from that day."
 msgstr "Omnia in hoc situ iteratio sunt verorum laophoriorum die {day} receptorum. Laophoria in charta non sunt ubi nunc sunt, et tempora adventus et frequentia illius diei sunt."
 
-#: src/App.tsx:843
+#: src/App.tsx:867
 msgid "Explore Metro"
 msgstr "Metro explora"
 
@@ -527,15 +527,15 @@ msgstr "Feb"
 msgid "Filling up"
 msgstr "Impletur"
 
-#: src/App.tsx:784
+#: src/App.tsx:808
 msgid "Find a place"
 msgstr "Locum quaere"
 
-#: src/App.tsx:1009
+#: src/App.tsx:1033
 msgid "Find buses for the way back, from {end} to {start}"
 msgstr "Omnibus ad reditum quaere, ab {end} ad {start}"
 
-#: src/App.tsx:995
+#: src/App.tsx:1019
 msgid "Find buses from {start} to {end}"
 msgstr "Omnibus ab {start} ad {end} quaere"
 
@@ -705,7 +705,7 @@ msgstr "Omnibus in vivo cela"
 msgid "Hide stops"
 msgstr "Stationes cela"
 
-#: src/components/SavedShortcuts.tsx:39
+#: src/components/SavedPlacesEditor.tsx:35
 msgctxt "saved place"
 msgid "Home"
 msgstr "Domus"
@@ -771,11 +771,11 @@ msgstr "Electionem meam serva"
 msgid "Language"
 msgstr "Lingua"
 
-#: src/App.tsx:1337
+#: src/App.tsx:1361
 msgid "Lanka Metro isn’t sending this route line right now."
 msgstr "Lanka Metro hanc lineam nunc non mittit."
 
-#: src/App.tsx:891
+#: src/App.tsx:915
 #: src/components/TripForm.tsx:126
 msgid "Last buses"
 msgstr "Ultimi omnibus"
@@ -848,11 +848,11 @@ msgstr "Aestimatio in vivo"
 msgid "Live position lost; showing schedule"
 msgstr "Locus in vivo amissus; horarium monstratur"
 
-#: src/App.tsx:1104
+#: src/App.tsx:1128
 msgid "Load missing stops"
 msgstr "Stationes deficientes onera"
 
-#: src/App.tsx:1051
+#: src/App.tsx:1075
 msgid "Loading bus routes…"
 msgstr "Lineae omnibus onerantur…"
 
@@ -860,12 +860,12 @@ msgstr "Lineae omnibus onerantur…"
 msgid "Loading bus times…"
 msgstr "Horae omnibuum onerantur…"
 
-#: src/App.tsx:1236
+#: src/App.tsx:1260
 #: src/components/MapView.tsx:1665
 msgid "Loading map…"
 msgstr "Tabula oneratur…"
 
-#: src/components/StopPicker.tsx:296
+#: src/components/StopPicker.tsx:328
 msgid "Loading stops…"
 msgstr "Stationes onerantur…"
 
@@ -927,7 +927,7 @@ msgstr "Mai"
 msgid "Merry Christmas"
 msgstr "Felicem Natalem Christi"
 
-#: src/App.tsx:1178
+#: src/App.tsx:1202
 msgid "Metro home"
 msgstr "Domus Metro"
 
@@ -944,11 +944,11 @@ msgstr "Lun"
 msgid "Most rides take between {quick} and {slow}."
 msgstr "Pleraque itinera inter {quick} et {slow} durant."
 
-#: src/components/SavedShortcuts.tsx:172
+#: src/components/SavedPlacesEditor.tsx:125
 msgid "Move {name} down"
 msgstr "Move deorsum: {name}"
 
-#: src/components/SavedShortcuts.tsx:164
+#: src/components/SavedPlacesEditor.tsx:117
 msgid "Move {name} up"
 msgstr "Move sursum: {name}"
 
@@ -956,7 +956,7 @@ msgstr "Move sursum: {name}"
 msgid "Name (optional)"
 msgstr "Nomen (si vis)"
 
-#: src/components/SavedShortcuts.tsx:152
+#: src/components/SavedPlacesEditor.tsx:105
 msgid "Name for {name}"
 msgstr "Nomen pro {name}"
 
@@ -964,7 +964,7 @@ msgstr "Nomen pro {name}"
 msgid "near {nearName}"
 msgstr "prope {nearName}"
 
-#: src/App.tsx:473
+#: src/App.tsx:509
 msgid "Near you"
 msgstr "Prope te"
 
@@ -972,7 +972,7 @@ msgstr "Prope te"
 msgid "nearby, {distance} in a straight line"
 msgstr "prope, {distance} recta linea"
 
-#: src/components/StopPicker.tsx:384
+#: src/components/StopPicker.tsx:434
 msgid "Nearest stop: {stopLabel} · {walk}"
 msgstr "Statio proxima: {stopLabel} · {walk}"
 
@@ -1021,7 +1021,7 @@ msgstr "Nullus omnibus quem adhuc monstrare possumus ante {deadlineLabel} adveni
 msgid "No buses reporting here right now."
 msgstr "Nulla omnibus hic nunc se nuntiant."
 
-#: src/components/StopPicker.tsx:298
+#: src/components/StopPicker.tsx:330
 msgid "No matching stops. Try another stop name or a place."
 msgstr "Nullae stationes congruunt. Aliud nomen stationis aut locum tempta."
 
@@ -1053,7 +1053,7 @@ msgstr "Nullae horae monstrandae."
 msgid "None heading this way right now · {elsewhere} on the other direction"
 msgstr "Nullum nunc huc tendit · {elsewhere} in cursu altero"
 
-#: src/App.tsx:1115
+#: src/App.tsx:1139
 msgid "Not affiliated with <0>Lanka Metro Transit</0> or the official <1>LMT GO app</1>."
 msgstr "Non coniunctum cum <0>Lanka Metro Transit</0> neque cum <1>applicatione LMT GO</1> officiali."
 
@@ -1091,7 +1091,7 @@ msgstr "In via"
 msgid "On your way to {alight}"
 msgstr "In itinere ad {alight}"
 
-#: src/App.tsx:1048
+#: src/App.tsx:1072
 msgid "Open a route to see its stops and where its buses are now."
 msgstr "Lineam aperi ut stationes eius videas et ubi omnibus eius nunc sint."
 
@@ -1123,9 +1123,9 @@ msgstr "Tabella: minima"
 msgid "Pick a date"
 msgstr "Diem elige"
 
-#: src/App.tsx:442
+#: src/App.tsx:456
 #: src/components/PlaceSheet.tsx:89
-#: src/components/SavedShortcuts.tsx:69
+#: src/components/SavedPlacesEditor.tsx:64
 msgid "Pinned place"
 msgstr "Locus notatus"
 
@@ -1133,15 +1133,15 @@ msgstr "Locus notatus"
 msgid "Pins and names stay on this device."
 msgstr "Notae et nomina in hoc instrumento manent."
 
-#: src/components/StopPicker.tsx:191
+#: src/components/StopPicker.tsx:217
 msgid "Places · © OpenStreetMap contributors"
 msgstr "Loci · © OpenStreetMap contributors"
 
-#: src/App.tsx:850
+#: src/App.tsx:874
 msgid "Plan a trip"
 msgstr "Iter para"
 
-#: src/App.tsx:707
+#: src/App.tsx:731
 msgid "Plan your bus trip"
 msgstr "Iter tuum para"
 
@@ -1161,11 +1161,11 @@ msgstr "p.m."
 msgid "Point north"
 msgstr "Ad septentriones verte"
 
-#: src/App.tsx:474
+#: src/App.tsx:510
 msgid "Popular"
 msgstr "Celebres"
 
-#: src/App.tsx:1024
+#: src/App.tsx:1048
 msgid "Popular starting stops"
 msgstr "Stationes initii celebres"
 
@@ -1193,11 +1193,11 @@ msgstr "Feriae publicae"
 msgid "Reach {toName} at {reachAt}"
 msgstr "Adventus hora {reachAt}: {toName}"
 
-#: src/App.tsx:472
+#: src/App.tsx:508
 msgid "Recent"
 msgstr "Recentia"
 
-#: src/App.tsx:973
+#: src/App.tsx:997
 msgid "Recent trips"
 msgstr "Itinera recentia"
 
@@ -1205,7 +1205,7 @@ msgstr "Itinera recentia"
 msgid "Remove {name} from starred places"
 msgstr "Stellam adime: {name}"
 
-#: src/components/SavedShortcuts.tsx:209
+#: src/components/SavedPlacesEditor.tsx:162
 msgid "Remove from {slotName}"
 msgstr "Remove ex: {slotName}"
 
@@ -1229,7 +1229,7 @@ msgstr "Linea {route} versus {spokenPlaces}"
 msgid "Route and stop codes and how many days ahead you search."
 msgstr "Notae linearum et stationum, et quot dies in futurum quaeras."
 
-#: src/components/StopPicker.tsx:397
+#: src/components/StopPicker.tsx:447
 msgid "Routes"
 msgstr "Lineae"
 
@@ -1246,7 +1246,7 @@ msgstr "Sat"
 msgid "Saturdays"
 msgstr "Diebus Saturni"
 
-#: src/App.tsx:768
+#: src/App.tsx:792
 msgid "Save this place"
 msgstr "Hunc locum serva"
 
@@ -1254,12 +1254,12 @@ msgstr "Hunc locum serva"
 msgid "Save to starred places"
 msgstr "Inter locos stellatos serva"
 
-#: src/App.tsx:468
-#: src/components/SavedShortcuts.tsx:98
+#: src/App.tsx:503
+#: src/components/SavedPlacesEditor.tsx:82
 msgid "Saved places"
 msgstr "Loci servati"
 
-#: src/components/SavedShortcuts.tsx:242
+#: src/components/SavedPlacesEditor.tsx:195
 msgid "Saved places stay on this device. Clearing your browser’s storage removes them."
 msgstr "Loci servati in hoc instrumento manent. Si memoriam navigatri purgaveris, delebuntur."
 
@@ -1298,11 +1298,11 @@ msgstr "Sep"
 msgid "Served by"
 msgstr "Ministratur a"
 
-#: src/App.tsx:1148
+#: src/App.tsx:1172
 msgid "Service status"
 msgstr "Status servitii"
 
-#: src/components/SavedShortcuts.tsx:123
+#: src/App.tsx:488
 msgid "Set {name}"
 msgstr "Constitue: {name}"
 
@@ -1359,7 +1359,7 @@ msgstr "Omnibus crastina monstra"
 msgid "Some map content could not load. The map or network connection may be unavailable. You can still plan your journey."
 msgstr "Quaedam tabulae onerari non potuerunt. Tabula aut conexus fortasse deest. Iter tamen parare potes."
 
-#: src/App.tsx:1108
+#: src/App.tsx:1132
 msgid "Some stops couldn’t be loaded. Search may be incomplete."
 msgstr "Quaedam stationes onerari non potuerunt. Quaestio fortasse imperfecta est."
 
@@ -1437,7 +1437,7 @@ msgstr "Tabula conexum interretialem et WebGL in navigatro postulat. Stationes t
 msgid "The stops couldn’t be loaded."
 msgstr "Stationes onerari non potuerunt."
 
-#: src/components/SavedShortcuts.tsx:217
+#: src/components/SavedPlacesEditor.tsx:170
 msgid "This also clears {used}."
 msgstr "Hoc etiam delet: {used}."
 
@@ -1539,8 +1539,8 @@ msgstr "Iter ab {start} ad hanc stationem"
 msgid "Trip from this stop to {end}"
 msgstr "Iter ab hac statione ad {end}"
 
-#: src/App.tsx:1090
-#: src/App.tsx:1343
+#: src/App.tsx:1114
+#: src/App.tsx:1367
 #: src/components/DepartureBoard.tsx:202
 #: src/components/JourneyResults.tsx:1030
 #: src/components/JourneyResults.tsx:1061
@@ -1567,7 +1567,7 @@ msgstr "Mar"
 msgid "Turn off festive touches"
 msgstr "Ornamenta festiva exstingue"
 
-#: src/App.tsx:785
+#: src/App.tsx:809
 #: src/components/TripForm.tsx:286
 msgid "Type a stop or a place"
 msgstr "Stationem aut locum scribe"
@@ -1584,7 +1584,7 @@ msgstr "Loco meo utere"
 msgid "Use my location for the nearest stop"
 msgstr "Loco meo utere ad stationem proximam"
 
-#: src/App.tsx:768
+#: src/App.tsx:792
 msgid "Use this place"
 msgstr "Hoc loco utere"
 
@@ -1609,7 +1609,7 @@ msgstr "Ambulatio non inclusa, ab: {fromName}"
 msgid "Walk to {toName} not included"
 msgstr "Ambulatio non inclusa, ad: {toName}"
 
-#: src/App.tsx:1094
+#: src/App.tsx:1118
 msgid "We can’t connect to Metro right now."
 msgstr "Cum Metro nunc conecti non possumus."
 
@@ -1647,7 +1647,7 @@ msgstr "Diebus profestis"
 msgid "What we collect"
 msgstr "Quae colligimus"
 
-#: src/App.tsx:761
+#: src/App.tsx:785
 msgid "Where is {slotName}?"
 msgstr "Ubi est {slotName}?"
 
@@ -1655,12 +1655,12 @@ msgstr "Ubi est {slotName}?"
 msgid "Where this comes from"
 msgstr "Unde haec veniunt"
 
-#: src/App.tsx:828
+#: src/App.tsx:852
 #: src/components/TripForm.tsx:285
 msgid "Where to?"
 msgstr "Quo vadis?"
 
-#: src/App.tsx:921
+#: src/App.tsx:945
 #: src/components/JourneyResults.tsx:1043
 msgid "Where would you like to go?"
 msgstr "Quo ire vis?"
@@ -1673,7 +1673,7 @@ msgstr "Qui omnibus?"
 msgid "With your OK, we count how the app is used, like which trips people search and which features they use, so we know what to improve next."
 msgstr "Si permittis, numeramus quomodo applicatio adhibeatur, ut quae itinera homines quaerant et quibus partibus utantur, ut sciamus quid deinde emendemus."
 
-#: src/components/SavedShortcuts.tsx:40
+#: src/components/SavedPlacesEditor.tsx:36
 msgctxt "saved place"
 msgid "Work"
 msgstr "Opus"
@@ -1703,7 +1703,7 @@ msgstr "Pervenisti"
 msgid "Your browser cannot find your location. Please choose a stop."
 msgstr "Navigatrum tuum locum tuum invenire non potest. Stationem elige, quaeso."
 
-#: src/components/SavedShortcuts.tsx:137
+#: src/components/SavedPlacesEditor.tsx:90
 msgid "Your browser won’t keep these. They last until you close this page."
 msgstr "Navigatrum tuum haec non servabit. Manent donec hanc paginam claudas."
 

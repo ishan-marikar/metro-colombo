@@ -1,12 +1,10 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowUp,
   Briefcase,
   House,
   MapPinned,
-  Plus,
-  Star,
   Trash2,
 } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
@@ -15,9 +13,7 @@ import {
   emptySlot,
   LABEL_LIMIT,
   renamePlace,
-  resolveStop,
   shiftStar,
-  SLOTS,
   slotsUsing,
   type SavedPlace,
   type SlotName,
@@ -43,101 +39,58 @@ export function useSlotNames(): Record<SlotName, string> {
 
 const ROW = "flex flex-wrap items-center gap-1 py-2";
 
-export function SavedShortcuts({
+export function SavedPlacesEditor({
   state,
   stops,
   language,
-  onUse,
-  onSet,
+  editing,
   onMove,
+  onDone,
 }: {
   state: SavedPlacesState;
   stops: readonly CatalogStop[];
   language: Language;
-  onUse: (place: SavedPlace, name: string) => void;
-  onSet: (slot: SlotName) => void;
+  editing: boolean;
   onMove: (place: SavedPlace) => void;
+  onDone: () => void;
 }) {
   const { t } = useLingui();
   const slotNames = useSlotNames();
-  const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState<string | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const { saved, sessionOnly, update, clear } = state;
-  const find = (id: string | null) =>
-    saved.places.find((place) => place.id === id);
+  const open = editing && saved.places.length > 0;
   const nameOf = (place: SavedPlace) =>
     savedName(place, stops, language) || t`Pinned place`;
-  const needsReview = (place: SavedPlace) =>
-    stops.length > 0 &&
-    resolveStop(place.target.stop, stops).status !== "ready";
-  const starred = saved.starred.flatMap((id) => find(id) ?? []);
+  const starred = saved.starred.length;
 
-  const shortcut = (place: SavedPlace, name: string, icon: ReactNode) => {
-    const review = needsReview(place);
-    return (
-      <Button
-        key={`${place.id}-${name}`}
-        variant="neutral"
-        size="sm"
-        className="max-w-full"
-        disabled={!stops.length}
-        onClick={() => (review ? onMove(place) : onUse(place, name))}
-      >
-        {icon}
-        <span className="truncate">{name}</span>
-        {review && (
-          <span className="text-2xs text-warning">{t`Check stop`}</span>
-        )}
-      </Button>
-    );
-  };
+  useEffect(() => {
+    if (!open) return;
+    headingRef.current?.focus({ preventScroll: true });
+    headingRef.current?.scrollIntoView({ block: "start" });
+  }, [open]);
 
+  if (!open && !sessionOnly) return null;
   return (
     <section className="mt-7 max-md:mt-6">
-      <div className="mb-1 flex items-center justify-between gap-3">
-        <h2 className="text-sm font-semibold text-muted">{t`Saved places`}</h2>
-        {saved.places.length > 0 && (
-          <Button
-            variant="quiet"
-            aria-expanded={editing}
-            onClick={() => setEditing(!editing)}
-          >
-            {editing ? t`Done` : t`Edit`}
+      {open && (
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <h2
+            ref={headingRef}
+            tabIndex={-1}
+            className="scroll-mt-4 text-sm font-semibold text-muted outline-none"
+          >{t`Saved places`}</h2>
+          <Button variant="quiet" onClick={onDone}>
+            {t`Done`}
           </Button>
-        )}
-      </div>
-      <div className="flex flex-wrap gap-2">
-        {SLOTS.map((slot) => {
-          const place = find(saved[slot]);
-          if (place) return shortcut(place, slotNames[slot], SLOT_ICONS[slot]);
-          const name = slotNames[slot];
-          return (
-            <Button
-              key={slot}
-              variant="neutral"
-              size="sm"
-              className="border-dashed"
-              onClick={() => onSet(slot)}
-            >
-              <Plus size={16} aria-hidden="true" />
-              {t`Set ${name}`}
-            </Button>
-          );
-        })}
-        {starred.map((place) =>
-          shortcut(
-            place,
-            nameOf(place),
-            <Star size={16} className="fill-stripe" aria-hidden="true" />,
-          ),
-        )}
-      </div>
+        </div>
+      )}
       {sessionOnly && (
         <p className="mt-2 text-sm text-warning" role="status">
           {t`Your browser won’t keep these. They last until you close this page.`}
         </p>
       )}
-      {editing && (
+      {open && (
         <div className="mt-3">
           <ul className="divide-y divide-line border-y border-line">
             {saved.places.map((place) => {
@@ -157,7 +110,7 @@ export function SavedShortcuts({
                       update(renamePlace(saved, place.id, event.target.value))
                     }
                   />
-                  {star >= 0 && starred.length > 1 && (
+                  {star >= 0 && starred > 1 && (
                     <>
                       <IconButton
                         variant="plain"
@@ -170,7 +123,7 @@ export function SavedShortcuts({
                       <IconButton
                         variant="plain"
                         label={t`Move ${name} down`}
-                        disabled={star === starred.length - 1}
+                        disabled={star === starred - 1}
                         onClick={() => update(shiftStar(saved, place.id, 1))}
                       >
                         <ArrowDown size={17} aria-hidden="true" />
@@ -244,7 +197,7 @@ export function SavedShortcuts({
           <Button
             variant="quiet"
             onClick={() => {
-              setEditing(false);
+              onDone();
               clear();
             }}
           >

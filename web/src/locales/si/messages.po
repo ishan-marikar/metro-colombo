@@ -44,7 +44,7 @@ msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, one {ගමන් #ක්} other {ගමන් #ක්}}"
 
 #. placeholder {0}: choices.length
-#: src/components/StopPicker.tsx:300
+#: src/components/StopPicker.tsx:332
 msgid "{0, plural, one {# place. Choose it, or keep typing.} other {# places. Choose one, or keep typing.}}"
 msgstr "{0, plural, one {ස්ථාන #යි. එය තෝරන්න, නැතිනම් දිගටම ටයිප් කරන්න.} other {ස්ථාන #යි. එකක් තෝරන්න, නැතිනම් දිගටම ටයිප් කරන්න.}}"
 
@@ -96,7 +96,7 @@ msgstr "ස්ථාන {total} න් {current} ක් පිරී ඇත"
 msgid "{daysCounted}, leaving between {start} and {end}, {since} to {through}."
 msgstr "{daysCounted}, {start} සහ {end} අතර පිටත් වන, {since} සිට {through} දක්වා."
 
-#: src/components/StopPicker.tsx:72
+#: src/components/StopPicker.tsx:84
 msgid "{distance} walk"
 msgstr "පයින් {distance}"
 
@@ -157,11 +157,11 @@ msgstr "දින {dates}ක ගමන් {rides}ක්, බස් රථ ති
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "ගමන් {rides}න් {steady}ක් සාමාන්‍ය කාලයෙන් විනාඩි 10ක් ඇතුළත විය."
 
-#: src/components/StopPicker.tsx:307
+#: src/components/StopPicker.tsx:339
 msgid "{stopCount, plural, one {# stop. Tap one to select.} other {# stops. Tap one to select.}}"
 msgstr "{stopCount, plural, one {නැවතුම් #යි. තෝරා ගැනීමට එකක් තට්ටු කරන්න.} other {නැවතුම් #යි. තෝරා ගැනීමට එකක් තට්ටු කරන්න.}}"
 
-#: src/components/StopPicker.tsx:313
+#: src/components/StopPicker.tsx:345
 msgid "{stopCount, plural, one {# stop. Use the arrow keys to choose, then press Enter.} other {# stops. Use the arrow keys to choose, then press Enter.}}"
 msgstr "{stopCount, plural, one {නැවතුම් #යි. ඊතල යතුරු වලින් තෝරා Enter ඔබන්න.} other {නැවතුම් #යි. ඊතල යතුරු වලින් තෝරා Enter ඔබන්න.}}"
 
@@ -214,7 +214,7 @@ msgstr "මාර්ගයේ ආසන්න වශයෙන් {road}, තද�
 msgid "All bus routes"
 msgstr "සියලු බස් මාර්ග"
 
-#: src/components/StopPicker.tsx:166
+#: src/components/StopPicker.tsx:179
 msgid "All stops"
 msgstr "සියලු නැවතුම්"
 
@@ -247,7 +247,7 @@ msgstr "පැමිණිය යුතු වේලාව"
 msgid "Arrive by (Sri Lanka time)"
 msgstr "පැමිණිය යුතු වේලාව (ශ්‍රී ලංකා වේලාව)"
 
-#: src/App.tsx:889
+#: src/App.tsx:913
 msgid "Arrive by {arrivalClock}"
 msgstr "{arrivalClock}ට පෙර පැමිණීම"
 
@@ -311,15 +311,15 @@ msgstr "බසය මෙහි"
 msgid "Bus live"
 msgstr "බස් සජීවී"
 
-#: src/App.tsx:1231
+#: src/App.tsx:1255
 msgid "Bus route map"
 msgstr "බස් මාර්ග සිතියම"
 
-#: src/App.tsx:707
+#: src/App.tsx:731
 msgid "Bus routes"
 msgstr "බස් මාර්ග"
 
-#: src/App.tsx:855
+#: src/App.tsx:879
 msgctxt "tab"
 msgid "Bus routes"
 msgstr "බස් මාර්ග"
@@ -349,7 +349,7 @@ msgstr "අද බස් රථ ප්‍රමාදයි: අවසන් ග
 msgid "Buses for your trip"
 msgstr "ඔබේ ගමනට බස් රථ"
 
-#: src/components/SavedShortcuts.tsx:232
+#: src/components/SavedPlacesEditor.tsx:185
 msgid "Cancel"
 msgstr "අවලංගු කරන්න"
 
@@ -357,11 +357,11 @@ msgstr "අවලංගු කරන්න"
 msgid "Change bus at {changeName}"
 msgstr "{changeName} හිදී බස් මාරු කරන්න"
 
-#: src/App.tsx:762
+#: src/App.tsx:786
 msgid "Change this place"
 msgstr "මේ ස්ථානය වෙනස් කරන්න"
 
-#: src/components/SavedShortcuts.tsx:182
+#: src/components/SavedPlacesEditor.tsx:135
 msgid "Change where {name} is"
 msgstr "{name} තිබෙන තැන වෙනස් කරන්න"
 
@@ -369,7 +369,7 @@ msgstr "{name} තිබෙන තැන වෙනස් කරන්න"
 msgid "Check both stops and choose today or a later date."
 msgstr "නැවතුම් දෙක පරීක්ෂා කර අද හෝ පසු දිනයක් තෝරන්න."
 
-#: src/components/SavedShortcuts.tsx:89
+#: src/App.tsx:464
 msgid "Check stop"
 msgstr "නැවතුම බලන්න"
 
@@ -377,8 +377,8 @@ msgstr "නැවතුම බලන්න"
 msgid "Choose a different destination from your starting stop."
 msgstr "ආරම්භක නැවතුමට වෙනස් අවසන් නැවතුමක් තෝරන්න."
 
-#: src/App.tsx:760
-#: src/components/StopPicker.tsx:461
+#: src/App.tsx:784
+#: src/components/StopPicker.tsx:525
 msgid "Choose a point on the map"
 msgstr "සිතියමෙන් තැනක් තෝරන්න"
 
@@ -394,23 +394,23 @@ msgstr "බැසීමට අවශ්‍ය නැවතුම තෝරන්
 msgid "Choose your starting stop and destination to find a journey."
 msgstr "ගමනක් සොයා ගැනීමට ආරම්භක නැවතුම සහ ගමනාන්තය තෝරන්න."
 
-#: src/App.tsx:976
+#: src/App.tsx:1000
 msgctxt "recent trips"
 msgid "Clear"
 msgstr "මකන්න"
 
-#: src/components/StopPicker.tsx:519
-#: src/components/StopPicker.tsx:594
+#: src/components/StopPicker.tsx:583
+#: src/components/StopPicker.tsx:659
 msgid "Clear {label}"
 msgstr "{label} ඉවත් කරන්න"
 
-#: src/components/SavedShortcuts.tsx:251
+#: src/components/SavedPlacesEditor.tsx:204
 msgid "Clear saved places"
 msgstr "සුරැකි ස්ථාන මකන්න"
 
-#: src/App.tsx:1348
+#: src/App.tsx:1372
 #: src/components/PlaceSheet.tsx:123
-#: src/components/StopPicker.tsx:555
+#: src/components/StopPicker.tsx:620
 msgid "Close"
 msgstr "වසන්න"
 
@@ -445,11 +445,11 @@ msgstr "දෙසැ"
 msgid "Decorations"
 msgstr "සැරසිලි"
 
-#: src/components/SavedShortcuts.tsx:226
+#: src/components/SavedPlacesEditor.tsx:179
 msgid "Delete"
 msgstr "මකන්න"
 
-#: src/components/SavedShortcuts.tsx:189
+#: src/components/SavedPlacesEditor.tsx:142
 msgid "Delete {name}"
 msgstr "{name} මකන්න"
 
@@ -465,7 +465,7 @@ msgstr "විස්තර"
 msgid "Direction"
 msgstr "දිශාව"
 
-#: src/components/SavedShortcuts.tsx:105
+#: src/components/SavedPlacesEditor.tsx:84
 #: src/components/TrackingPanel.tsx:293
 #: src/components/TrackingPanel.tsx:378
 msgid "Done"
@@ -483,7 +483,7 @@ msgstr "රියදුරු දසුන"
 msgid "Duration unavailable"
 msgstr "ගමන් කාලය නොමැත"
 
-#: src/components/SavedShortcuts.tsx:105
+#: src/components/StopPicker.tsx:503
 #: src/components/TripSummary.tsx:52
 msgid "Edit"
 msgstr "වෙනස් කරන්න"
@@ -502,7 +502,7 @@ msgstr "ගමන අවසන් කරන්න"
 msgid "Everything on this site is a replay of real buses recorded on {day}. The buses on the map are not where they are right now, and arrival times and crowding are from that day."
 msgstr "මෙම වෙබ් අඩවියේ ඇති සියල්ල {day} දින පටිගත කළ සැබෑ බස්වල නැවත ධාවනයකි. සිතියමේ ඇති බස් දැන් ඒවා සිටින තැන නොවන අතර, පැමිණීමේ වේලාවන් සහ තදබදය එදින ඒවාය."
 
-#: src/App.tsx:843
+#: src/App.tsx:867
 msgid "Explore Metro"
 msgstr "Metro සොයන්න"
 
@@ -527,15 +527,15 @@ msgstr "පෙබ"
 msgid "Filling up"
 msgstr "පිරෙමින් පවතී"
 
-#: src/App.tsx:784
+#: src/App.tsx:808
 msgid "Find a place"
 msgstr "ස්ථානයක් සොයන්න"
 
-#: src/App.tsx:1009
+#: src/App.tsx:1033
 msgid "Find buses for the way back, from {end} to {start}"
 msgstr "ආපසු ගමනට බස් සොයන්න, {end} සිට {start} දක්වා"
 
-#: src/App.tsx:995
+#: src/App.tsx:1019
 msgid "Find buses from {start} to {end}"
 msgstr "{start} සිට {end} දක්වා බස් සොයන්න"
 
@@ -705,7 +705,7 @@ msgstr "සජීවී බස් සඟවන්න"
 msgid "Hide stops"
 msgstr "නැවතුම් සඟවන්න"
 
-#: src/components/SavedShortcuts.tsx:39
+#: src/components/SavedPlacesEditor.tsx:35
 msgctxt "saved place"
 msgid "Home"
 msgstr "නිවස"
@@ -771,11 +771,11 @@ msgstr "මගේ වත්මන් තේරීම තබා ගන්න"
 msgid "Language"
 msgstr "භාෂාව"
 
-#: src/App.tsx:1337
+#: src/App.tsx:1361
 msgid "Lanka Metro isn’t sending this route line right now."
 msgstr "Lanka Metro දැනට මෙම මාර්ග රේඛාව එවන්නේ නැත."
 
-#: src/App.tsx:891
+#: src/App.tsx:915
 #: src/components/TripForm.tsx:126
 msgid "Last buses"
 msgstr "අවසන් බස්"
@@ -848,11 +848,11 @@ msgstr "සජීවී ඇස්තමේන්තුව"
 msgid "Live position lost; showing schedule"
 msgstr "සජීවී පිහිටීම නැති විය; කාලසටහන පෙන්වයි"
 
-#: src/App.tsx:1104
+#: src/App.tsx:1128
 msgid "Load missing stops"
 msgstr "නොලැබුණු නැවතුම් ලබාගන්න"
 
-#: src/App.tsx:1051
+#: src/App.tsx:1075
 msgid "Loading bus routes…"
 msgstr "බස් මාර්ග ලබාගනිමින්…"
 
@@ -860,12 +860,12 @@ msgstr "බස් මාර්ග ලබාගනිමින්…"
 msgid "Loading bus times…"
 msgstr "බස් වේලාවන් පූරණය වේ…"
 
-#: src/App.tsx:1236
+#: src/App.tsx:1260
 #: src/components/MapView.tsx:1665
 msgid "Loading map…"
 msgstr "සිතියම ලබාගනිමින්…"
 
-#: src/components/StopPicker.tsx:296
+#: src/components/StopPicker.tsx:328
 msgid "Loading stops…"
 msgstr "නැවතුම් ලබා ගනිමින්…"
 
@@ -927,7 +927,7 @@ msgstr "මැයි"
 msgid "Merry Christmas"
 msgstr "සුබ නත්තලක් වේවා"
 
-#: src/App.tsx:1178
+#: src/App.tsx:1202
 msgid "Metro home"
 msgstr "Metro මුල් පිටුව"
 
@@ -944,11 +944,11 @@ msgstr "සඳුදා"
 msgid "Most rides take between {quick} and {slow}."
 msgstr "බොහෝ ගමන්වලට {quick} සිට {slow} දක්වා ගත වේ."
 
-#: src/components/SavedShortcuts.tsx:172
+#: src/components/SavedPlacesEditor.tsx:125
 msgid "Move {name} down"
 msgstr "{name} පහළට"
 
-#: src/components/SavedShortcuts.tsx:164
+#: src/components/SavedPlacesEditor.tsx:117
 msgid "Move {name} up"
 msgstr "{name} ඉහළට"
 
@@ -956,7 +956,7 @@ msgstr "{name} ඉහළට"
 msgid "Name (optional)"
 msgstr "නම (අවශ්‍ය නම්)"
 
-#: src/components/SavedShortcuts.tsx:152
+#: src/components/SavedPlacesEditor.tsx:105
 msgid "Name for {name}"
 msgstr "{name} සඳහා නම"
 
@@ -964,7 +964,7 @@ msgstr "{name} සඳහා නම"
 msgid "near {nearName}"
 msgstr "{nearName} අසල"
 
-#: src/App.tsx:473
+#: src/App.tsx:509
 msgid "Near you"
 msgstr "ඔබ අසල"
 
@@ -972,7 +972,7 @@ msgstr "ඔබ අසල"
 msgid "nearby, {distance} in a straight line"
 msgstr "අසල, සෘජු දුරින් {distance}"
 
-#: src/components/StopPicker.tsx:384
+#: src/components/StopPicker.tsx:434
 msgid "Nearest stop: {stopLabel} · {walk}"
 msgstr "ළඟම නැවතුම: {stopLabel} · {walk}"
 
@@ -1021,7 +1021,7 @@ msgstr "තවමත් පෙන්විය හැකි කිසිදු �
 msgid "No buses reporting here right now."
 msgstr "දැනට මෙහි බස් නොපෙනේ."
 
-#: src/components/StopPicker.tsx:298
+#: src/components/StopPicker.tsx:330
 msgid "No matching stops. Try another stop name or a place."
 msgstr "ගැළපෙන නැවතුම් නැත. වෙනත් නැවතුම් නමක් හෝ ස්ථානයක් උත්සාහ කරන්න."
 
@@ -1053,7 +1053,7 @@ msgstr "පෙන්වීමට වේලාවන් නැත."
 msgid "None heading this way right now · {elsewhere} on the other direction"
 msgstr "මේ දිශාවට දැනට නැත · අනෙක් දිශාවේ {elsewhere}"
 
-#: src/App.tsx:1115
+#: src/App.tsx:1139
 msgid "Not affiliated with <0>Lanka Metro Transit</0> or the official <1>LMT GO app</1>."
 msgstr "<0>Lanka Metro Transit</0> හෝ නිල <1>LMT GO යෙදුම</1> සමඟ අනුබද්ධ නොවේ."
 
@@ -1091,7 +1091,7 @@ msgstr "එමින් පවතී"
 msgid "On your way to {alight}"
 msgstr "{alight} වෙත යමින්"
 
-#: src/App.tsx:1048
+#: src/App.tsx:1072
 msgid "Open a route to see its stops and where its buses are now."
 msgstr "නැවතුම් සහ බස් දැන් සිටින තැන බැලීමට මාර්ගයක් විවෘත කරන්න."
 
@@ -1123,9 +1123,9 @@ msgstr "පුවරුව: කුඩා කර ඇත"
 msgid "Pick a date"
 msgstr "දිනයක් තෝරන්න"
 
-#: src/App.tsx:442
+#: src/App.tsx:456
 #: src/components/PlaceSheet.tsx:89
-#: src/components/SavedShortcuts.tsx:69
+#: src/components/SavedPlacesEditor.tsx:64
 msgid "Pinned place"
 msgstr "සලකුණු කළ ස්ථානය"
 
@@ -1133,15 +1133,15 @@ msgstr "සලකුණු කළ ස්ථානය"
 msgid "Pins and names stay on this device."
 msgstr "සලකුණු සහ නම් මේ උපාංගයේ පමණක් පවතී."
 
-#: src/components/StopPicker.tsx:191
+#: src/components/StopPicker.tsx:217
 msgid "Places · © OpenStreetMap contributors"
 msgstr "ස්ථාන · © OpenStreetMap දායකයින්"
 
-#: src/App.tsx:850
+#: src/App.tsx:874
 msgid "Plan a trip"
 msgstr "ගමන සැලසුම් කරන්න"
 
-#: src/App.tsx:707
+#: src/App.tsx:731
 msgid "Plan your bus trip"
 msgstr "ඔබේ බස් ගමන සැලසුම් කරන්න"
 
@@ -1161,11 +1161,11 @@ msgstr "ප.ව."
 msgid "Point north"
 msgstr "උතුරට හරවන්න"
 
-#: src/App.tsx:474
+#: src/App.tsx:510
 msgid "Popular"
 msgstr "ජනප්‍රිය"
 
-#: src/App.tsx:1024
+#: src/App.tsx:1048
 msgid "Popular starting stops"
 msgstr "ජනප්‍රිය ආරම්භක නැවතුම්"
 
@@ -1193,11 +1193,11 @@ msgstr "රජයේ නිවාඩු දින"
 msgid "Reach {toName} at {reachAt}"
 msgstr "{reachAt}ට {toName} වෙත ළඟා වේ"
 
-#: src/App.tsx:472
+#: src/App.tsx:508
 msgid "Recent"
 msgstr "මෑත"
 
-#: src/App.tsx:973
+#: src/App.tsx:997
 msgid "Recent trips"
 msgstr "මෑත ගමන්"
 
@@ -1205,7 +1205,7 @@ msgstr "මෑත ගමන්"
 msgid "Remove {name} from starred places"
 msgstr "{name} තරු ලකුණු කළ ස්ථානවලින් ඉවත් කරන්න"
 
-#: src/components/SavedShortcuts.tsx:209
+#: src/components/SavedPlacesEditor.tsx:162
 msgid "Remove from {slotName}"
 msgstr "{slotName} වෙතින් ඉවත් කරන්න"
 
@@ -1229,7 +1229,7 @@ msgstr "{spokenPlaces} දෙසට යන මාර්ගය {route}"
 msgid "Route and stop codes and how many days ahead you search."
 msgstr "මාර්ග සහ නැවතුම් කේත, සහ ඔබ කොපමණ දින ඉදිරියට සොයන්නේද යන්න."
 
-#: src/components/StopPicker.tsx:397
+#: src/components/StopPicker.tsx:447
 msgid "Routes"
 msgstr "මාර්ග"
 
@@ -1246,7 +1246,7 @@ msgstr "සෙන"
 msgid "Saturdays"
 msgstr "සෙනසුරාදා"
 
-#: src/App.tsx:768
+#: src/App.tsx:792
 msgid "Save this place"
 msgstr "මේ ස්ථානය සුරකින්න"
 
@@ -1254,12 +1254,12 @@ msgstr "මේ ස්ථානය සුරකින්න"
 msgid "Save to starred places"
 msgstr "තරු ලකුණු කළ ස්ථානවලට එක් කරන්න"
 
-#: src/App.tsx:468
-#: src/components/SavedShortcuts.tsx:98
+#: src/App.tsx:503
+#: src/components/SavedPlacesEditor.tsx:82
 msgid "Saved places"
 msgstr "සුරැකි ස්ථාන"
 
-#: src/components/SavedShortcuts.tsx:242
+#: src/components/SavedPlacesEditor.tsx:195
 msgid "Saved places stay on this device. Clearing your browser’s storage removes them."
 msgstr "සුරැකි ස්ථාන මේ උපාංගයේ පමණක් පවතී. බ්‍රව්සරයේ ගබඩාව මැකුවොත් ඒවා ඉවත් වේ."
 
@@ -1298,11 +1298,11 @@ msgstr "සැප්"
 msgid "Served by"
 msgstr "මෙහි නවතින මාර්ග"
 
-#: src/App.tsx:1148
+#: src/App.tsx:1172
 msgid "Service status"
 msgstr "සේවා තත්ත්වය"
 
-#: src/components/SavedShortcuts.tsx:123
+#: src/App.tsx:488
 msgid "Set {name}"
 msgstr "{name} සකසන්න"
 
@@ -1359,7 +1359,7 @@ msgstr "හෙට බස් පෙන්වන්න"
 msgid "Some map content could not load. The map or network connection may be unavailable. You can still plan your journey."
 msgstr "සිතියමේ සමහර දත්ත පූරණය කළ නොහැකි විය. සිතියම හෝ ජාල සම්බන්ධතාව නොමැති විය හැක. ඔබට තවමත් ගමන සැලසුම් කළ හැක."
 
-#: src/App.tsx:1108
+#: src/App.tsx:1132
 msgid "Some stops couldn’t be loaded. Search may be incomplete."
 msgstr "සමහර නැවතුම් ලබාගත නොහැකි විය. සියල්ල නොපෙන්විය හැක."
 
@@ -1437,7 +1437,7 @@ msgstr "සිතියමට අන්තර්ජාල සම්බන්ධ�
 msgid "The stops couldn’t be loaded."
 msgstr "නැවතුම් ලබාගත නොහැකි විය."
 
-#: src/components/SavedShortcuts.tsx:217
+#: src/components/SavedPlacesEditor.tsx:170
 msgid "This also clears {used}."
 msgstr "මෙයින් {used} ද මැකේ."
 
@@ -1539,8 +1539,8 @@ msgstr "{start} සිට මෙම නැවතුමට ගමන"
 msgid "Trip from this stop to {end}"
 msgstr "මෙම නැවතුමේ සිට {end} දක්වා ගමන"
 
-#: src/App.tsx:1090
-#: src/App.tsx:1343
+#: src/App.tsx:1114
+#: src/App.tsx:1367
 #: src/components/DepartureBoard.tsx:202
 #: src/components/JourneyResults.tsx:1030
 #: src/components/JourneyResults.tsx:1061
@@ -1567,7 +1567,7 @@ msgstr "අඟහ"
 msgid "Turn off festive touches"
 msgstr "උත්සව සැරසිලි අක්‍රිය කරන්න"
 
-#: src/App.tsx:785
+#: src/App.tsx:809
 #: src/components/TripForm.tsx:286
 msgid "Type a stop or a place"
 msgstr "නැවතුමක් හෝ ස්ථානයක්"
@@ -1584,7 +1584,7 @@ msgstr "මගේ ස්ථානය යොදන්න"
 msgid "Use my location for the nearest stop"
 msgstr "මගේ ස්ථානයෙන් ළඟම නැවතුම සොයන්න"
 
-#: src/App.tsx:768
+#: src/App.tsx:792
 msgid "Use this place"
 msgstr "මේ ස්ථානය යොදන්න"
 
@@ -1609,7 +1609,7 @@ msgstr "{fromName} සිට ඇවිදීම ඇතුළත් නැත"
 msgid "Walk to {toName} not included"
 msgstr "{toName} දක්වා ඇවිදීම ඇතුළත් නැත"
 
-#: src/App.tsx:1094
+#: src/App.tsx:1118
 msgid "We can’t connect to Metro right now."
 msgstr "දැනට Metro වෙත සම්බන්ධ විය නොහැක."
 
@@ -1647,7 +1647,7 @@ msgstr "සතියේ දින"
 msgid "What we collect"
 msgstr "අප එකතු කරන දේ"
 
-#: src/App.tsx:761
+#: src/App.tsx:785
 msgid "Where is {slotName}?"
 msgstr "{slotName} කොහෙද?"
 
@@ -1655,12 +1655,12 @@ msgstr "{slotName} කොහෙද?"
 msgid "Where this comes from"
 msgstr "මේ තොරතුරු ලැබුණේ කොහෙන්ද"
 
-#: src/App.tsx:828
+#: src/App.tsx:852
 #: src/components/TripForm.tsx:285
 msgid "Where to?"
 msgstr "කොහෙද යන්නේ?"
 
-#: src/App.tsx:921
+#: src/App.tsx:945
 #: src/components/JourneyResults.tsx:1043
 msgid "Where would you like to go?"
 msgstr "ඔබට යන්න ඕනෑ කොහෙටද?"
@@ -1673,7 +1673,7 @@ msgstr "කුමන බස්ද?"
 msgid "With your OK, we count how the app is used, like which trips people search and which features they use, so we know what to improve next."
 msgstr "ඔබේ එකඟතාවයෙන්, මිනිසුන් සොයන ගමන් සහ ඔවුන් භාවිත කරන විශේෂාංග වැනි, යෙදුම භාවිත කරන ආකාරය අපි ගණන් කරමු. එවිට ඊළඟට වැඩිදියුණු කළ යුත්තේ කුමක්දැයි අපට දැනගත හැක."
 
-#: src/components/SavedShortcuts.tsx:40
+#: src/components/SavedPlacesEditor.tsx:36
 msgctxt "saved place"
 msgid "Work"
 msgstr "රැකියාව"
@@ -1703,7 +1703,7 @@ msgstr "ඔබ පැමිණියා"
 msgid "Your browser cannot find your location. Please choose a stop."
 msgstr "ඔබේ ස්ථානය සොයාගත නොහැක. නැවතුමක් තෝරන්න."
 
-#: src/components/SavedShortcuts.tsx:137
+#: src/components/SavedPlacesEditor.tsx:90
 msgid "Your browser won’t keep these. They last until you close this page."
 msgstr "ඔබේ බ්‍රව්සරය මේවා සුරකින්නේ නැත. මේ පිටුව වසන තෙක් පමණක් පවතී."
 
