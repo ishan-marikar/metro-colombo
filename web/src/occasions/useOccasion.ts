@@ -24,10 +24,14 @@ export function useOccasion() {
     () => todaysOccasion(data ?? [], colomboDate(new Date()), preview),
     [data, preview],
   );
-  const theme = useMemo(
-    () => (occasion && !off ? themeFor(occasion.kind) : null),
-    [occasion, off],
-  );
+  const theme = useMemo(() => {
+    if (!occasion || off) return null;
+    const found = themeFor(occasion.kind);
+    // The holiday note is only true on the day.
+    return occasion.date === colomboDate(new Date())
+      ? found
+      : { ...found, note: undefined };
+  }, [occasion, off]);
   const [playMoment, setPlayMoment] = useState(true);
   const canPlay =
     playMoment &&

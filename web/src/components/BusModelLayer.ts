@@ -62,10 +62,12 @@ const SHADOW_COLOR = parseInt(palette.ink.slice(1), 16);
 const SHADOW_OPACITY = 0.16;
 const SHADOW_HEIGHT = 0.03;
 const SHADOW_SIZE: [number, number] = [1.65, 6.3];
-const HALO_OPACITY = 0.16;
-const SELECTED_HALO_OPACITY = 0.3;
+const HALO_OPACITY = 0.38;
+const SELECTED_HALO_OPACITY = 0.55;
 const HALO_HEIGHT = 0.02;
 const HALO_RADIUS = 8;
+// Far enough ahead that the round side shows past the front of the bus.
+const HALO_LEAD = 3;
 
 type BusInstance = {
   group: THREE.Group;
@@ -200,6 +202,13 @@ export class BusModelLayer implements CustomLayerInterface {
   ) {}
 
   private readonly discGeometry = new THREE.CircleGeometry(1, DISC_SEGMENTS);
+  // The round side points the way the bus is heading.
+  private readonly headingGeometry = new THREE.CircleGeometry(
+    1,
+    DISC_SEGMENTS,
+    0,
+    Math.PI,
+  );
   private readonly shadowMaterial = discMaterial(SHADOW_COLOR, SHADOW_OPACITY);
   private readonly haloMaterial = discMaterial(BUS_RED, HALO_OPACITY);
   private readonly selectedHaloMaterial = discMaterial(
@@ -288,7 +297,7 @@ export class BusModelLayer implements CustomLayerInterface {
     this.near.set(x, y, -1).applyMatrix4(this.camera.projectionMatrixInverse);
     this.far.set(x, y, 1).applyMatrix4(this.camera.projectionMatrixInverse);
     this.raycaster.set(this.near, this.far.sub(this.near).normalize());
-    // The halo counts as part of the bus, giving small models a usable touch target.
+    // The circle around it counts as part of the bus, giving small models a usable touch target.
     for (const hit of this.raycaster.intersectObjects(
       this.scene.children,
       true,
@@ -308,6 +317,7 @@ export class BusModelLayer implements CustomLayerInterface {
     this.scene.clear();
     if (this.template) disposeObject(this.template);
     this.discGeometry.dispose();
+    this.headingGeometry.dispose();
     this.shadowMaterial.dispose();
     this.haloMaterial.dispose();
     this.selectedHaloMaterial.dispose();
@@ -393,6 +403,9 @@ export class BusModelLayer implements CustomLayerInterface {
         bouncing = true;
       // Headings are clockwise from north; three.js turns anticlockwise.
       group.rotation.y = -THREE.MathUtils.degToRad(bus.heading ?? 0);
+      const pointed = bus.heading !== undefined;
+      halo.geometry = pointed ? this.headingGeometry : this.discGeometry;
+      halo.position.z = pointed ? -HALO_LEAD : 0;
       const selected = key === this.selected;
       group.scale.setScalar(scale * (selected ? SELECTED_BUS_SCALE : 1));
       halo.material = selected ? this.selectedHaloMaterial : this.haloMaterial;
@@ -456,6 +469,11 @@ export class BusModelLayer implements CustomLayerInterface {
     const halo = groundDisc(this.discGeometry, this.haloMaterial, HALO_HEIGHT);
     halo.scale.setScalar(HALO_RADIUS);
     group.add(halo);
+    // Unseen, but keeps the whole circle tappable.
+    const target = groundDisc(this.discGeometry, this.haloMaterial, 0);
+    target.scale.setScalar(HALO_RADIUS);
+    target.visible = false;
+    group.add(target);
     const instance = {
       group,
       bouncer,

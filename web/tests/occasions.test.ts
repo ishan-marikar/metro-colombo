@@ -31,6 +31,17 @@ test("no occasion on an ordinary day", () => {
   assert.equal(todaysOccasion(list, "2026-05-02", null), null);
 });
 
+test("Christmas runs through December to the day, after any real occasion", () => {
+  const poya: Occasion = { date: "2026-12-23", kind: "poya", title: "Poya" };
+  const kind = (day: string) => todaysOccasion([poya], day, null)?.kind;
+  assert.equal(kind("2026-11-30"), undefined);
+  assert.equal(kind("2026-12-01"), "christmas");
+  assert.equal(kind("2026-12-23"), "poya");
+  assert.equal(kind("2026-12-25"), "christmas");
+  assert.equal(kind("2026-12-26"), undefined);
+  assert.equal(todaysOccasion([], "2026-12-20", null)?.date, "2026-12-25");
+});
+
 test("a preview shows any theme on any day", () => {
   assert.deepEqual(todaysOccasion(list, "2026-05-02", "christmas"), {
     date: "2026-05-02",

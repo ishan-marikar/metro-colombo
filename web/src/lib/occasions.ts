@@ -17,6 +17,14 @@ export function parseOccasionKind(value: unknown): OccasionKind | null {
     : null;
 }
 
+/** Christmas is in the air from the start of December until the day itself. */
+function season(today: string): Occasion | null {
+  const christmas = `${today.slice(0, 4)}-12-25`;
+  return today >= `${today.slice(0, 4)}-12-01` && today <= christmas
+    ? { date: christmas, kind: "christmas", title: "Christmas" }
+    : null;
+}
+
 export function todaysOccasion(
   occasions: readonly Occasion[],
   today: string,
@@ -27,7 +35,7 @@ export function todaysOccasion(
   return (
     occasions
       .filter((occasion) => occasion.date === today)
-      .sort((a, b) => rank(a.kind) - rank(b.kind))[0] ?? null
+      .sort((a, b) => rank(a.kind) - rank(b.kind))[0] ?? season(today)
   );
 }
 
