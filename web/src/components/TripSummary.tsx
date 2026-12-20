@@ -9,11 +9,13 @@ export function TripSummary({
   fromName,
   toName,
   date,
+  note,
   onEdit,
 }: {
   fromName: string;
   toName: string;
   date: string;
+  note?: string;
   onEdit: () => void;
 }) {
   const { t, i18n } = useLingui();
@@ -41,7 +43,10 @@ export function TripSummary({
             {toName}
           </span>
         </p>
-        <p className="text-xs text-muted">{dateLabel(i18n, date)}</p>
+        <p className="text-xs text-muted">
+          {dateLabel(i18n, date)}
+          {note && ` · ${note}`}
+        </p>
       </div>
       <Button variant="quiet" size="sm" onClick={onEdit}>
         {t`Edit`}

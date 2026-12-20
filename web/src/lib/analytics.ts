@@ -2,6 +2,7 @@
 
 type Events = {
   search_trip: {
+    /** "place" when the rider chose a place or pin, whose nearest stop would give it away. */
     from_stop: string;
     to_stop: string;
     days_ahead: number;

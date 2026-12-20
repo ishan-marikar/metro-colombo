@@ -5,11 +5,14 @@ import {
   MapPin,
   Search,
 } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { dateLabel } from "../i18n";
 import { colomboDate, nextDay } from "../types";
 import type { CatalogStop, Language, Place } from "../types";
+import type { PublicPlace } from "../lib/placeSearch";
+import type { Spot } from "../lib/spot";
+import type { TimeMode } from "../state/useTrip";
 import StopPicker, { type StopSection } from "./StopPicker";
 import { Button } from "./ui/Button";
 import { cardClass } from "./ui/Card";
@@ -104,8 +107,6 @@ function DateChips({
   );
 }
 
-export type TimeMode = "next" | "arrive" | "last";
-
 function TimeChips({
   mode,
   arriveBy,
@@ -169,6 +170,15 @@ function TimeChips({
   );
 }
 
+/** What a picker needs to offer places and pins as well as stops. */
+export interface EndOptions {
+  spot: Spot | null;
+  action: ReactNode;
+  detail: ReactNode;
+  stopFor: (spot: Spot) => CatalogStop | undefined;
+  onPickOnMap: () => void;
+}
+
 export function TripForm({
   from,
   to,
@@ -194,12 +204,15 @@ export function TripForm({
   onLocate,
   fromIsNearest,
   stopSections,
+  ends,
+  publicPlaces,
+  onPickerOpen,
 }: {
   from: CatalogStop | null;
   to: CatalogStop | null;
   date: string;
-  onFromChange: (stop: CatalogStop | null) => void;
-  onToChange: (stop: CatalogStop | null) => void;
+  onFromChange: (stop: CatalogStop | null, spot?: Spot | null) => void;
+  onToChange: (stop: CatalogStop | null, spot?: Spot | null) => void;
   onSwap: () => void;
   onDateChange: (date: string) => void;
   timeMode: TimeMode;
@@ -219,6 +232,9 @@ export function TripForm({
   onLocate: () => void;
   fromIsNearest: boolean;
   stopSections: readonly StopSection[];
+  ends: Record<"from" | "to", EndOptions>;
+  publicPlaces: readonly PublicPlace[] | undefined;
+  onPickerOpen: () => void;
 }) {
   const { t } = useLingui();
   return (
@@ -254,8 +270,15 @@ export function TripForm({
             routeColors={routeColors}
             places={places}
             sections={stopSections}
+            spot={ends.from.spot}
+            action={ends.from.action}
+            stopFor={ends.from.stopFor}
+            onPickOnMap={ends.from.onPickOnMap}
+            publicPlaces={publicPlaces}
+            onOpen={onPickerOpen}
             onChange={onFromChange}
           />
+          {ends.from.detail}
           <div className="my-3 mr-7 border-t border-line" />
           <div data-stop="to">
             <StopPicker
@@ -269,8 +292,15 @@ export function TripForm({
               places={places}
               sections={stopSections}
               prominent
+              spot={ends.to.spot}
+              action={ends.to.action}
+              stopFor={ends.to.stopFor}
+              onPickOnMap={ends.to.onPickOnMap}
+              publicPlaces={publicPlaces}
+              onOpen={onPickerOpen}
               onChange={onToChange}
             />
+            {ends.to.detail}
           </div>
         </div>
         <IconButton

@@ -9,7 +9,7 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { useJourney } from "../src/api";
+import { useJourneys } from "../src/api";
 import { LanguageProvider } from "../src/lib/language";
 import { encodeTripRequest } from "../src/lib/tracking";
 import { Route } from "../src/routes/index";
@@ -18,11 +18,11 @@ import { useTrip } from "../src/state/useTrip";
 vi.mock("../src/App", () => ({ default: () => null }));
 vi.mock("../src/api", async (original) => ({
   ...(await original<typeof import("../src/api")>()),
-  useJourney: vi.fn(() => ({ data: undefined, isFetching: true })),
+  useJourneys: vi.fn(() => ({ data: undefined, isFetching: true })),
 }));
 
 function Probe() {
-  const trip = useTrip([]);
+  const trip = useTrip([], [], null);
   return createElement("output", null, trip.showResults ? "results" : "form");
 }
 
@@ -52,5 +52,5 @@ test("a restored search renders results before the stop catalog or plan arrives"
   );
   assert.match(html, /<output>results<\/output>/);
   assert.doesNotMatch(html, /<output>form<\/output>/);
-  assert.deepEqual(vi.mocked(useJourney).mock.calls.at(-1)?.[0], request);
+  assert.deepEqual(vi.mocked(useJourneys).mock.calls.at(-1)?.[0], [request]);
 });

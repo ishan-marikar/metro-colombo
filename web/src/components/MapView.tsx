@@ -10,7 +10,7 @@ import type {
   Geometry,
   LineString,
   MultiLineString,
-  Point,
+  Point as GeoPoint,
   Position,
 } from "geojson";
 import { AlertTriangle, MapPin } from "lucide-react";
@@ -59,6 +59,8 @@ import {
   chaseOffset,
 } from "../lib/chaseCamera";
 import { BASEMAP_STYLE } from "../lib/basemap";
+import type { Spot } from "../lib/spot";
+import type { Point } from "../lib/walking";
 import { Button } from "./ui/Button";
 import { Notice } from "./ui/Notice";
 import {
@@ -89,13 +91,17 @@ const TILE_SOURCES: unknown[] = ["openmaptiles", "ne2_shaded"];
 type Line = LineString | MultiLineString;
 type MapProperties = Record<string, string | number | boolean>;
 type Lines = FeatureCollection<Line, MapProperties>;
-type Points = FeatureCollection<Point, MapProperties>;
+type Points = FeatureCollection<GeoPoint, MapProperties>;
 type Scene = {
   routes: Lines;
   stops: Points;
   stopLookup: Map<string, Stop>;
 };
 const NO_ROUTES: RouteRef[] = [];
+const NO_WALKS: readonly (readonly Point[])[] = [];
+const NO_SPOTS: readonly Spot[] = [];
+const WALKS = "walks";
+const PIN_ZOOM = 16;
 type Warning = "tiles" | "map" | "location" | "permission" | null;
 
 type Props = Omit<MapViewProps, "onFollowChange"> & {
@@ -104,6 +110,15 @@ type Props = Omit<MapViewProps, "onFollowChange"> & {
   busLine?: BusLine | null;
   festive?: FestiveMap | null;
   onCapabilities?: (rich: boolean) => void;
+  /** Mapped walking paths to and from the stops. */
+  walks?: readonly (readonly Point[])[];
+  /** Private or public places beyond the stops. */
+  spots?: readonly Spot[];
+  /** While set, a pin stays in the middle and reports where it is. */
+  pinning?: {
+    target: Point | null;
+    onPoint: (point: Point, byRider: boolean) => void;
+  } | null;
 };
 
 type Insets = Props["insets"];
@@ -118,6 +133,16 @@ function viewportPadding(insets: Insets): maplibregl.PaddingOptions {
     left: 40,
     right: 72,
   };
+}
+
+// The pin sits in the middle of the map that isn't covered.
+function pinPoint(map: LibreMap, insets: Insets): Point {
+  const canvas = map.getContainer();
+  const { lng, lat } = map.unproject([
+    canvas.clientWidth / 2,
+    canvas.clientHeight / 2 - followShift(insets),
+  ]);
+  return { latitude: lat, longitude: lng };
 }
 
 function followShift(insets: Insets): number {
@@ -670,6 +695,9 @@ export default function MapView(props: Props) {
     busOverlay,
     busLine = null,
     festive = null,
+    walks = NO_WALKS,
+    spots = NO_SPOTS,
+    pinning = null,
   } = props;
   const { t } = useLingui();
   const selectedBusKey = selectedBus ? busKey(selectedBus) : "";
@@ -1132,8 +1160,12 @@ export default function MapView(props: Props) {
         else onBusSelect(bus);
         return true;
       };
+      activeMap.on("moveend", (event) => {
+        const { pinning, insets } = latest.current.props;
+        pinning?.onPoint(pinPoint(activeMap, insets), !!event.originalEvent);
+      });
       activeMap.on("click", (event) => {
-        if (!ready.current) return;
+        if (!ready.current || latest.current.props.pinning) return;
         const busId = busLayerRef.current?.pick(event.point);
         if (busId && tapBus(busId)) return;
         if (!activeMap.getLayer(STOP_HIT)) return;
@@ -1278,6 +1310,81 @@ export default function MapView(props: Props) {
 
   const insetTop = insets?.top ?? 0;
   const insetBottom = insets?.bottom ?? 0;
+  const isPinning = pinning !== null;
+  const pinTarget = pinning?.target ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isPinning || status !== "ready") return;
+    userMoved.current = true;
+    const shift = -followShift(latest.current.props.insets);
+    const from = pinTarget
+      ? { lng: pinTarget.longitude, lat: pinTarget.latitude }
+      : map.getCenter();
+    map.easeTo({
+      center: from,
+      offset: [0, shift],
+      zoom: Math.max(map.getZoom(), PIN_ZOOM),
+    });
+  }, [isPinning, pinTarget, status, insetTop, insetBottom]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status !== "ready") return;
+    const data: FeatureCollection = {
+      type: "FeatureCollection",
+      features: walks.map((path) => ({
+        type: "Feature",
+        properties: {},
+        geometry: {
+          type: "LineString",
+          coordinates: path.map((point) => [point.longitude, point.latitude]),
+        },
+      })),
+    };
+    try {
+      const source = map.getSource(WALKS) as GeoJSONSource | undefined;
+      if (source) {
+        source.setData(data);
+        return;
+      }
+      map.addSource(WALKS, {
+        type: "geojson",
+        data,
+        attribution: "© OpenStreetMap contributors",
+      });
+      map.addLayer({
+        id: WALKS,
+        type: "line",
+        source: WALKS,
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: {
+          "line-color": WALK_COLOR,
+          "line-width": 4,
+          "line-dasharray": [0.1, 1.8],
+        },
+      });
+    } catch {
+      setWarning("map");
+    }
+  }, [walks, status, attempt]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || status === "unavailable") return;
+    const markers = spots.map((spot) => {
+      const element = document.createElement("div");
+      element.className =
+        "size-4 rounded-full border-3 border-ink bg-white shadow-float";
+      element.setAttribute("role", "img");
+      element.setAttribute("aria-label", spot.name);
+      element.title = spot.name;
+      return new maplibregl.Marker({ element })
+        .setLngLat([spot.longitude, spot.latitude])
+        .addTo(map);
+    });
+    return () => markers.forEach((marker) => marker.remove());
+  }, [spots, status, attempt]);
+
   useEffect(() => {
     const map = mapRef.current;
     const applied = appliedFocus.current;
@@ -1534,6 +1641,14 @@ export default function MapView(props: Props) {
           aria-hidden={status === "unavailable"}
         />
         {status === "ready" && busOverlay}
+        {isPinning && status === "ready" && (
+          <MapPin
+            aria-hidden="true"
+            size={44}
+            className="pointer-events-none absolute left-1/2 z-10 -translate-x-1/2 -translate-y-full fill-brand text-white drop-shadow-md"
+            style={{ top: `calc(50% - ${followShift(insets)}px)` }}
+          />
+        )}
         {status === "loading" && (
           <p className={MAP_STATUS} role="status">
             {t`Loading map…`}

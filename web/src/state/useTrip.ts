@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import { daysAhead, track } from "../lib/analytics";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { distanceMeters, useJourney } from "../api";
+import { distanceMeters, useJourneys, type JourneyRequest } from "../api";
 import {
   decodeTripRequest,
   encodeTripRequest,
@@ -21,7 +21,18 @@ import {
   saveRecentTrips,
   type RecentTrip,
 } from "../lib/recentTrips";
+import { shiftClock, type Doors } from "../lib/journeyTimes";
 import {
+  pickedStop,
+  spotAccess,
+  stopAt,
+  type Spot,
+  type StopOption,
+} from "../lib/spot";
+import { stopPairs, type Line, type StopPair } from "../lib/stopChoice";
+import type { PlaceIndex } from "./usePlaceIndex";
+import {
+  COLOMBO_OFFSET_MS,
   colomboDate,
   nextDay,
   stopName,
@@ -39,6 +50,9 @@ type Position = { latitude: number; longitude: number };
 
 const NEARBY_COUNT = 3;
 
+const stopEntry = (stops: readonly CatalogStop[], stop: CatalogStop) =>
+  stops.find((entry) => entry.ids.includes(stop.id)) ?? stop;
+
 /** True only when location is already allowed, so asking won't prompt. */
 async function locationGranted(): Promise<boolean> {
   try {
@@ -49,11 +63,43 @@ async function locationGranted(): Promise<boolean> {
   }
 }
 
-export function useTrip(stops: CatalogStop[]) {
+export type TimeMode = "next" | "arrive" | "last";
+
+const NO_REQUESTS: JourneyRequest[] = [];
+const MORNING_ARRIVAL = "08:30";
+
+// Within the next couple of hours today, and a working morning on any other day.
+function suggestedArrival(date: string): string {
+  const now = Date.now();
+  if (date !== colomboDate(now)) return MORNING_ARRIVAL;
+  const half = 30 * 60_000;
+  const soon = Math.ceil((now + COLOMBO_OFFSET_MS + 2 * half) / half) * half;
+  return new Date(soon).toISOString().slice(11, 16);
+}
+
+const platformsOf = (stops: readonly CatalogStop[]) =>
+  stops.flatMap((stop) => stop.platforms ?? [stop]);
+
+export function useTrip(
+  stops: CatalogStop[],
+  lines: readonly Line[],
+  index: PlaceIndex | null,
+) {
   const { t, i18n } = useLingui();
   const { language } = useLanguage();
   const [from, setFrom] = useState<CatalogStop | null>(null);
   const [to, setTo] = useState<CatalogStop | null>(null);
+  const [fromSpot, setFromSpot] = useState<Spot | null>(null);
+  const [toSpot, setToSpot] = useState<Spot | null>(null);
+  // A stop id picked over the suggested ones, empty to compare them all.
+  const [fromChoice, setFromPick] = useState<string | null>(null);
+  const [toChoice, setToPick] = useState<string | null>(null);
+  const [extraPairs, setExtraPairs] = useState<{
+    for: string;
+    pairs: StopPair[];
+  } | null>(null);
+  const [timeMode, setTimeMode] = useState<TimeMode>("next");
+  const [arriveBy, setArriveBy] = useState("");
   const [date, setDate] = useState(colomboDate);
   const [searchRequest, setSearchRequest] = useSearchParam("journey");
   const [searchRide] = useSearchParam("ride");
@@ -70,12 +116,57 @@ export function useTrip(stops: CatalogStop[]) {
   const [locationNote, setLocationNote] = useState<LocationNote>(null);
   const [here, setHere] = useState<Position | null>(null);
   const [recentTrips, setRecentTrips] = useState(() => loadRecentTrips());
-  const journey = useJourney(request);
+  const platforms = useMemo(() => platformsOf(stops), [stops]);
+  const access = (spot: Spot | null, end: "from" | "to") =>
+    spot &&
+    spotAccess(
+      spot,
+      end,
+      platforms,
+      lines,
+      index?.graph ?? null,
+      spot.kind === "place"
+        ? index?.places.find((place) => place.id === spot.placeId)
+        : undefined,
+    );
+  const fromAccess = useMemo(
+    () => access(fromSpot, "from"),
+    [fromSpot, platforms, lines, index],
+  );
+  const toAccess = useMemo(
+    () => access(toSpot, "to"),
+    [toSpot, platforms, lines, index],
+  );
+  const fromPick = pickedStop(fromAccess, fromChoice, fromSpot);
+  const toPick = pickedStop(toAccess, toChoice, toSpot);
+  const doors = useMemo<Doors>(
+    () => ({ from: fromAccess?.door, to: toAccess?.door }),
+    [fromAccess, toAccess],
+  );
+  const requests = useMemo(() => {
+    if (!request) return NO_REQUESTS;
+    const extra =
+      extraPairs && extraPairs.for === `${request.from}|${request.to}`
+        ? extraPairs.pairs
+        : [];
+    return [{ from: request.from, to: request.to }, ...extra].map((pair) => {
+      const stop = platforms.find((item) => item.id === pair.to);
+      const walk = request.by && stop ? doors.to?.minutes(stop) : null;
+      return {
+        ...request,
+        ...pair,
+        ...(request.by ? { by: shiftClock(request.by, walk ?? 0) } : {}),
+      };
+    });
+  }, [request, extraPairs, platforms, doors]);
+  const journey = useJourneys(requests, doors);
   useEffect(() => {
     if (!request) return;
-    setFrom(stops.find((stop) => stop.id === request.from) ?? null);
-    setTo(stops.find((stop) => stop.id === request.to) ?? null);
+    setFrom(stopAt(stops, request.from) ?? null);
+    setTo(stopAt(stops, request.to) ?? null);
     setDate(request.date);
+    setTimeMode(request.by ? "arrive" : request.last ? "last" : "next");
+    if (request.by) setArriveBy(request.by);
   }, [request, stops]);
   useEffect(() => {
     const saved = decodeTrackedRide(searchRide);
@@ -89,7 +180,7 @@ export function useTrip(stops: CatalogStop[]) {
   useEffect(() => {
     const plan = journey.data;
     if (!plan || !request) return;
-    const key = `${request.from}:${request.to}:${request.date}`;
+    const key = encodeTripRequest(request);
     if (reported.current === key) return;
     reported.current = key;
     track("trip_results", {
@@ -112,18 +203,52 @@ export function useTrip(stops: CatalogStop[]) {
     void setSearchRequest(null);
     setSelectedJourney(null);
   };
-  const changeFrom = (stop: CatalogStop | null) => {
+  const changeFrom = (stop: CatalogStop | null, spot: Spot | null = null) => {
     setFrom(stop);
+    setFromSpot(spot);
+    setFromPick(null);
     clearJourney();
     setLocationNote(null);
   };
-  const changeTo = (stop: CatalogStop | null) => {
+  const changeTo = (stop: CatalogStop | null, spot: Spot | null = null) => {
     setTo(stop);
+    setToSpot(spot);
+    setToPick(null);
     clearJourney();
+  };
+  const changeEnd = (
+    end: "from" | "to",
+    stop: CatalogStop | null,
+    spot: Spot | null = null,
+  ) => (end === "from" ? changeFrom : changeTo)(stop, spot);
+  // An empty id goes back to comparing the suggested stops.
+  const pickStop = (end: "from" | "to", id: string) => {
+    const options = (end === "from" ? fromAccess : toAccess)?.options ?? [];
+    const stop = stopAt(stops, id || (options[0]?.stop.id ?? ""));
+    if (!stop) return;
+    if (end === "from") {
+      setFrom(stop);
+      setFromPick(id);
+    } else {
+      setTo(stop);
+      setToPick(id);
+    }
+    clearJourney();
+  };
+  const optionsFor = (spot: Spot, end: "from" | "to") =>
+    access(spot, end)?.options ?? [];
+  /** The stop to stand for a place or pin until a search compares them. */
+  const nearestFor = (spot: Spot, end: "from" | "to") => {
+    const nearest = optionsFor(spot, end)[0]?.stop;
+    return nearest ? stopAt(stops, nearest.id) : undefined;
   };
   const swap = () => {
     setFrom(to);
     setTo(from);
+    setFromSpot(toSpot);
+    setToSpot(fromSpot);
+    setFromPick(null);
+    setToPick(null);
     clearJourney();
     setLocationNote(null);
   };
@@ -131,6 +256,29 @@ export function useTrip(stops: CatalogStop[]) {
     setDate(next);
     clearJourney();
   };
+  const changeTimeMode = (mode: TimeMode) => {
+    setTimeMode(mode);
+    if (mode === "arrive" && !arriveBy) setArriveBy(suggestedArrival(date));
+    clearJourney();
+  };
+  const changeArriveBy = (time: string) => {
+    setArriveBy(time);
+    clearJourney();
+  };
+
+  const ends = (
+    stop: CatalogStop,
+    options: readonly StopOption[] | undefined,
+    pick: string | null,
+  ) =>
+    options?.length && !pick
+      ? options.map((option) => ({
+          id: option.stop.id,
+          meters: option.meters,
+        }))
+      : pick
+        ? [{ id: pick, meters: 0 }]
+        : stop.ids.map((id) => ({ id, meters: 0 }));
 
   const invalidSameStop = !!from && from.id === to?.id;
   const search = async (
@@ -143,23 +291,45 @@ export function useTrip(stops: CatalogStop[]) {
     // A tab left open overnight still holds yesterday's date.
     const day = date < colomboDate() ? colomboDate() : date;
     if (start.id !== from?.id) setLocationNote(null);
+    const keepFrom = start === from ? fromSpot : null;
+    const keepTo = end === to ? toSpot : null;
+    const [first = { from: start.id, to: end.id }, ...others] =
+      keepFrom || keepTo
+        ? stopPairs(
+            ends(
+              start,
+              keepFrom ? fromAccess?.options : undefined,
+              keepFrom && fromPick,
+            ),
+            ends(end, keepTo ? toAccess?.options : undefined, keepTo && toPick),
+            lines,
+          )
+        : [];
     setFrom(start);
     setTo(end);
+    setFromSpot(keepFrom);
+    setToSpot(keepTo);
+    setExtraPairs({ for: `${first.from}|${first.to}`, pairs: others });
     setDate(day);
     setSelectedJourney(null);
     await setSearchRequest(
-      encodeTripRequest({ from: start.id, to: end.id, date: day }),
+      encodeTripRequest({
+        ...first,
+        date: day,
+        ...(timeMode === "arrive" && arriveBy ? { by: arriveBy } : {}),
+        ...(timeMode === "last" ? { last: true } : {}),
+      }),
     );
     setTripOpen(true);
     track("search_trip", {
-      from_stop: start.stop_code,
-      to_stop: end.stop_code,
+      from_stop: keepFrom ? "place" : start.stop_code,
+      to_stop: keepTo ? "place" : end.stop_code,
       days_ahead: daysAhead(day, colomboDate()),
       source,
     });
     const trips = addRecentTrip(recentTrips, {
-      from: recentStop(start),
-      to: recentStop(end),
+      from: recentStop(stopEntry(stops, start)),
+      to: recentStop(stopEntry(stops, end)),
     });
     setRecentTrips(trips);
     saveRecentTrips(trips);
@@ -182,6 +352,15 @@ export function useTrip(stops: CatalogStop[]) {
     track("search_next_day", { days_ahead: daysAhead(next, colomboDate()) });
     setDate(next);
     void setSearchRequest(encodeTripRequest({ ...request, date: next }));
+    setSelectedJourney(null);
+  };
+
+  const searchLast = () => {
+    if (!request) return;
+    const { from: start, to: end, date: day } = request;
+    void setSearchRequest(
+      encodeTripRequest({ from: start, to: end, date: day, last: true }),
+    );
     setSelectedJourney(null);
   };
 
@@ -300,6 +479,22 @@ export function useTrip(stops: CatalogStop[]) {
     showResults,
     changeFrom,
     changeTo,
+    changeEnd,
+    optionsFor,
+    fromSpot,
+    toSpot,
+    fromAccess,
+    toAccess,
+    fromPick,
+    toPick,
+    pickStop,
+    nearestFor,
+    doors,
+    timeMode,
+    arriveBy,
+    changeTimeMode,
+    changeArriveBy,
+    searchLast,
     swap,
     changeDate,
     submit,

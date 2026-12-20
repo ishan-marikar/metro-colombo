@@ -1,14 +1,28 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Landmark, MapPin, Search, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Landmark,
+  MapPin,
+  MapPinned,
+  Search,
+  X,
+} from "lucide-react";
 import type { I18n } from "@lingui/core";
 import { plural, t } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { distanceLabel, towards } from "../i18n";
 import { usePlaceName } from "../lib/placeNames";
 import { useMediaQuery } from "../lib/useMediaQuery";
+import {
+  publicPlaceName,
+  searchPlaces,
+  type PublicPlace,
+} from "../lib/placeSearch";
+import { placeSpot, type Spot } from "../lib/spot";
 import { RouteChip } from "./RouteChip";
+import { Button } from "./ui/Button";
 import { IconButton } from "./ui/IconButton";
 import { placeTitle, stopName } from "../types";
 import type { CatalogStop, Language, Place } from "../types";
@@ -16,12 +30,31 @@ import type { CatalogStop, Language, Place } from "../types";
 const OPTION_DETAIL = "mt-0.5 block text-xs text-muted";
 const STATUS = "bg-tint-50 px-3 py-2.5 text-2xs leading-normal text-muted";
 
-type Choice = { key: string; stop: CatalogStop; place?: Place };
+type Choice = {
+  key: string;
+  stop?: CatalogStop;
+  place?: Place;
+  spot?: Spot;
+  title?: string;
+  detail?: string;
+  icon?: ReactNode;
+};
+
+/** A saved or public place listed beside the stops. */
+export interface SpotChoice {
+  key: string;
+  title: string;
+  detail?: string;
+  icon?: ReactNode;
+  spot: Spot | null;
+  stop?: CatalogStop;
+}
 
 export interface StopSection {
   key: string;
   title: string;
   stops: readonly CatalogStop[];
+  spots?: readonly SpotChoice[];
 }
 
 type Group = { key: string; title?: string; choices: Choice[] };
@@ -39,6 +72,8 @@ function walkLabel(i18n: I18n, meters: number): string {
   return t(i18n)`${distance} walk`;
 }
 
+const NO_PUBLIC_PLACES: readonly PublicPlace[] = [];
+
 interface StopPickerProps {
   label: string;
   placeholder: string;
@@ -51,7 +86,15 @@ interface StopPickerProps {
   sections?: readonly StopSection[];
   labelNote?: string;
   prominent?: boolean;
-  onChange: (stop: CatalogStop | null) => void;
+  /** The place or pin the stop stands for. */
+  spot?: Spot | null;
+  publicPlaces?: readonly PublicPlace[];
+  /** The stop to use for a place until the trip is searched. */
+  stopFor?: (spot: Spot) => CatalogStop | undefined;
+  onPickOnMap?: () => void;
+  onOpen?: () => void;
+  action?: ReactNode;
+  onChange: (stop: CatalogStop | null, spot?: Spot | null) => void;
 }
 
 export default function StopPicker({
@@ -66,6 +109,12 @@ export default function StopPicker({
   sections = [],
   labelNote,
   prominent = false,
+  spot = null,
+  publicPlaces = NO_PUBLIC_PLACES,
+  stopFor,
+  onPickOnMap,
+  onOpen,
+  action,
   onChange,
 }: StopPickerProps) {
   const id = useId();
@@ -97,14 +146,21 @@ export default function StopPicker({
       .map((stop) => ({ key: stop.id, stop }));
     if (!query) {
       const shortcuts = sections
-        .filter((section) => section.stops.length)
+        .filter((section) => section.stops.length || section.spots?.length)
         .map((section) => ({
           key: section.key,
           title: section.title,
-          choices: section.stops.map((stop) => ({
-            key: `${section.key}-${stop.id}`,
-            stop,
-          })),
+          choices: [
+            ...(section.spots ?? []).map((item) => ({
+              ...item,
+              key: `${section.key}-${item.key}`,
+              spot: item.spot ?? undefined,
+            })),
+            ...section.stops.map((stop) => ({
+              key: `${section.key}-${stop.id}`,
+              stop,
+            })),
+          ],
         }));
       // Without any shortcuts the list stays a plain A–Z with no heading.
       const all = shortcuts.length ? t`All stops` : undefined;
@@ -117,20 +173,42 @@ export default function StopPicker({
         stops.find((item) => item.stop_code === place.stop_code);
       return stop ? [{ key: `place-${place.id}`, stop, place }] : [];
     });
-    return [{ key: "matches", choices: [...placeChoices, ...stopChoices] }];
-  }, [stops, places, query, sections, t]);
+    const matchesGroup = {
+      key: "matches",
+      choices: [...placeChoices, ...stopChoices],
+    };
+    const found = searchPlaces(publicPlaces, query).map((place) => ({
+      key: `osm-${place.id}`,
+      spot: placeSpot(place, language),
+      title: publicPlaceName(place, language),
+      detail: place.locality,
+    }));
+    return found.length
+      ? [
+          matchesGroup,
+          {
+            key: "osm",
+            title: t`Places · © OpenStreetMap contributors`,
+            choices: found,
+          },
+        ]
+      : [matchesGroup];
+  }, [stops, places, publicPlaces, query, sections, language, t]);
   const choices = useMemo(
     () => groups.flatMap((group) => group.choices),
     [groups],
   );
   // A stop can be listed in a section and again under all stops.
   const stopCount = useMemo(
-    () => new Set(choices.map(({ stop }) => stop.id)).size,
+    () =>
+      new Set(
+        choices.flatMap(({ stop, spot }) => (stop && !spot ? stop.id : [])),
+      ).size,
     [choices],
   );
   const expanded = open;
   const sheetOpen = expanded && mobile;
-  const activeStop = activeIndex >= 0 ? choices[activeIndex]?.stop : undefined;
+  const activeChoice = activeIndex >= 0 ? choices[activeIndex] : undefined;
 
   const onListKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     if (event.nativeEvent.isComposing) return;
@@ -144,14 +222,18 @@ export default function StopPicker({
           ? startIndex(step, choices.length)
           : wrapIndex(activeIndex + step, choices.length),
       );
-    } else if (event.key === "Enter" && expanded && activeStop) {
+    } else if (event.key === "Enter" && expanded && activeChoice) {
       event.preventDefault();
-      choose(activeStop);
+      choose(activeChoice);
     } else if (event.key === "Escape" && expanded) {
       event.preventDefault();
       closePicker();
     }
   };
+
+  useEffect(() => {
+    if (open) onOpen?.();
+  }, [open]);
 
   useEffect(() => {
     if (!sheetOpen) return;
@@ -187,22 +269,24 @@ export default function StopPicker({
   }, [expanded, mobile]);
 
   useEffect(() => {
-    if (expanded && activeStop) {
+    if (expanded && activeChoice) {
       document
         .getElementById(`${listId}-${activeIndex}`)
         ?.scrollIntoView({ block: "nearest" });
     }
-  }, [expanded, activeIndex, activeStop, listId]);
+  }, [expanded, activeIndex, activeChoice, listId]);
 
   function closePicker() {
     setOpen(false);
     setActiveIndex(-1);
   }
 
-  function choose(stop: CatalogStop) {
+  function choose({ stop, spot: chosen }: Choice) {
+    const entry = stop ?? (chosen && stopFor?.(chosen));
+    if (!entry) return;
     setDraft("");
     closePicker();
-    onChange(stop);
+    onChange(entry, chosen ?? null);
     // Blur, or onFocus would pop the menu (or the phone sheet) right back open.
     inputRef.current?.blur();
     sheetInputRef.current?.blur();
@@ -226,7 +310,9 @@ export default function StopPicker({
             }),
           });
 
-  const displayValue = value ? stopName(value, language) : draft;
+  const displayValue = value
+    ? (spot?.name ?? stopName(value, language))
+    : draft;
 
   function onInputChange(next: string) {
     if (next === displayValue) return;
@@ -245,15 +331,18 @@ export default function StopPicker({
     else inputRef.current?.focus();
   }
 
-  const option = (
-    { key, stop, place }: Choice,
-    index: number,
-    inSheet: boolean,
-  ) => {
-    const stopLabel = stopName(stop, language);
+  const option = (choice: Choice, index: number, inSheet: boolean) => {
+    const { key, stop, place, title } = choice;
+    const stopLabel = stop ? stopName(stop, language) : "";
     const walk = place ? walkLabel(i18n, place.walk_meters) : "";
     // A landmark is only a shortcut to its stop, so it never shows as chosen.
-    const isValue = !place && value?.id === stop.id;
+    const isValue =
+      !place &&
+      !title &&
+      !spot &&
+      !!value &&
+      !!stop &&
+      stop.ids.includes(value.id);
     return (
       <li key={key} role="presentation">
         <button
@@ -265,43 +354,50 @@ export default function StopPicker({
           className={`flex w-full items-start gap-2.5 rounded-md text-left active:bg-tint-100 hover-fine:bg-tint-100 [&>svg]:mt-1 [&>svg]:text-muted ${
             index === activeIndex || isValue ? "bg-tint-100" : ""
           } ${inSheet ? "min-h-14 px-3 py-3.5" : "min-h-13 px-2 py-3"}`}
-          onClick={() => choose(stop)}
+          onClick={() => choose(choice)}
           onMouseEnter={() => setActiveIndex(index)}
         >
-          {place ? (
-            <Landmark size={18} aria-hidden="true" />
-          ) : (
-            <MapPin size={18} aria-hidden="true" />
-          )}
+          {choice.icon ??
+            (place || choice.spot ? (
+              <Landmark size={18} aria-hidden="true" />
+            ) : (
+              <MapPin size={18} aria-hidden="true" />
+            ))}
           <span className="min-w-0 flex-1">
             <span className="block text-lg leading-normal font-semibold">
-              {place ? placeTitle(place, language) : stopLabel}
+              {title ?? (place ? placeTitle(place, language) : stopLabel)}
             </span>
-            {place ? (
+            {title ? (
+              choice.detail && (
+                <span className={OPTION_DETAIL}>{choice.detail}</span>
+              )
+            ) : place ? (
               <span className={OPTION_DETAIL}>
                 {t`Nearest stop: ${stopLabel} · ${walk}`}
               </span>
             ) : (
-              !!stop.towards?.length && (
+              !!stop?.towards?.length && (
                 <span className="mt-0.5 line-clamp-2 text-xs text-muted">
                   {towards(i18n, stop.towards.map(localPlace).join(" / "))}
                 </span>
               )
             )}
           </span>
-          <span
-            className="mt-1 flex max-w-26 flex-wrap justify-end gap-1"
-            aria-label={t`Routes`}
-          >
-            {stop.routes.map((route) => (
-              <RouteChip
-                key={route}
-                code={route}
-                color={routeColors.get(route)}
-                size="xs"
-              />
-            ))}
-          </span>
+          {stop && !title && (
+            <span
+              className="mt-1 flex max-w-26 flex-wrap justify-end gap-1"
+              aria-label={t`Routes`}
+            >
+              {stop.routes.map((route) => (
+                <RouteChip
+                  key={route}
+                  code={route}
+                  color={routeColors.get(route)}
+                  size="xs"
+                />
+              ))}
+            </span>
+          )}
         </button>
       </li>
     );
@@ -344,6 +440,20 @@ export default function StopPicker({
     );
   };
 
+  const mapButton = onPickOnMap && (
+    <Button
+      variant="quiet"
+      className="w-full justify-start px-3"
+      onClick={() => {
+        closePicker();
+        onPickOnMap();
+      }}
+    >
+      <MapPinned size={18} aria-hidden="true" />
+      {t`Choose a point on the map`}
+    </Button>
+  );
+
   return (
     <div
       className="relative min-w-0"
@@ -381,7 +491,7 @@ export default function StopPicker({
           aria-controls={listId}
           aria-describedby={expanded ? helpId : undefined}
           aria-activedescendant={
-            expanded && activeStop ? `${listId}-${activeIndex}` : undefined
+            expanded && activeChoice ? `${listId}-${activeIndex}` : undefined
           }
           onFocus={() => {
             setOpen(true);
@@ -393,6 +503,7 @@ export default function StopPicker({
           onChange={(event) => onInputChange(event.target.value)}
           onKeyDown={onListKeyDown}
         />
+        {value && action}
         {(value || draft) && (
           <IconButton
             variant="plain"
@@ -415,6 +526,7 @@ export default function StopPicker({
           >
             {help}
           </p>
+          {mapButton}
           {list(false)}
         </div>
       )}
@@ -462,7 +574,7 @@ export default function StopPicker({
                   aria-controls={listId}
                   aria-describedby={helpId}
                   aria-activedescendant={
-                    activeStop ? `${listId}-${activeIndex}` : undefined
+                    activeChoice ? `${listId}-${activeIndex}` : undefined
                   }
                   onChange={(event) => onInputChange(event.target.value)}
                   onKeyDown={onListKeyDown}
@@ -492,6 +604,7 @@ export default function StopPicker({
             >
               {help}
             </p>
+            {mapButton}
             <div className="min-h-0 flex-1 overflow-hidden px-2 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               {list(true)}
             </div>

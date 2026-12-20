@@ -43,7 +43,7 @@ describe("walking distance", () => {
     ],
   );
   test("goes round by the bridge, not straight across the water", () => {
-    const walk = walksAround(canal, [at(0, 0)], "leaving");
+    const walk = walksAround(canal, [at(0, 0)], "leaving").meters;
     expect(walk(at(40, 0))).toBeGreaterThan(480);
     expect(walk(at(0, 100))).toBe(111);
   });
@@ -60,13 +60,15 @@ describe("walking distance", () => {
         [2, 3, 0],
       ],
     );
-    const walk = walksAround(split, [at(0, 0)], "leaving");
+    const walk = walksAround(split, [at(0, 0)], "leaving").meters;
     expect(walk(at(40, 0))).toBeNull();
     expect(walk(at(-200, 50))).toBeNull();
     expect(
-      walksAround(canal, [at(0, 0)], "leaving", 100)(at(0, 190)),
+      walksAround(canal, [at(0, 0)], "leaving", 100).meters(at(0, 190)),
     ).toBeNull();
-    expect(walksAround(canal, [at(500, 500)], "leaving")(at(0, 0))).toBeNull();
+    expect(
+      walksAround(canal, [at(500, 500)], "leaving").meters(at(0, 0)),
+    ).toBeNull();
   });
   test("keeps to a one-way path in both searches", () => {
     const gate = graphOf(
@@ -76,12 +78,24 @@ describe("walking distance", () => {
       ],
       [[0, 1, 1]],
     );
-    expect(walksAround(gate, [at(0, 0)], "leaving")(at(0, 90))).toBe(100);
-    expect(walksAround(gate, [at(0, 90)], "leaving")(at(0, 0))).toBeNull();
-    expect(walksAround(gate, [at(0, 90)], "arriving")(at(0, 0))).toBe(100);
+    expect(walksAround(gate, [at(0, 0)], "leaving").meters(at(0, 90))).toBe(
+      100,
+    );
+    expect(
+      walksAround(gate, [at(0, 90)], "leaving").meters(at(0, 0)),
+    ).toBeNull();
+    expect(walksAround(gate, [at(0, 90)], "arriving").meters(at(0, 0))).toBe(
+      100,
+    );
+  });
+  test("draws the path it measured", () => {
+    const path = walksAround(canal, [at(0, 0)], "leaving").path(at(40, 0));
+    expect(path?.map((p) => Math.round(p.longitude * 1e5))).toEqual([
+      0, 0, 200, 200, 0, 0, 0,
+    ]);
   });
   test("uses whichever entrance is nearer", () => {
-    const walk = walksAround(canal, [at(0, 0), at(40, 0)], "arriving");
+    const walk = walksAround(canal, [at(0, 0), at(40, 0)], "arriving").meters;
     expect(walk(at(40, 50))).toBe(56);
   });
 });

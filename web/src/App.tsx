@@ -7,12 +7,14 @@ import {
   RotateCcw,
   Route as RouteIcon,
   Search,
+  Star,
   X,
 } from "lucide-react";
 import {
   lazy,
   Suspense,
   type CSSProperties,
+  type ReactNode,
   useCallback,
   useEffect,
   useMemo,
@@ -34,9 +36,18 @@ import { LanguageSwitcher } from "./components/LanguageSwitcher";
 import { MapLegend } from "./components/MapLegend";
 import { PhoneDrawer } from "./components/PhoneDrawer";
 import { RouteDetail, RouteList } from "./components/RoutesPanel";
+import { PlaceSheet } from "./components/PlaceSheet";
+import {
+  SavedShortcuts,
+  SLOT_ICONS,
+  useSlotNames,
+} from "./components/SavedShortcuts";
+import { SpotStop } from "./components/SpotStop";
+import { StarButton } from "./components/StarButton";
 import { StopCard } from "./components/StopCard";
+import StopPicker, { type SpotChoice } from "./components/StopPicker";
 import { TrackingPanel } from "./components/TrackingPanel";
-import { TripForm } from "./components/TripForm";
+import { TripForm, type EndOptions } from "./components/TripForm";
 import { TripSummary } from "./components/TripSummary";
 import { Button, buttonClass } from "./components/ui/Button";
 import { cardClass } from "./components/ui/Card";
@@ -52,7 +63,18 @@ import { useLanguage } from "./lib/language";
 import { festiveStops } from "./lib/occasions";
 import { findStop, type RecentStop } from "./lib/recentTrips";
 import { routeColor } from "./lib/routeColor";
-import { sameStop } from "./lib/stopCard";
+import {
+  addStar,
+  findSaved,
+  removeStar,
+  resolveStop,
+  SLOTS,
+  type SavedPlace,
+  type SavedTarget,
+} from "./lib/savedPlaces";
+import { savedName, spotOf, targetOf } from "./lib/spot";
+import { sameStop, type StopTarget } from "./lib/stopCard";
+import type { Point } from "./lib/walking";
 import { useMediaQuery } from "./lib/useMediaQuery";
 import { OccasionGreeting } from "./occasions/OccasionGreeting";
 import { OccasionLayers } from "./occasions/OccasionLayers";
@@ -69,6 +91,9 @@ import { useLiveBuses } from "./state/useLiveBuses";
 import { useMapLayers } from "./state/useMapLayers";
 import { useRouteBrowser } from "./state/useRouteBrowser";
 import { useTracking } from "./state/useTracking";
+import { usePlaceIndex } from "./state/usePlaceIndex";
+import { usePlacing, type Placing } from "./state/usePlacing";
+import { useSavedPlaces } from "./state/useSavedPlaces";
 import { useTrip } from "./state/useTrip";
 import {
   busDirection,
@@ -79,6 +104,7 @@ import {
   type CatalogStop,
   type JourneyOption,
   type LiveBus,
+  type Place,
   type Ride,
   type Stop,
 } from "./types";
@@ -89,6 +115,7 @@ import { stopName } from "./types";
 const MapView = lazy(() => import("./components/MapView"));
 
 const NO_BUSES: LiveBus[] = [];
+const NO_PLACES: Place[] = [];
 const POPULAR_STOPS = ["makumbura", "colombo fort", "kottawa"];
 const CONTROLS_PX = 210;
 const TRACK_REFRESH_MS = 60_000;
@@ -130,7 +157,13 @@ function Home() {
       void navigate({ search: ({ map: _, ...rest }) => rest, replace: true });
   }, [legacyMap, navigate]);
 
-  const trip = useTrip(catalog.stops);
+  const [placesWanted, setPlacesWanted] = useState(false);
+  const wantPlaces = useCallback(() => setPlacesWanted(true), []);
+  const placeIndex = usePlaceIndex(placesWanted);
+  const trip = useTrip(catalog.stops, catalog.lines, placeIndex);
+  const savedPlaces = useSavedPlaces();
+  const { saved } = savedPlaces;
+  const placing = usePlacing(catalog.stops, trip, savedPlaces);
   const live = useLiveBuses(routeCodeById);
   const browser = useRouteBrowser(routes);
   const { selectedJourney, request, journey, showResults } = trip;
@@ -367,8 +400,12 @@ function Home() {
     panelRef.current?.scrollTo({ top: 0 });
   }, [showResults, tab, trackingPlan]);
 
-  const fromName = trip.from ? stopName(trip.from, language) : "";
-  const toName = trip.to ? stopName(trip.to, language) : "";
+  const endName = (end: StopTarget) => {
+    const stop = trip[end];
+    return trip[`${end}Spot`]?.name || (stop ? stopName(stop, language) : "");
+  };
+  const fromName = endName("from");
+  const toName = endName("to");
   const popularStops = useMemo(
     () =>
       POPULAR_STOPS.map((name) =>
@@ -377,18 +414,139 @@ function Home() {
     [catalog.stops],
   );
 
+  const slotNames = useSlotNames();
+  const savedChoices = useMemo<SpotChoice[]>(() => {
+    const choice = (
+      id: string | null,
+      key: string,
+      icon: ReactNode,
+      title?: string,
+    ): SpotChoice[] => {
+      const place = saved.places.find((item) => item.id === id);
+      const found = place && resolveStop(place.target.stop, catalog.stops);
+      if (!place || found?.status !== "ready") return [];
+      const own = savedName(place, catalog.stops, language) || t`Pinned place`;
+      const name = title ?? own;
+      return [
+        {
+          key,
+          icon,
+          title: name,
+          detail: title && own !== title ? own : undefined,
+          spot: spotOf(place, name),
+          stop: found.stop,
+        },
+      ];
+    };
+    return [
+      ...SLOTS.flatMap((slot) =>
+        choice(saved[slot], slot, SLOT_ICONS[slot], slotNames[slot]),
+      ),
+      ...saved.starred.flatMap((id) =>
+        choice(id, id, <Star size={18} aria-hidden="true" />),
+      ),
+    ];
+  }, [saved, catalog.stops, language, t]);
   const stopSections = useMemo(
     () => [
+      {
+        key: "saved",
+        title: t`Saved places`,
+        stops: [],
+        spots: savedChoices,
+      },
       { key: "recent", title: t`Recent`, stops: trip.recentStops },
       { key: "nearby", title: t`Near you`, stops: trip.nearbyStops },
       { key: "popular", title: t`Popular`, stops: popularStops },
     ],
-    [t, trip.recentStops, trip.nearbyStops, popularStops],
+    [t, savedChoices, trip.recentStops, trip.nearbyStops, popularStops],
   );
   const recentName = (stop: RecentStop) => {
     const entry = findStop(catalog.stops, stop);
     return entry ? stopName(entry, language) : stop.name;
   };
+
+  const openPlacing = (next: Placing) => {
+    wantPlaces();
+    setSelectedStop(null);
+    snapBeforeStop.current = null;
+    if (tab !== "plan") changeTab("plan");
+    placing.open(next);
+    setSnap("half");
+  };
+  // A saved place fills the destination, or the start when only that is missing.
+  const fillFromSaved = (place: SavedPlace, name: string) => {
+    const found = resolveStop(place.target.stop, catalog.stops);
+    if (found.status !== "ready") return;
+    const end = trip.to && !trip.from ? "from" : "to";
+    const spot = spotOf(place, name);
+    if (spot) wantPlaces();
+    trip.changeEnd(end, found.stop, spot);
+  };
+  const starOf = (target: SavedTarget) => {
+    const place = findSaved(saved, target);
+    const starred = !!place && saved.starred.includes(place.id);
+    return {
+      starred,
+      toggle: () =>
+        savedPlaces.update(
+          starred
+            ? removeStar(saved, place.id)
+            : addStar(
+                saved,
+                target,
+                target.kind === "pin" ? endNameOf(target) : "",
+              ),
+        ),
+    };
+  };
+  const endNameOf = ({ latitude, longitude }: Point) =>
+    [trip.fromSpot, trip.toSpot].find(
+      (spot) => spot?.latitude === latitude && spot.longitude === longitude,
+    )?.name ?? "";
+  const endOptions = (end: StopTarget): EndOptions => {
+    const spot = trip[`${end}Spot`];
+    const stop = trip[end];
+    const access = trip[`${end}Access`];
+    const star = stop && starOf(targetOf(spot, stop));
+    return {
+      spot,
+      action: star && (
+        <StarButton
+          name={endName(end)}
+          starred={star.starred}
+          onToggle={star.toggle}
+        />
+      ),
+      detail: access && (
+        <SpotStop
+          access={access}
+          pick={trip[`${end}Pick`]}
+          language={language}
+          onPick={(id) => trip.pickStop(end, id)}
+        />
+      ),
+      stopFor: (chosen) => trip.nearestFor(chosen, end),
+      onPickOnMap: () => openPlacing({ kind: "end", end }),
+    };
+  };
+  const { doors } = trip;
+  const walks = useMemo(() => {
+    const rides =
+      selectedJourney?.legs.flatMap((leg) =>
+        leg.kind === "ride" ? [leg.ride] : [],
+      ) ?? [];
+    const first = rides[0];
+    const last = rides.at(-1);
+    return [
+      first && doors.from?.path?.(first.board),
+      last && doors.to?.path?.(last.alight),
+    ].filter((path) => !!path);
+  }, [selectedJourney, doors]);
+  const spots = useMemo(
+    () => [trip.fromSpot, trip.toSpot].filter((spot) => !!spot),
+    [trip.fromSpot, trip.toSpot],
+  );
 
   const selectedEntry = useMemo(
     () =>
@@ -530,6 +688,9 @@ function Home() {
   const panelScrolls = !phone || snap === "full";
   const formRef = useRef<HTMLDivElement>(null);
   const whereToBar = phone && snap === "peek" && tab === "plan" && !showResults;
+  const stopStar =
+    selectedStop &&
+    starOf(targetOf(null, { ...selectedEntry, ...selectedStop }));
   const stopCard = selectedStop && (
     <StopCard
       key={selectedStop.id}
@@ -541,6 +702,8 @@ function Home() {
       to={trip.to}
       inline={phone}
       focusHeading={stopFromKeyboard}
+      starred={stopStar!.starred}
+      onStar={stopStar!.toggle}
       onClose={closeStop}
       onChoose={(target, search) => chooseStop(selectedStop, target, search)}
       onOpenRoute={openServedRoute}
@@ -549,7 +712,51 @@ function Home() {
   // On phones a selected stop's card stands in for the drawer's content,
   // which stays mounted underneath to come back as it was.
   const stopInDrawer = phone && !!selectedStop;
-  const cardInDrawer = stopInDrawer || busInDrawer;
+  const placingInDrawer = phone && !!placing.placing;
+  const cardInDrawer = placingInDrawer || stopInDrawer || busInDrawer;
+  const slotName =
+    placing.placing?.kind === "slot" ? slotNames[placing.placing.slot] : "";
+  const placingTitles = {
+    end: t`Choose a point on the map`,
+    slot: t`Where is ${slotName}?`,
+    move: t`Change this place`,
+  };
+  const placeSheet = placing.placing && (
+    <PlaceSheet
+      title={placingTitles[placing.placing.kind]}
+      confirmLabel={
+        placing.placing.kind === "end" ? t`Use this place` : t`Save this place`
+      }
+      saving={placing.placing.kind !== "end"}
+      initialLabel={
+        placing.placing.kind === "move" ? placing.placing.place.label : ""
+      }
+      point={placing.point}
+      chosen={placing.chosen}
+      options={placing.options}
+      inline={phone}
+      language={language}
+      onLocate={placing.locate}
+      onConfirm={placing.confirm}
+      onClose={placing.close}
+      search={
+        <StopPicker
+          label={t`Find a place`}
+          placeholder={t`Type a stop or a place`}
+          value={placing.chosen?.stop ?? null}
+          spot={placing.chosen?.spot}
+          stops={catalog.stops}
+          language={language}
+          loading={catalog.loading}
+          routeColors={routeColors}
+          places={NO_PLACES}
+          publicPlaces={placeIndex?.places}
+          stopFor={(spot) => trip.nearestFor(spot, "from")}
+          onChange={placing.choose}
+        />
+      }
+    />
+  );
   const panel = (
     <>
       {cardInDrawer && (
@@ -559,7 +766,7 @@ function Home() {
           }`}
           data-vaul-no-drag={panelScrolls ? "" : undefined}
         >
-          {stopInDrawer ? stopCard : busCard}
+          {placingInDrawer ? placeSheet : stopInDrawer ? stopCard : busCard}
         </div>
       )}
       {whereToBar && !cardInDrawer && (
@@ -637,6 +844,13 @@ function Home() {
               fromName={fromName}
               toName={toName}
               date={request.date}
+              note={
+                request.by
+                  ? t`Arrive by ${request.by}`
+                  : request.last
+                    ? t`Last buses`
+                    : undefined
+              }
               onEdit={() => trip.setTripOpen(false)}
             />
             <JourneyResults
@@ -652,6 +866,10 @@ function Home() {
               onTrack={startTracking}
               onRetry={() => void journey.refetch()}
               onNextDay={trip.searchNextDay}
+              onLastBuses={trip.searchLast}
+              arriveBy={request.by}
+              last={!!request.last}
+              doors={trip.doors}
             />
           </div>
         ) : tab === "plan" ? (
@@ -690,8 +908,23 @@ function Home() {
                 onLocate={trip.locate}
                 fromIsNearest={trip.fromIsNearest}
                 stopSections={stopSections}
+                timeMode={trip.timeMode}
+                arriveBy={trip.arriveBy}
+                onTimeModeChange={trip.changeTimeMode}
+                onArriveByChange={trip.changeArriveBy}
+                ends={{ from: endOptions("from"), to: endOptions("to") }}
+                publicPlaces={placeIndex?.places}
+                onPickerOpen={wantPlaces}
               />
             </div>
+            <SavedShortcuts
+              state={savedPlaces}
+              stops={catalog.stops}
+              language={language}
+              onUse={fillFromSaved}
+              onSet={(slot) => openPlacing({ kind: "slot", slot })}
+              onMove={(place) => openPlacing({ kind: "move", place })}
+            />
             {trip.recentTrips.length > 0 && (
               <div className="mt-7 max-md:mt-6">
                 <div className="mb-1 flex items-center justify-between gap-3">
@@ -980,6 +1213,14 @@ function Home() {
                 busOverlay={phone ? null : busCard}
                 busLine={busLine}
                 festive={festiveMap}
+                walks={tab === "plan" ? walks : undefined}
+                spots={tab === "plan" ? spots : undefined}
+                pinning={
+                  placing.placing && {
+                    target: placing.target,
+                    onPoint: placing.onPoint,
+                  }
+                }
                 onCapabilities={setRichDevice}
                 language={language}
                 onStopSelect={(stop) => (stop ? openStop(stop) : closeStop())}
@@ -1070,7 +1311,7 @@ function Home() {
                 </IconButton>
               </div>
             )}
-            {!phone && stopCard}
+            {!phone && (placeSheet || stopCard)}
             {/* Phones keep the map clear; MapView still names the key for screen readers. */}
             <MapLegend showLive={selection.showLive} hidden={phone} />
           </section>

@@ -43,7 +43,7 @@ const lines: Line[] = snapshot.lines.map(
 const nearestTo = (id: string) => {
   const { points, approach } = placeDoors(places.find((p) => p.id === id)!);
   const walk = walksAround(graph, points, "arriving", 800, approach);
-  return stopsOnFoot(stops, walk, lines, "to");
+  return stopsOnFoot(stops, walk.meters, lines, "to");
 };
 
 test.each(review)("$query finds its place and stops", (item) => {

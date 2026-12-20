@@ -17,6 +17,7 @@ import {
   type Language,
   type Stop,
 } from "../types";
+import { StarButton } from "./StarButton";
 import { RouteChip } from "./RouteChip";
 import { Button } from "./ui/Button";
 import { cardClass } from "./ui/Card";
@@ -33,6 +34,8 @@ export function StopCard({
   to,
   inline = false,
   focusHeading = false,
+  starred,
+  onStar,
   onClose,
   onChoose,
   onOpenRoute,
@@ -45,6 +48,8 @@ export function StopCard({
   to: Stop | null;
   inline?: boolean;
   focusHeading?: boolean;
+  starred: boolean;
+  onStar: () => void;
   onClose: () => void;
   onChoose: (target: StopTarget, search: boolean) => void;
   onOpenRoute: (route: string, towards: readonly string[]) => void;
@@ -140,6 +145,7 @@ export function StopCard({
             {actions.current === "from" ? t`Your start` : t`Your destination`}
           </p>
         )}
+        <StarButton name={name} starred={starred} onToggle={onStar} labelled />
         <a
           className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-2"
           href={googleMapsUrl(stop)}

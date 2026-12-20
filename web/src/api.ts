@@ -15,8 +15,10 @@ import type {
   RouteGeometry,
   RouteStops,
   Stop,
+  StopDepartures,
 } from "./types";
 import { routeColor } from "./lib/routeColor";
+import { mergePlans, type Doors } from "./lib/journeyTimes";
 import type { Line } from "./lib/stopChoice";
 import type { Occasion } from "./occasions/types";
 
@@ -263,12 +265,58 @@ function journeyPath({ from, to, date, by, last }: JourneyRequest): string {
   })}`;
 }
 
-export function useJourney(request: JourneyRequest | null) {
+/** Several stop pairs searched side by side and read as one plan. */
+export function useJourneys(requests: readonly JourneyRequest[], doors: Doors) {
+  const combine = useCallback(
+    (queries: UseQueryResult<JourneyPlan>[]) => {
+      const plans = queries.flatMap((query) => query.data ?? []);
+      const merged = mergePlans(plans, doors);
+      const partial = plans.length > 0 && plans.length < queries.length;
+      return {
+        data:
+          merged && partial
+            ? {
+                ...merged,
+                coverage: {
+                  missing_routes: merged.coverage?.missing_routes ?? [],
+                  complete: false,
+                },
+              }
+            : merged,
+        isFetching: queries.some((query) => query.isFetching),
+        error: plans.length
+          ? null
+          : (queries.find((query) => query.error)?.error ?? null),
+        refetch: () =>
+          Promise.all(queries.map((query) => query.refetch())).then(() => {}),
+      };
+    },
+    [doors],
+  );
+  return useQueries({
+    queries: requests.map((request) => ({
+      queryKey: ["journey", request],
+      queryFn: ({ signal }: { signal: AbortSignal }) =>
+        get<JourneyPlan>(journeyPath(request), signal),
+      staleTime: MINUTE_MS,
+    })),
+    combine,
+  });
+}
+
+export function useDepartures(stopIds: readonly string[], date: string) {
+  const stops = [...stopIds].sort().join(",");
   return useQuery({
-    queryKey: ["journey", request],
-    queryFn: ({ signal }) => get<JourneyPlan>(journeyPath(request!), signal),
-    enabled: !!request,
+    queryKey: ["departures", stops, date],
+    queryFn: ({ signal }) =>
+      get<StopDepartures>(
+        `/departures?${new URLSearchParams({ stops, date })}`,
+        signal,
+      ),
+    enabled: stops !== "",
     staleTime: MINUTE_MS,
+    refetchInterval: MINUTE_MS,
+    retry: 1,
   });
 }
 

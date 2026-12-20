@@ -1,3 +1,4 @@
+import type { Point } from "./walking";
 import type { JourneyOption, JourneyPlan, Move, Ride, Stop } from "../types";
 
 // Planning rules for field testing, not measured delay odds.
@@ -10,6 +11,7 @@ const MINUTE_MS = 60_000;
 export interface Door {
   name: string;
   minutes: (stop: Stop) => number | null;
+  path?: (stop: Stop) => Point[] | null;
 }
 
 export interface Doors {

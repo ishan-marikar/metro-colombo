@@ -96,9 +96,15 @@ export function snapToPath(
 
 export type WalkDirection = "leaving" | "arriving";
 
+export interface Walks {
+  /** Null when no path within the limit is known, never a straight line. */
+  meters: (target: Point) => number | null;
+  /** The path itself, from the place to the target. */
+  path: (target: Point) => Point[] | null;
+}
+
 /**
  * Walking metres between a place and any other point, along mapped paths only.
- * Returns null when no path within `limit` is known, never a straight line.
  */
 export function walksAround(
   graph: WalkGraph,
@@ -106,12 +112,15 @@ export function walksAround(
   direction: WalkDirection,
   limit: number = MAX_WALK_METERS,
   approach: number = APPROACH_METERS,
-): (target: Point) => number | null {
+): Walks {
   const reached = new Map<number, number>();
+  // The node before each one, or the door (as -1 - its index) a walk set out from.
+  const before = new Map<number, number>();
   const queue: [number, number][] = [];
-  const visit = (node: number, meters: number) => {
+  const visit = (node: number, meters: number, previous: number) => {
     if (meters > limit || meters >= (reached.get(node) ?? Infinity)) return;
     reached.set(node, meters);
+    before.set(node, previous);
     let slot = queue.length;
     queue.push([node, meters]);
     while (slot > 0) {
@@ -144,15 +153,24 @@ export function walksAround(
   const open = (edge: number, forward: boolean) =>
     graph.way[edge] === 0 || graph.way[edge] * sign === (forward ? 1 : -1);
 
-  const starts = doors.flatMap(
-    (door) => snapToPath(graph, door, approach) ?? [],
-  );
-  for (const start of starts) {
+  const starts = doors.flatMap((door) => {
+    const snap = snapToPath(graph, door, approach);
+    return snap ? [{ ...snap, door }] : [];
+  });
+  for (const [index, start] of starts.entries()) {
     const length = graph.length[start.edge];
     if (open(start.edge, true))
-      visit(graph.to[start.edge], start.meters + (1 - start.along) * length);
+      visit(
+        graph.to[start.edge],
+        start.meters + (1 - start.along) * length,
+        -1 - index,
+      );
     if (open(start.edge, false))
-      visit(graph.from[start.edge], start.meters + start.along * length);
+      visit(
+        graph.from[start.edge],
+        start.meters + start.along * length,
+        -1 - index,
+      );
   }
   while (queue.length) {
     const [node, meters] = pop();
@@ -163,6 +181,7 @@ export function walksAround(
       visit(
         forward ? graph.to[edge] : graph.from[edge],
         meters + graph.length[edge],
+        node,
       );
     }
   }
@@ -176,30 +195,53 @@ export function walksAround(
         ) <= limit,
     );
 
-  return (target) => {
+  const reach = (target: Point) => {
     if (!inRange(target)) return null;
     const end = snapToPath(graph, target, APPROACH_METERS);
     if (!end) return null;
     const length = graph.length[end.edge];
-    let best = Infinity;
+    let best = { meters: Infinity, via: 0 };
+    const offer = (meters: number, via: number) => {
+      if (meters < best.meters) best = { meters, via };
+    };
+    const a = graph.from[end.edge];
+    const b = graph.to[end.edge];
     if (open(end.edge, true))
-      best = Math.min(
-        best,
-        (reached.get(graph.from[end.edge]) ?? Infinity) + end.along * length,
-      );
+      offer((reached.get(a) ?? Infinity) + end.along * length, a);
     if (open(end.edge, false))
-      best = Math.min(
-        best,
-        (reached.get(graph.to[end.edge]) ?? Infinity) +
-          (1 - end.along) * length,
-      );
-    for (const start of starts)
+      offer((reached.get(b) ?? Infinity) + (1 - end.along) * length, b);
+    for (const [index, start] of starts.entries())
       if (start.edge === end.edge && open(end.edge, end.along >= start.along))
-        best = Math.min(
-          best,
+        offer(
           start.meters + Math.abs(end.along - start.along) * length,
+          -1 - index,
         );
-    const total = best + end.meters;
-    return total <= limit ? Math.round(total) : null;
+    const meters = Math.round(best.meters + end.meters);
+    return meters <= limit ? { meters, via: best.via, end } : null;
+  };
+  const onEdge = ({ edge, along }: Snap): Point => {
+    const a = graph.from[edge];
+    const b = graph.to[edge];
+    return {
+      latitude: graph.lat[a] + along * (graph.lat[b] - graph.lat[a]),
+      longitude: graph.lng[a] + along * (graph.lng[b] - graph.lng[a]),
+    };
+  };
+
+  return {
+    meters: (target) => reach(target)?.meters ?? null,
+    path: (target) => {
+      const found = reach(target);
+      if (!found) return null;
+      const points = [target, onEdge(found.end)];
+      let at = found.via;
+      while (at >= 0) {
+        points.push({ latitude: graph.lat[at], longitude: graph.lng[at] });
+        at = before.get(at) ?? -1;
+      }
+      const start = starts[-1 - at];
+      points.push(onEdge(start), start.door);
+      return points.reverse();
+    },
   };
 }
