@@ -167,6 +167,10 @@ const rideLeg = (
           return stop ? [stop] : [];
         }),
       travel_minutes: minutesOf(trip.times[to]!) - minutesOf(trip.times[from]!),
+      // One per stop of the direction, so a bus can be placed on its timetable before it reaches the boarding stop.
+      trip_times: trip.times.map((time) =>
+        time ? isoAt(date, minutesOf(time)) : null,
+      ),
     },
   };
 };

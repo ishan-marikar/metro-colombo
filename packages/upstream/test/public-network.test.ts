@@ -188,6 +188,25 @@ test("direct plans use the public timetable and fare matrix", () => {
   assert.equal(option.transfers, 0);
 });
 
+test("a ride carries the whole trip's times, including stops before boarding", () => {
+  const plan = planJourney({
+    network,
+    timetables,
+    fromStopId: "s1",
+    toStopId: "s2",
+    date: "2026-12-09",
+    now: Date.parse("2026-12-09T07:00:00+05:30"),
+  });
+  const leg = plan.options[0]!.legs[0] as {
+    ride: { trip_times: ReadonlyArray<string | null> };
+  };
+  assert.deepEqual(leg.ride.trip_times, [
+    "2026-12-09T02:30:00.000Z",
+    "2026-12-09T02:40:00.000Z",
+    "2026-12-09T02:50:00.000Z",
+  ]);
+});
+
 test("a grouped stop falls back to a nearby stop in the same place", () => {
   const plan = planJourney({
     network,
