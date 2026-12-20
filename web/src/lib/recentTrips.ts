@@ -3,6 +3,8 @@ import type { CatalogStop } from "../types";
 export interface RecentStop {
   code: string;
   name: string;
+  /** Stands for a place or pin, so its code stays off analytics. */
+  hidden?: true;
 }
 
 export interface RecentTrip {
@@ -98,8 +100,12 @@ export function clearRecentTrips(
   }
 }
 
-export function recentStop(stop: CatalogStop): RecentStop {
-  return { code: stop.stop_code, name: stop.stop_name_en };
+export function recentStop(stop: CatalogStop, hidden = false): RecentStop {
+  return {
+    code: stop.stop_code,
+    name: stop.stop_name_en,
+    ...(hidden ? { hidden } : {}),
+  };
 }
 
 export function findStop(

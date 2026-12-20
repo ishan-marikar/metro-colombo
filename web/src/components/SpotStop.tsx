@@ -1,7 +1,8 @@
 import { useId } from "react";
 import { Footprints } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
-import { distanceLabel, minutesLabel } from "../i18n";
+import { distanceLabel, minutesLabel, towards } from "../i18n";
+import { usePlaceName } from "../lib/placeNames";
 import { walkMinutesFor } from "../lib/journeyTimes";
 import type { SpotAccess } from "../lib/spot";
 import { stopName, type Language } from "../types";
@@ -20,6 +21,7 @@ export function SpotStop({
 }) {
   const { t, i18n } = useLingui();
   const id = useId();
+  const place = usePlaceName();
   const { options } = access;
   if (!options.length) return null;
   const verified = options[0].verified;
@@ -37,8 +39,13 @@ export function SpotStop({
           {options.length > 1 && (
             <option value="">{t`Best of the closest stops`}</option>
           )}
-          {options.map(({ stop, meters }) => {
-            const name = stopName(stop, language);
+          {options.map(({ stop, meters, towards: ends }) => {
+            const name = [
+              stopName(stop, language),
+              ends.length && towards(i18n, ends.map(place).join(" / ")),
+            ]
+              .filter(Boolean)
+              .join(" · ");
             const distance = distanceLabel(i18n, meters);
             const walk = minutesLabel(i18n, walkMinutesFor(meters));
             return (

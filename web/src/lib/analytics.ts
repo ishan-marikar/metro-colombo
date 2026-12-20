@@ -47,6 +47,10 @@ export function initAnalytics(id: string | undefined): boolean {
   };
   window.gtag("js", new Date());
   // Page views are sent by hand: the URL's flags (?trip=1) aren't pages.
+  // The search in the address names stops, so every event gets the bare page instead.
+  window.gtag("set", {
+    page_location: window.location.origin + window.location.pathname,
+  });
   window.gtag("config", id, { send_page_view: false });
   const script = document.createElement("script");
   script.async = true;
@@ -67,6 +71,7 @@ let lastPath: string | null = null;
 export function trackPage(path: string): void {
   if (!enabled || path === lastPath) return;
   lastPath = path;
+  window.gtag?.("set", { page_location: window.location.origin + path });
   window.gtag?.("event", "page_view", {
     page_path: path,
     page_location: window.location.origin + path,

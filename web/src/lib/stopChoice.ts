@@ -5,6 +5,8 @@ import { MAX_WALK_METERS, type Point } from "./walking";
 export interface Line {
   route: string;
   direction: string;
+  /** English name of where it ends. */
+  towards: string;
   stopIds: string[];
 }
 

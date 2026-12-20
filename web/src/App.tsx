@@ -56,6 +56,8 @@ import { IconButton } from "./components/ui/IconButton";
 import { Notice } from "./components/ui/Notice";
 import { Tabs } from "./components/ui/Tabs";
 import { isDemoHost } from "./lib/demo";
+import { timeLabel } from "./i18n";
+import { deadlineAt } from "./lib/journeyTimes";
 import { liveProgress } from "./lib/liveStatus";
 import { intentSnap, snapHeights, type Snap } from "./lib/drawerSnap";
 import type { FollowState } from "./lib/follow";
@@ -716,6 +718,12 @@ function Home() {
   const cardInDrawer = placingInDrawer || stopInDrawer || busInDrawer;
   const slotName =
     placing.placing?.kind === "slot" ? slotNames[placing.placing.slot] : "";
+  const arrivalClock = request?.by
+    ? timeLabel(
+        i18n,
+        new Date(deadlineAt(request.date, request.by)).toISOString(),
+      )
+    : "";
   const placingTitles = {
     end: t`Choose a point on the map`,
     slot: t`Where is ${slotName}?`,
@@ -846,7 +854,7 @@ function Home() {
               date={request.date}
               note={
                 request.by
-                  ? t`Arrive by ${request.by}`
+                  ? t`Arrive by ${arrivalClock}`
                   : request.last
                     ? t`Last buses`
                     : undefined

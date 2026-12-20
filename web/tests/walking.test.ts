@@ -109,8 +109,8 @@ const stop = (id: string): Stop => ({
   ...at(0, 0),
 });
 const lines: Line[] = [
-  { route: "R1", direction: "out", stopIds: ["a", "b", "c"] },
-  { route: "R1", direction: "back", stopIds: ["c2", "b2", "a2"] },
+  { route: "R1", direction: "out", towards: "c", stopIds: ["a", "b", "c"] },
+  { route: "R1", direction: "back", towards: "a", stopIds: ["c2", "b2", "a2"] },
 ];
 
 describe("choosing stops", () => {

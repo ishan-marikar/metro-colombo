@@ -12,12 +12,18 @@ let appended: { src: string }[];
 let win: {
   dataLayer?: unknown[];
   gtag?: unknown;
-  location: { origin: string };
+  location: { origin: string; pathname: string; search: string };
 };
 
 function browser(doNotTrack: string | null = null) {
   appended = [];
-  win = { location: { origin: "https://metro.example.com" } };
+  win = {
+    location: {
+      origin: "https://metro.example.com",
+      pathname: "/",
+      search: "?journey=from%3Dstop-near-home",
+    },
+  };
   vi.stubGlobal("window", win);
   vi.stubGlobal("navigator", { doNotTrack });
   vi.stubGlobal("document", {
@@ -60,7 +66,11 @@ test("loads gtag once and sends page views by hand", () => {
     appended[0]!.src,
     "https://www.googletagmanager.com/gtag/js?id=G-TEST123",
   );
-  const [, config] = pushed();
+  const [, set, config] = pushed();
+  assert.deepEqual(set, [
+    "set",
+    { page_location: "https://metro.example.com/" },
+  ]);
   assert.deepEqual(config, ["config", "G-TEST123", { send_page_view: false }]);
 });
 
@@ -74,7 +84,8 @@ test("queues events and page views once enabled", () => {
   });
   trackPage("/docs");
   trackPage("/docs");
-  const events = pushed().slice(2);
+  assert.doesNotMatch(JSON.stringify(pushed()), /stop-near-home/);
+  const events = pushed().filter(([kind]) => kind === "event");
   assert.equal(events.length, 2);
   assert.deepEqual(events[0], [
     "event",

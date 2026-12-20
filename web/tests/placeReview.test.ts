@@ -36,6 +36,7 @@ const lines: Line[] = snapshot.lines.map(
   ([route, direction, stopIds]: [string, string, string[]]) => ({
     route,
     direction,
+    towards: "",
     stopIds,
   }),
 );

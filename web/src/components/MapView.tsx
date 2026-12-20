@@ -102,6 +102,7 @@ const NO_WALKS: readonly (readonly Point[])[] = [];
 const NO_SPOTS: readonly Spot[] = [];
 const WALKS = "walks";
 const PIN_ZOOM = 16;
+const PIN_SETTLE_MS = 120;
 type Warning = "tiles" | "map" | "location" | "permission" | null;
 
 type Props = Omit<MapViewProps, "onFollowChange"> & {
@@ -1160,9 +1161,19 @@ export default function MapView(props: Props) {
         else onBusSelect(bus);
         return true;
       };
-      activeMap.on("moveend", (event) => {
-        const { pinning, insets } = latest.current.props;
-        pinning?.onPoint(pinPoint(activeMap, insets), !!event.originalEvent);
+      // Not "moveend", which a quick drag can skip.
+      let settled = 0;
+      let byRider = false;
+      activeMap.on("move", (event) => {
+        if (!latest.current.props.pinning) return;
+        byRider ||= !!event.originalEvent;
+        window.clearTimeout(settled);
+        settled = window.setTimeout(() => {
+          const { pinning, insets } = latest.current.props;
+          if (mapRef.current === activeMap)
+            pinning?.onPoint(pinPoint(activeMap, insets), byRider);
+          byRider = false;
+        }, PIN_SETTLE_MS);
       });
       activeMap.on("click", (event) => {
         if (!ready.current || latest.current.props.pinning) return;

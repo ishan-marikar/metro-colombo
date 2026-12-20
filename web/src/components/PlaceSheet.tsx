@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { LocateFixed, Star, X } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
-import { distanceLabel, minutesLabel } from "../i18n";
+import { distanceLabel, minutesLabel, towards } from "../i18n";
+import { usePlaceName } from "../lib/placeNames";
 import { walkMinutesFor } from "../lib/journeyTimes";
 import { LABEL_LIMIT } from "../lib/savedPlaces";
 import type { Spot, StopOption } from "../lib/spot";
@@ -55,6 +56,7 @@ export function PlaceSheet({
   onClose: () => void;
 }) {
   const { t, i18n } = useLingui();
+  const place = usePlaceName();
   const headingId = useId();
   const heading = useRef<HTMLHeadingElement>(null);
   const [label, setLabel] = useState(initialLabel);
@@ -76,6 +78,19 @@ export function PlaceSheet({
       : { kind: "pin", name: pinName, ...point! };
     onConfirm({ spot, stopId: selected, label, star });
   };
+
+  // High up on phones, where the lower half of the sheet starts off screen.
+  const confirmButton = (
+    <Button
+      variant="primary"
+      block
+      className="mt-3"
+      disabled={!selected || (!point && !chosen)}
+      onClick={confirm}
+    >
+      {confirmLabel}
+    </Button>
+  );
 
   return (
     <section
@@ -107,6 +122,7 @@ export function PlaceSheet({
       <div className="mt-3 rounded-md border border-line bg-card px-3 py-2">
         {search}
       </div>
+      {inline && confirmButton}
       <Button
         variant="quiet"
         className="mt-1"
@@ -131,7 +147,7 @@ export function PlaceSheet({
           <legend className="text-sm font-semibold text-muted">
             {t`Bus stop for this place`}
           </legend>
-          {options.map(({ stop, meters, verified }) => {
+          {options.map(({ stop, meters, verified, towards: ends }) => {
             const walk = minutesLabel(i18n, walkMinutesFor(meters));
             const distance = distanceLabel(i18n, meters);
             return (
@@ -155,6 +171,11 @@ export function PlaceSheet({
                       ? t`${walk} walk`
                       : t`nearby, ${distance} in a straight line`}
                   </span>
+                  {ends.length > 0 && (
+                    <span className="block text-xs text-muted">
+                      {towards(i18n, ends.map(place).join(" / "))}
+                    </span>
+                  )}
                 </span>
               </label>
             );
@@ -188,15 +209,7 @@ export function PlaceSheet({
           {t`Save to starred places`}
         </label>
       )}
-      <Button
-        variant="primary"
-        block
-        className="mt-3"
-        disabled={!selected || (!point && !chosen)}
-        onClick={confirm}
-      >
-        {confirmLabel}
-      </Button>
+      {!inline && confirmButton}
       <p className="mt-2 text-xs leading-normal text-muted">
         {t`Pins and names stay on this device.`} © OpenStreetMap contributors
       </p>

@@ -194,6 +194,21 @@ export function useTrip(
     latest.current = { from, stops, request };
   });
 
+  // Stops that stand for a place or pin, or came from the address, where that isn't known.
+  const hiddenStops = useRef(
+    new Set<string>(request ? [request.from, request.to] : []),
+  );
+  const isHidden = (stop: CatalogStop) =>
+    stop.ids.some((id) => hiddenStops.current.has(id));
+  const pickedOpenly = (stop: CatalogStop | null) => {
+    const wasHidden = recentTrips.some((trip) =>
+      [trip.from, trip.to].some(
+        (recent) => recent.hidden && findStop(stops, recent)?.id === stop?.id,
+      ),
+    );
+    if (!wasHidden) stop?.ids.forEach((id) => hiddenStops.current.delete(id));
+  };
+
   const showResults = tripOpen && request !== null;
   useEffect(() => {
     if (tripOpen && !request) setTripOpen(false);
@@ -204,6 +219,7 @@ export function useTrip(
     setSelectedJourney(null);
   };
   const changeFrom = (stop: CatalogStop | null, spot: Spot | null = null) => {
+    if (!spot) pickedOpenly(stop);
     setFrom(stop);
     setFromSpot(spot);
     setFromPick(null);
@@ -211,6 +227,7 @@ export function useTrip(
     setLocationNote(null);
   };
   const changeTo = (stop: CatalogStop | null, spot: Spot | null = null) => {
+    if (!spot) pickedOpenly(stop);
     setTo(stop);
     setToSpot(spot);
     setToPick(null);
@@ -305,6 +322,13 @@ export function useTrip(
             lines,
           )
         : [];
+    const place = (stop: CatalogStop, spot: Spot | null, id: string) => {
+      if (spot)
+        [id, ...stop.ids].forEach((hide) => hiddenStops.current.add(hide));
+      return isHidden(stop);
+    };
+    const hideFrom = place(start, keepFrom, first.from);
+    const hideTo = place(end, keepTo, first.to);
     setFrom(start);
     setTo(end);
     setFromSpot(keepFrom);
@@ -322,14 +346,14 @@ export function useTrip(
     );
     setTripOpen(true);
     track("search_trip", {
-      from_stop: keepFrom ? "place" : start.stop_code,
-      to_stop: keepTo ? "place" : end.stop_code,
+      from_stop: hideFrom ? "place" : start.stop_code,
+      to_stop: hideTo ? "place" : end.stop_code,
       days_ahead: daysAhead(day, colomboDate()),
       source,
     });
     const trips = addRecentTrip(recentTrips, {
-      from: recentStop(stopEntry(stops, start)),
-      to: recentStop(stopEntry(stops, end)),
+      from: recentStop(stopEntry(stops, start), hideFrom),
+      to: recentStop(stopEntry(stops, end), hideTo),
     });
     setRecentTrips(trips);
     saveRecentTrips(trips);
@@ -340,6 +364,11 @@ export function useTrip(
   const searchRecent = (trip: RecentTrip, reverse = false) => {
     const start = findStop(stops, reverse ? trip.to : trip.from);
     const end = findStop(stops, reverse ? trip.from : trip.to);
+    for (const recent of [trip.from, trip.to])
+      if (recent.hidden)
+        findStop(stops, recent)?.ids.forEach((id) =>
+          hiddenStops.current.add(id),
+        );
     search(start ?? null, end ?? null, reverse ? "return" : "recent");
   };
   const clearRecent = () => {

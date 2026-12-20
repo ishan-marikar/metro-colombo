@@ -296,19 +296,27 @@ export default function StopPicker({
     ? t`Loading stops…`
     : choices.length === 0
       ? t`No matching stops. Try another stop name or a place.`
-      : mobile
+      : stopCount === 0
         ? t({
-            message: plural(stopCount, {
-              one: "# stop. Tap one to select.",
-              other: "# stops. Tap one to select.",
+            message: plural(choices.length, {
+              one: "# place. Choose it, or keep typing.",
+              other: "# places. Choose one, or keep typing.",
             }),
           })
-        : t({
-            message: plural(stopCount, {
-              one: "# stop. Use the arrow keys to choose, then press Enter.",
-              other: "# stops. Use the arrow keys to choose, then press Enter.",
-            }),
-          });
+        : mobile
+          ? t({
+              message: plural(stopCount, {
+                one: "# stop. Tap one to select.",
+                other: "# stops. Tap one to select.",
+              }),
+            })
+          : t({
+              message: plural(stopCount, {
+                one: "# stop. Use the arrow keys to choose, then press Enter.",
+                other:
+                  "# stops. Use the arrow keys to choose, then press Enter.",
+              }),
+            });
 
   const displayValue = value
     ? (spot?.name ?? stopName(value, language))

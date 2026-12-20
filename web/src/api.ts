@@ -133,6 +133,10 @@ export function useStopCatalog(routes: Route[]) {
         (query.data ?? []).map((direction) => ({
           route: routes[index].code,
           direction: direction.direction_id,
+          towards:
+            routes[index].directions.find(
+              (item) => item.id === direction.direction_id,
+            )?.end_location ?? "",
           stopIds: direction.stops.map((stop) => stop.id),
         })),
       );

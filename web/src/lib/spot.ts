@@ -24,6 +24,8 @@ export interface StopOption {
   /** Metres along mapped paths, or in a straight line when `verified` is false. */
   meters: number;
   verified: boolean;
+  /** Where its buses go, to tell the two sides of a road apart. */
+  towards: string[];
 }
 
 export interface SpotAccess {
@@ -62,11 +64,25 @@ export function spotAccess(
     },
     path: (stop) => walk?.path(stop) ?? null,
   };
+  const towards = (id: string) => [
+    ...new Set(
+      lines.flatMap((line) => {
+        const at = line.stopIds.indexOf(id);
+        return line.towards && at >= 0 && at < line.stopIds.length - 1
+          ? line.towards
+          : [];
+      }),
+    ),
+  ];
   const onFoot = walk ? stopsOnFoot(platforms, walk.meters, lines, end) : [];
   if (onFoot.length)
     return {
       door,
-      options: onFoot.map((option) => ({ ...option, verified: true })),
+      options: onFoot.map((option) => ({
+        ...option,
+        verified: true,
+        towards: towards(option.stop.id),
+      })),
     };
   const nearby = stopsOnFoot(
     platforms.filter((stop) => distanceMeters(spot, stop) <= NEARBY_METERS),
@@ -79,6 +95,7 @@ export function spotAccess(
       stop,
       meters: distanceMeters(spot, stop),
       verified: false,
+      towards: towards(stop.id),
     }))
     .sort((a, b) => a.meters - b.meters)
     .slice(0, NEARBY_OPTIONS);
