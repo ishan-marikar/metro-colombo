@@ -33,7 +33,7 @@ msgstr "{0, plural, other {バス未割り当ての便 # 本}}"
 
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
-#: src/components/BusCard.tsx:376
+#: src/components/BusCard.tsx:410
 #: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, other {あと # 停留所}}"
@@ -113,7 +113,7 @@ msgstr "{period}{hour}:{minute}"
 msgid "{km} km"
 msgstr "{km} km"
 
-#: src/components/BusCard.tsx:166
+#: src/components/BusCard.tsx:167
 msgid "{kmh} km/h"
 msgstr "時速 {kmh} km"
 
@@ -167,7 +167,7 @@ msgstr "{stopCount, plural, other {# 停留所。矢印キーで選び、Enter �
 
 #. placeholder {0}: stopName(board.stop, language)
 #. placeholder {1}: stopName(board.stop, language)
-#: src/components/BusCard.tsx:252
+#: src/components/BusCard.tsx:261
 msgid "{toBoard, plural, one {# stop to {0}} other {# stops to {1}}}"
 msgstr "{toBoard, plural, =1 {{0} まで # 停留所} other {{1} まで # 停留所}}"
 
@@ -263,7 +263,7 @@ msgstr "{deadlineLabel} より後に到着"
 msgid "Assigned bus"
 msgstr "割り当てバス"
 
-#: src/components/BusCard.tsx:163
+#: src/components/BusCard.tsx:164
 msgid "At stop"
 msgstr "停留所に停車中"
 
@@ -296,13 +296,13 @@ msgstr "マハー・シヴァラートリをお祝いします"
 msgid "Blessed Milad-un-Nabi"
 msgstr "ミーラード・ウン・ナビーをお祝いします"
 
-#: src/components/BusCard.tsx:373
-#: src/components/BusCard.tsx:460
+#: src/components/BusCard.tsx:407
+#: src/components/BusCard.tsx:503
 #: src/components/RoutesPanel.tsx:336
 msgid "Bus"
 msgstr "バス"
 
-#: src/components/BusCard.tsx:493
+#: src/components/BusCard.tsx:536
 #: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "バスが到着"
@@ -551,7 +551,7 @@ msgstr "現在地を探す"
 msgid "Finding scheduled journeys…"
 msgstr "時刻表の行程を探しています…"
 
-#: src/components/BusCard.tsx:209
+#: src/components/BusCard.tsx:210
 msgid "Finding this bus’s stops…"
 msgstr "このバスの停留所を探しています…"
 
@@ -568,7 +568,7 @@ msgstr "現在地を探しています…"
 msgid "Finish with a ride"
 msgstr "最後は配車で"
 
-#: src/components/BusCard.tsx:181
+#: src/components/BusCard.tsx:182
 #: src/components/DepartureBoard.tsx:73
 #: src/components/RoutesPanel.tsx:342
 #: src/components/TrackingPanel.tsx:288
@@ -626,7 +626,7 @@ msgstr "{startName} から"
 msgid "Get off at the next stop"
 msgstr "次の停留所で降りる"
 
-#: src/components/BusCard.tsx:311
+#: src/components/BusCard.tsx:324
 #: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "ここで降りる"
@@ -701,7 +701,7 @@ msgstr "隠す"
 msgid "Hide live buses"
 msgstr "リアルタイムのバスを隠す"
 
-#: src/components/BusCard.tsx:230
+#: src/components/BusCard.tsx:239
 msgid "Hide stops"
 msgstr "停留所を隠す"
 
@@ -836,6 +836,7 @@ msgstr "現在、運行中のバスを表示できません。バスは早く、
 msgid "Live departure estimate"
 msgstr "リアルタイムの出発予想"
 
+#: src/components/BusCard.tsx:226
 #: src/components/JourneyResults.tsx:759
 #: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
@@ -872,7 +873,7 @@ msgstr "停留所を読み込み中…"
 msgid "Loading the stops…"
 msgstr "停留所を読み込み中…"
 
-#: src/components/BusCard.tsx:172
+#: src/components/BusCard.tsx:173
 msgid "Location may be out of date"
 msgstr "位置情報が古い可能性があります"
 
@@ -979,7 +980,7 @@ msgstr "最寄りの停留所:{stopLabel} · {walk}"
 msgid "Never your name, your location or anything you type."
 msgstr "お名前、現在地、入力した内容は収集しません。"
 
-#: src/components/BusCard.tsx:488
+#: src/components/BusCard.tsx:531
 msgctxt "stop"
 msgid "Next"
 msgstr "次"
@@ -1000,7 +1001,7 @@ msgstr "次のバス(時刻表)"
 msgid "Next stop: {alight}"
 msgstr "次の停留所:{alight}"
 
-#: src/components/BusCard.tsx:291
+#: src/components/BusCard.tsx:304
 msgid "Next: {name}"
 msgstr "次：{name}"
 
@@ -1280,7 +1281,7 @@ msgstr "出発予定"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "検索するか、ピンが入口に合うまで地図を動かしてください。"
 
-#: src/components/BusCard.tsx:268
+#: src/components/BusCard.tsx:281
 msgid "See all stops"
 msgstr "すべての停留所を見る"
 
@@ -1329,7 +1330,7 @@ msgstr "リアルタイムのバスを表示"
 msgid "Show more journeys ({remaining} more)"
 msgstr "行程をもっと表示(あと {remaining} 件)"
 
-#: src/components/BusCard.tsx:230
+#: src/components/BusCard.tsx:239
 msgid "Show stops"
 msgstr "停留所を表示"
 
@@ -1390,16 +1391,16 @@ msgstr "出発:{stopLabel}"
 msgid "Stop"
 msgstr "停留所"
 
-#: src/components/BusCard.tsx:293
+#: src/components/BusCard.tsx:306
 msgid "Stop {position} of {total}"
 msgstr "{total} 停留所中 {position} 番目"
 
-#: src/components/BusCard.tsx:187
+#: src/components/BusCard.tsx:188
 msgid "Stop following"
 msgstr "追うのをやめる"
 
-#: src/components/BusCard.tsx:326
-#: src/components/BusCard.tsx:452
+#: src/components/BusCard.tsx:360
+#: src/components/BusCard.tsx:495
 msgid "Stops ahead"
 msgstr "この先の停留所"
 
@@ -1511,7 +1512,7 @@ msgstr "{place} 方面"
 msgid "Track my trip"
 msgstr "乗車ナビを開始"
 
-#: src/components/BusCard.tsx:113
+#: src/components/BusCard.tsx:114
 msgid "Tracked bus"
 msgstr "追っているバス"
 
@@ -1616,7 +1617,7 @@ msgstr "今は Metro に接続できません。"
 msgid "We can't reach the Lanka Metro service right now. We're working on it, so please try again in a little while."
 msgstr "現在 Lanka Metro のサービスに接続できません。対応中のため、しばらくしてからもう一度お試しください。"
 
-#: src/components/BusCard.tsx:210
+#: src/components/BusCard.tsx:211
 msgid "We can’t tell where this bus is heading"
 msgstr "このバスの行き先がわかりません"
 
@@ -1727,7 +1728,7 @@ msgstr "現在地を取得できませんでした。停留所を選んでくだ
 msgid "Your start"
 msgstr "あなたの出発地"
 
-#: src/components/BusCard.tsx:311
+#: src/components/BusCard.tsx:324
 #: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "あなたの停留所"

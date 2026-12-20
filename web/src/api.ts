@@ -15,6 +15,7 @@ import type {
   RouteGeometry,
   RouteStops,
   Stop,
+  SlotTrips,
   StopDepartures,
 } from "./types";
 import { routeColor } from "./lib/routeColor";
@@ -349,6 +350,24 @@ export function useDepartures(stopIds: readonly string[], date: string) {
     enabled: stops !== "",
     staleTime: MINUTE_MS,
     refetchInterval: MINUTE_MS,
+    retry: 1,
+  });
+}
+
+export function useSlotTrips(
+  direction: string | undefined,
+  slot: string | undefined,
+  date: string,
+) {
+  return useQuery({
+    queryKey: ["trips", direction, slot, date],
+    queryFn: ({ signal }) =>
+      get<SlotTrips>(
+        `/trips?${new URLSearchParams({ direction: direction!, slot: slot!, date })}`,
+        signal,
+      ),
+    enabled: !!direction && !!slot,
+    staleTime: 5 * MINUTE_MS,
     retry: 1,
   });
 }

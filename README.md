@@ -256,6 +256,7 @@ Stop references accept a `stop_code` (e.g. `MMC-1`) or a stop UUID. Errors are
 | `/api/routes/:code/geometry`   | 24 h → 30 d           | GeoJSON path; same `direction` values, defaults to the first                    |
 | `/api/journey?from=&to=&date=` | 60 s → 10 min         | journey options; `date` is optional `YYYY-MM-DD` (default today)                |
 | `/api/departures?stops=&date=` | 60 s → 10 min         | a day's scheduled departures from up to 12 comma-separated stops                |
+| `/api/trips?direction=&slot=`  | 60 s → 10 min         | one bus's trips today in one direction, with a time per stop; optional `date`   |
 | `/api/live`                    | live snapshot         | latest bus positions, and `age_ms` since the last update                        |
 | `/api/places`                  | 24 h → 7 d            | landmarks with their nearest stop (`stop_code`, `stop_id`) and walking distance |
 

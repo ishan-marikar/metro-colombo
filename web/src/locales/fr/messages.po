@@ -33,7 +33,7 @@ msgstr "{0, plural, one {# départ sans bus pour l’instant} other {# départs 
 
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
-#: src/components/BusCard.tsx:376
+#: src/components/BusCard.tsx:410
 #: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, one {# arrêt de plus} other {# arrêts de plus}}"
@@ -113,7 +113,7 @@ msgstr "{hour}:{minute} {period}"
 msgid "{km} km"
 msgstr "{km} km"
 
-#: src/components/BusCard.tsx:166
+#: src/components/BusCard.tsx:167
 msgid "{kmh} km/h"
 msgstr "{kmh} km/h"
 
@@ -167,7 +167,7 @@ msgstr "{stopCount, plural, one {# arrêt. Choisissez avec les flèches, puis ap
 
 #. placeholder {0}: stopName(board.stop, language)
 #. placeholder {1}: stopName(board.stop, language)
-#: src/components/BusCard.tsx:252
+#: src/components/BusCard.tsx:261
 msgid "{toBoard, plural, one {# stop to {0}} other {# stops to {1}}}"
 msgstr "{toBoard, plural, one {# arrêt jusqu’à {0}} other {# arrêts jusqu’à {1}}}"
 
@@ -263,7 +263,7 @@ msgstr "Arrivée après {deadlineLabel}"
 msgid "Assigned bus"
 msgstr "Bus attribué"
 
-#: src/components/BusCard.tsx:163
+#: src/components/BusCard.tsx:164
 msgid "At stop"
 msgstr "À l’arrêt"
 
@@ -296,13 +296,13 @@ msgstr "Bonne Maha Shivaratri"
 msgid "Blessed Milad-un-Nabi"
 msgstr "Joyeux Mawlid"
 
-#: src/components/BusCard.tsx:373
-#: src/components/BusCard.tsx:460
+#: src/components/BusCard.tsx:407
+#: src/components/BusCard.tsx:503
 #: src/components/RoutesPanel.tsx:336
 msgid "Bus"
 msgstr "Bus"
 
-#: src/components/BusCard.tsx:493
+#: src/components/BusCard.tsx:536
 #: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "Le bus est là"
@@ -551,7 +551,7 @@ msgstr "Trouver ma position"
 msgid "Finding scheduled journeys…"
 msgstr "Recherche des trajets prévus…"
 
-#: src/components/BusCard.tsx:209
+#: src/components/BusCard.tsx:210
 msgid "Finding this bus’s stops…"
 msgstr "Recherche des arrêts de ce bus…"
 
@@ -568,7 +568,7 @@ msgstr "Recherche de votre position…"
 msgid "Finish with a ride"
 msgstr "Finir en VTC"
 
-#: src/components/BusCard.tsx:181
+#: src/components/BusCard.tsx:182
 #: src/components/DepartureBoard.tsx:73
 #: src/components/RoutesPanel.tsx:342
 #: src/components/TrackingPanel.tsx:288
@@ -626,7 +626,7 @@ msgstr "depuis {startName}"
 msgid "Get off at the next stop"
 msgstr "Descendez au prochain arrêt"
 
-#: src/components/BusCard.tsx:311
+#: src/components/BusCard.tsx:324
 #: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "Descendez ici"
@@ -701,7 +701,7 @@ msgstr "Masquer"
 msgid "Hide live buses"
 msgstr "Masquer les bus en direct"
 
-#: src/components/BusCard.tsx:230
+#: src/components/BusCard.tsx:239
 msgid "Hide stops"
 msgstr "Masquer les arrêts"
 
@@ -836,6 +836,7 @@ msgstr "Les bus en direct ne s’affichent pas pour le moment. Un bus peut donc 
 msgid "Live departure estimate"
 msgstr "Heure de départ estimée en direct"
 
+#: src/components/BusCard.tsx:226
 #: src/components/JourneyResults.tsx:759
 #: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
@@ -872,7 +873,7 @@ msgstr "Chargement des arrêts…"
 msgid "Loading the stops…"
 msgstr "Chargement des arrêts…"
 
-#: src/components/BusCard.tsx:172
+#: src/components/BusCard.tsx:173
 msgid "Location may be out of date"
 msgstr "Position peut-être obsolète"
 
@@ -979,7 +980,7 @@ msgstr "Arrêt le plus proche : {stopLabel} · {walk}"
 msgid "Never your name, your location or anything you type."
 msgstr "Jamais votre nom, votre position ni ce que vous saisissez."
 
-#: src/components/BusCard.tsx:488
+#: src/components/BusCard.tsx:531
 msgctxt "stop"
 msgid "Next"
 msgstr "Suivant"
@@ -1000,7 +1001,7 @@ msgstr "Prochains bus, horaires prévus"
 msgid "Next stop: {alight}"
 msgstr "Prochain arrêt : {alight}"
 
-#: src/components/BusCard.tsx:291
+#: src/components/BusCard.tsx:304
 msgid "Next: {name}"
 msgstr "Prochain arrêt : {name}"
 
@@ -1280,7 +1281,7 @@ msgstr "Départ prévu"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "Cherchez un lieu, ou déplacez la carte pour placer le repère sur l’entrée."
 
-#: src/components/BusCard.tsx:268
+#: src/components/BusCard.tsx:281
 msgid "See all stops"
 msgstr "Voir tous les arrêts"
 
@@ -1329,7 +1330,7 @@ msgstr "Afficher les bus en direct"
 msgid "Show more journeys ({remaining} more)"
 msgstr "Afficher plus de trajets ({remaining} de plus)"
 
-#: src/components/BusCard.tsx:230
+#: src/components/BusCard.tsx:239
 msgid "Show stops"
 msgstr "Afficher les arrêts"
 
@@ -1390,16 +1391,16 @@ msgstr "Départ : {stopLabel}"
 msgid "Stop"
 msgstr "Arrêt"
 
-#: src/components/BusCard.tsx:293
+#: src/components/BusCard.tsx:306
 msgid "Stop {position} of {total}"
 msgstr "Arrêt {position} sur {total}"
 
-#: src/components/BusCard.tsx:187
+#: src/components/BusCard.tsx:188
 msgid "Stop following"
 msgstr "Ne plus suivre"
 
-#: src/components/BusCard.tsx:326
-#: src/components/BusCard.tsx:452
+#: src/components/BusCard.tsx:360
+#: src/components/BusCard.tsx:495
 msgid "Stops ahead"
 msgstr "Arrêts à venir"
 
@@ -1511,7 +1512,7 @@ msgstr "Vers {place}"
 msgid "Track my trip"
 msgstr "Suivre mon trajet"
 
-#: src/components/BusCard.tsx:113
+#: src/components/BusCard.tsx:114
 msgid "Tracked bus"
 msgstr "Bus suivi"
 
@@ -1616,7 +1617,7 @@ msgstr "Impossible de se connecter à Metro pour le moment."
 msgid "We can't reach the Lanka Metro service right now. We're working on it, so please try again in a little while."
 msgstr "Nous ne parvenons pas à joindre le service Lanka Metro pour le moment. Nous y travaillons, veuillez réessayer dans un moment."
 
-#: src/components/BusCard.tsx:210
+#: src/components/BusCard.tsx:211
 msgid "We can’t tell where this bus is heading"
 msgstr "Nous ne savons pas où va ce bus"
 
@@ -1727,7 +1728,7 @@ msgstr "Votre position est introuvable. Choisissez plutôt vos arrêts."
 msgid "Your start"
 msgstr "Votre départ"
 
-#: src/components/BusCard.tsx:311
+#: src/components/BusCard.tsx:324
 #: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "Votre arrêt"

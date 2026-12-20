@@ -193,12 +193,13 @@ const rideLeg = (
         }),
       travel_minutes: minutesOf(trip.times[to]!) - minutesOf(trip.times[from]!),
       // One per stop of the direction, so a bus can be placed on its timetable before it reaches the boarding stop.
-      trip_times: trip.times.map((time) =>
-        time ? isoAt(date, minutesOf(time)) : null,
-      ),
+      trip_times: isoTimes(trip, date),
     },
   };
 };
+
+const isoTimes = (trip: Timetable["trips"][number], date: string) =>
+  trip.times.map((time) => (time ? isoAt(date, minutesOf(time)) : null));
 
 const topStop = (network: PublicNetwork, index: number) =>
   stopByIndex(network, index, 0) ?? {
@@ -558,3 +559,16 @@ export const planDepartures = (input: {
     ),
   };
 };
+
+export const slotTrips = (
+  timetable: Timetable,
+  slotId: string,
+  date: string,
+): S.SlotTrips => ({
+  date,
+  direction_id: timetable.direction_id,
+  slot_id: slotId,
+  trips: timetable.trips
+    .filter((trip) => trip.slot_id === slotId)
+    .map((trip) => ({ times: isoTimes(acrossMidnight(trip), date) })),
+});

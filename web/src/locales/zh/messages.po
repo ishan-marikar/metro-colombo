@@ -33,7 +33,7 @@ msgstr "{0, plural, other {# 个班次还未分配公交车}}"
 
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
-#: src/components/BusCard.tsx:376
+#: src/components/BusCard.tsx:410
 #: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, other {还有 # 站}}"
@@ -113,7 +113,7 @@ msgstr "{period}{hour}:{minute}"
 msgid "{km} km"
 msgstr "{km} 公里"
 
-#: src/components/BusCard.tsx:166
+#: src/components/BusCard.tsx:167
 msgid "{kmh} km/h"
 msgstr "{kmh} 公里/小时"
 
@@ -167,7 +167,7 @@ msgstr "{stopCount, plural, other {# 个站点。用方向键选择,然后按回
 
 #. placeholder {0}: stopName(board.stop, language)
 #. placeholder {1}: stopName(board.stop, language)
-#: src/components/BusCard.tsx:252
+#: src/components/BusCard.tsx:261
 msgid "{toBoard, plural, one {# stop to {0}} other {# stops to {1}}}"
 msgstr "{toBoard, plural, =1 {离 {0} 还有 # 站} other {离 {1} 还有 # 站}}"
 
@@ -263,7 +263,7 @@ msgstr "{deadlineLabel} 之后到达"
 msgid "Assigned bus"
 msgstr "已分配的公交车"
 
-#: src/components/BusCard.tsx:163
+#: src/components/BusCard.tsx:164
 msgid "At stop"
 msgstr "停靠中"
 
@@ -296,13 +296,13 @@ msgstr "大湿婆节吉祥"
 msgid "Blessed Milad-un-Nabi"
 msgstr "圣纪节吉祥"
 
-#: src/components/BusCard.tsx:373
-#: src/components/BusCard.tsx:460
+#: src/components/BusCard.tsx:407
+#: src/components/BusCard.tsx:503
 #: src/components/RoutesPanel.tsx:336
 msgid "Bus"
 msgstr "公交车"
 
-#: src/components/BusCard.tsx:493
+#: src/components/BusCard.tsx:536
 #: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "公交车已到"
@@ -551,7 +551,7 @@ msgstr "定位我的位置"
 msgid "Finding scheduled journeys…"
 msgstr "正在查找班次行程…"
 
-#: src/components/BusCard.tsx:209
+#: src/components/BusCard.tsx:210
 msgid "Finding this bus’s stops…"
 msgstr "正在查找这辆公交车的站点…"
 
@@ -568,7 +568,7 @@ msgstr "正在定位你的位置…"
 msgid "Finish with a ride"
 msgstr "最后一段打车"
 
-#: src/components/BusCard.tsx:181
+#: src/components/BusCard.tsx:182
 #: src/components/DepartureBoard.tsx:73
 #: src/components/RoutesPanel.tsx:342
 #: src/components/TrackingPanel.tsx:288
@@ -626,7 +626,7 @@ msgstr "从 {startName}"
 msgid "Get off at the next stop"
 msgstr "下一站下车"
 
-#: src/components/BusCard.tsx:311
+#: src/components/BusCard.tsx:324
 #: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "在这里下车"
@@ -701,7 +701,7 @@ msgstr "隐藏"
 msgid "Hide live buses"
 msgstr "隐藏实时公交车"
 
-#: src/components/BusCard.tsx:230
+#: src/components/BusCard.tsx:239
 msgid "Hide stops"
 msgstr "隐藏站点"
 
@@ -836,6 +836,7 @@ msgstr "目前无法显示实时车辆,因此公交车可能提前或晚点。"
 msgid "Live departure estimate"
 msgstr "实时发车预估"
 
+#: src/components/BusCard.tsx:226
 #: src/components/JourneyResults.tsx:759
 #: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
@@ -872,7 +873,7 @@ msgstr "正在加载站点…"
 msgid "Loading the stops…"
 msgstr "正在加载站点…"
 
-#: src/components/BusCard.tsx:172
+#: src/components/BusCard.tsx:173
 msgid "Location may be out of date"
 msgstr "位置可能已过时"
 
@@ -979,7 +980,7 @@ msgstr "最近的站点:{stopLabel} · {walk}"
 msgid "Never your name, your location or anything you type."
 msgstr "绝不包括你的姓名、位置或你输入的任何内容。"
 
-#: src/components/BusCard.tsx:488
+#: src/components/BusCard.tsx:531
 msgctxt "stop"
 msgid "Next"
 msgstr "下一站"
@@ -1000,7 +1001,7 @@ msgstr "接下来的班次(时刻表时间)"
 msgid "Next stop: {alight}"
 msgstr "下一站:{alight}"
 
-#: src/components/BusCard.tsx:291
+#: src/components/BusCard.tsx:304
 msgid "Next: {name}"
 msgstr "下一站：{name}"
 
@@ -1280,7 +1281,7 @@ msgstr "时刻表发车时间"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "搜索,或移动地图,直到标记对准入口。"
 
-#: src/components/BusCard.tsx:268
+#: src/components/BusCard.tsx:281
 msgid "See all stops"
 msgstr "查看所有站点"
 
@@ -1329,7 +1330,7 @@ msgstr "显示实时公交车"
 msgid "Show more journeys ({remaining} more)"
 msgstr "显示更多行程(还有 {remaining} 个)"
 
-#: src/components/BusCard.tsx:230
+#: src/components/BusCard.tsx:239
 msgid "Show stops"
 msgstr "显示站点"
 
@@ -1390,16 +1391,16 @@ msgstr "起点:{stopLabel}"
 msgid "Stop"
 msgstr "站点"
 
-#: src/components/BusCard.tsx:293
+#: src/components/BusCard.tsx:306
 msgid "Stop {position} of {total}"
 msgstr "第 {position} 站，共 {total} 站"
 
-#: src/components/BusCard.tsx:187
+#: src/components/BusCard.tsx:188
 msgid "Stop following"
 msgstr "停止跟随"
 
-#: src/components/BusCard.tsx:326
-#: src/components/BusCard.tsx:452
+#: src/components/BusCard.tsx:360
+#: src/components/BusCard.tsx:495
 msgid "Stops ahead"
 msgstr "前方站点"
 
@@ -1511,7 +1512,7 @@ msgstr "开往 {place}"
 msgid "Track my trip"
 msgstr "追踪我的行程"
 
-#: src/components/BusCard.tsx:113
+#: src/components/BusCard.tsx:114
 msgid "Tracked bus"
 msgstr "已跟随的公交车"
 
@@ -1616,7 +1617,7 @@ msgstr "目前无法连接到 Metro。"
 msgid "We can't reach the Lanka Metro service right now. We're working on it, so please try again in a little while."
 msgstr "目前无法连接 Lanka Metro 服务。我们正在处理，请稍后再试。"
 
-#: src/components/BusCard.tsx:210
+#: src/components/BusCard.tsx:211
 msgid "We can’t tell where this bus is heading"
 msgstr "无法判断这辆公交车开往哪里"
 
@@ -1727,7 +1728,7 @@ msgstr "无法获取你的位置。请自行选择站点。"
 msgid "Your start"
 msgstr "你的起点"
 
-#: src/components/BusCard.tsx:311
+#: src/components/BusCard.tsx:324
 #: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "你的站点"

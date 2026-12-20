@@ -2,7 +2,7 @@ import { plural } from "@lingui/core/macro";
 import { Plural, useLingui } from "@lingui/react/macro";
 import { ArrowRight, BusFront, ChevronDown, Clock, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { towards } from "../i18n";
+import { timeLabel, towards } from "../i18n";
 import { track } from "../lib/analytics";
 import {
   journeyStrip,
@@ -97,6 +97,7 @@ export function BusCard({
     };
   }, [inline, onFloatingBottom]);
   const journey = result?.status === "ready" ? result.journey : null;
+  const arrivals = result?.status === "ready" ? result.arrivals : null;
   const board = journey?.board;
   const toBoard = journey?.stopsToBoard;
   const kmh = speedKmh(bus);
@@ -213,8 +214,16 @@ export function BusCard({
 
       {journey && !open && (
         <div className={inline ? "mt-3" : "pt-1"} onClick={() => setOpen(true)}>
-          <JourneyStrip journey={journey} language={language} />
+          <JourneyStrip
+            journey={journey}
+            arrivals={arrivals}
+            language={language}
+          />
         </div>
+      )}
+
+      {journey && arrivals?.some((arrival) => arrival !== null) && (
+        <p className="mt-1 text-2xs text-muted">{t`Live estimate`}</p>
       )}
 
       {journey && (
@@ -257,7 +266,11 @@ export function BusCard({
               })}
             </p>
           ) : null}
-          <JourneyTimeline journey={journey} language={language} />
+          <JourneyTimeline
+            journey={journey}
+            arrivals={arrivals}
+            language={language}
+          />
           <Button
             variant="secondary"
             size="sm"
@@ -311,11 +324,32 @@ function useMarkLabels(): Record<NonNullable<JourneyStop["mark"]>, string> {
   return { board: t`Your stop`, alight: t`Get off here` };
 }
 
+type Arrivals = readonly (number | null)[] | null | undefined;
+
+function ArrivalTime({
+  at,
+  className,
+}: {
+  at: number | null | undefined;
+  className: string;
+}) {
+  const { i18n } = useLingui();
+  if (at === null || at === undefined) return null;
+  const value = new Date(at).toISOString();
+  return (
+    <time dateTime={value} className={`tabular-nums ${className}`}>
+      {timeLabel(i18n, value)}
+    </time>
+  );
+}
+
 function JourneyStrip({
   journey,
+  arrivals,
   language,
 }: {
   journey: BusJourney;
+  arrivals: Arrivals;
   language: Language;
 }) {
   const { t } = useLingui();
@@ -383,6 +417,7 @@ function JourneyStrip({
             {item.kind === "stop" && (
               <StripLabel
                 stop={item.stop}
+                arrival={arrivals?.[item.stop.index]}
                 terminus={terminus}
                 language={language}
               />
@@ -396,10 +431,12 @@ function JourneyStrip({
 
 function StripLabel({
   stop,
+  arrival,
   terminus,
   language,
 }: {
   stop: JourneyStop;
+  arrival: number | null | undefined;
   terminus: boolean;
   language: Language;
 }) {
@@ -420,6 +457,10 @@ function StripLabel({
       >
         {name}
       </span>
+      <ArrivalTime
+        at={arrival}
+        className={`block whitespace-nowrap ${mark || terminus ? "font-semibold" : "text-muted"}`}
+      />
       {mark && <span className="block truncate font-semibold">{mark}</span>}
     </span>
   );
@@ -431,9 +472,11 @@ type TimelineRow =
 
 function JourneyTimeline({
   journey,
+  arrivals,
   language,
 }: {
   journey: BusJourney;
+  arrivals: Arrivals;
   language: Language;
 }) {
   const { t } = useLingui();
@@ -496,6 +539,10 @@ function JourneyTimeline({
             {mark && (
               <span className="shrink-0 text-xs font-semibold">{mark}</span>
             )}
+            <ArrivalTime
+              at={arrivals?.[stop.index]}
+              className={`shrink-0 text-sm ${mark || end ? "font-semibold" : "text-muted"}`}
+            />
           </li>
         );
       })}

@@ -252,6 +252,12 @@ export interface StopDepartures {
   missing_routes: string[];
   departures: StopDeparture[];
 }
+export interface SlotTrips {
+  date: string;
+  direction_id: string;
+  slot_id: string;
+  trips: { times: (string | null)[] }[];
+}
 export type RouteGeometry = FeatureCollection<Geometry>;
 export interface MapRoute {
   code: string;

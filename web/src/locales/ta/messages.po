@@ -33,7 +33,7 @@ msgstr "{0, plural, one {இன்னும் பேருந்து இல�
 
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
-#: src/components/BusCard.tsx:376
+#: src/components/BusCard.tsx:410
 #: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, one {மேலும் # நிறுத்தம்} other {மேலும் # நிறுத்தங்கள்}}"
@@ -113,7 +113,7 @@ msgstr "{hour}:{minute} {period}"
 msgid "{km} km"
 msgstr "{km} கி.மீ"
 
-#: src/components/BusCard.tsx:166
+#: src/components/BusCard.tsx:167
 msgid "{kmh} km/h"
 msgstr "மணிக்கு {kmh} கி.மீ"
 
@@ -167,7 +167,7 @@ msgstr "{stopCount, plural, one {# நிறுத்தம். அம்பு�
 
 #. placeholder {0}: stopName(board.stop, language)
 #. placeholder {1}: stopName(board.stop, language)
-#: src/components/BusCard.tsx:252
+#: src/components/BusCard.tsx:261
 msgid "{toBoard, plural, one {# stop to {0}} other {# stops to {1}}}"
 msgstr "{toBoard, plural, one {{0} வரை # நிறுத்தம்} other {{1} வரை # நிறுத்தங்கள்}}"
 
@@ -263,7 +263,7 @@ msgstr "{deadlineLabel}-க்குப் பிறகு வருகை"
 msgid "Assigned bus"
 msgstr "ஒதுக்கப்பட்ட பேருந்து"
 
-#: src/components/BusCard.tsx:163
+#: src/components/BusCard.tsx:164
 msgid "At stop"
 msgstr "நிறுத்தத்தில்"
 
@@ -296,13 +296,13 @@ msgstr "இனிய மகா சிவராத்திரி வாழ்த
 msgid "Blessed Milad-un-Nabi"
 msgstr "இனிய மீலாதுன் நபி வாழ்த்துகள்"
 
-#: src/components/BusCard.tsx:373
-#: src/components/BusCard.tsx:460
+#: src/components/BusCard.tsx:407
+#: src/components/BusCard.tsx:503
 #: src/components/RoutesPanel.tsx:336
 msgid "Bus"
 msgstr "பேருந்து"
 
-#: src/components/BusCard.tsx:493
+#: src/components/BusCard.tsx:536
 #: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "பேருந்து இங்கே"
@@ -551,7 +551,7 @@ msgstr "எனது இருப்பிடத்தைக் கண்டற�
 msgid "Finding scheduled journeys…"
 msgstr "திட்டமிட்ட பயணங்களைத் தேடுகிறோம்…"
 
-#: src/components/BusCard.tsx:209
+#: src/components/BusCard.tsx:210
 msgid "Finding this bus’s stops…"
 msgstr "இந்தப் பேருந்தின் நிறுத்தங்களைத் தேடுகிறது…"
 
@@ -568,7 +568,7 @@ msgstr "இருப்பிடத்தைக் கண்டறிகிற�
 msgid "Finish with a ride"
 msgstr "ஒரு சவாரியுடன் பயணத்தை முடிக்கவும்"
 
-#: src/components/BusCard.tsx:181
+#: src/components/BusCard.tsx:182
 #: src/components/DepartureBoard.tsx:73
 #: src/components/RoutesPanel.tsx:342
 #: src/components/TrackingPanel.tsx:288
@@ -626,7 +626,7 @@ msgstr "{startName} இலிருந்து"
 msgid "Get off at the next stop"
 msgstr "அடுத்த நிறுத்தத்தில் இறங்கவும்"
 
-#: src/components/BusCard.tsx:311
+#: src/components/BusCard.tsx:324
 #: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "இங்கே இறங்கவும்"
@@ -701,7 +701,7 @@ msgstr "மறை"
 msgid "Hide live buses"
 msgstr "நேரலைப் பேருந்துகளை மறை"
 
-#: src/components/BusCard.tsx:230
+#: src/components/BusCard.tsx:239
 msgid "Hide stops"
 msgstr "நிறுத்தங்களை மறை"
 
@@ -836,6 +836,7 @@ msgstr "நேரலைப் பேருந்துகள் இப்போ�
 msgid "Live departure estimate"
 msgstr "நேரலைப் புறப்பாட்டுக் கணிப்பு"
 
+#: src/components/BusCard.tsx:226
 #: src/components/JourneyResults.tsx:759
 #: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
@@ -872,7 +873,7 @@ msgstr "நிறுத்தங்கள் ஏற்றப்படுகி�
 msgid "Loading the stops…"
 msgstr "நிறுத்தங்கள் ஏற்றப்படுகின்றன…"
 
-#: src/components/BusCard.tsx:172
+#: src/components/BusCard.tsx:173
 msgid "Location may be out of date"
 msgstr "இருப்பிடம் பழையதாக இருக்கலாம்"
 
@@ -979,7 +980,7 @@ msgstr "அருகிலுள்ள நிறுத்தம்: {stopLabel} 
 msgid "Never your name, your location or anything you type."
 msgstr "உங்கள் பெயர், இருப்பிடம் அல்லது நீங்கள் தட்டச்சு செய்யும் எதுவும் ஒருபோதும் இல்லை."
 
-#: src/components/BusCard.tsx:488
+#: src/components/BusCard.tsx:531
 msgctxt "stop"
 msgid "Next"
 msgstr "அடுத்தது"
@@ -1000,7 +1001,7 @@ msgstr "அடுத்த பேருந்துகள், அட்டவண
 msgid "Next stop: {alight}"
 msgstr "அடுத்த நிறுத்தம்: {alight}"
 
-#: src/components/BusCard.tsx:291
+#: src/components/BusCard.tsx:304
 msgid "Next: {name}"
 msgstr "அடுத்தது: {name}"
 
@@ -1280,7 +1281,7 @@ msgstr "திட்டமிட்ட புறப்பாடு"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "தேடவும், அல்லது குறி நுழைவாயிலின் மேல் வரும் வரை வரைபடத்தை நகர்த்தவும்."
 
-#: src/components/BusCard.tsx:268
+#: src/components/BusCard.tsx:281
 msgid "See all stops"
 msgstr "எல்லா நிறுத்தங்களையும் காட்டு"
 
@@ -1329,7 +1330,7 @@ msgstr "நேரலைப் பேருந்துகளைக் காட�
 msgid "Show more journeys ({remaining} more)"
 msgstr "மேலும் பயணங்களைக் காட்டு (இன்னும் {remaining})"
 
-#: src/components/BusCard.tsx:230
+#: src/components/BusCard.tsx:239
 msgid "Show stops"
 msgstr "நிறுத்தங்களைக் காட்டு"
 
@@ -1390,16 +1391,16 @@ msgstr "தொடக்கம்: {stopLabel}"
 msgid "Stop"
 msgstr "நிறுத்தம்"
 
-#: src/components/BusCard.tsx:293
+#: src/components/BusCard.tsx:306
 msgid "Stop {position} of {total}"
 msgstr "{total} நிறுத்தங்களில் {position}வது"
 
-#: src/components/BusCard.tsx:187
+#: src/components/BusCard.tsx:188
 msgid "Stop following"
 msgstr "பின்தொடர்வதை நிறுத்து"
 
-#: src/components/BusCard.tsx:326
-#: src/components/BusCard.tsx:452
+#: src/components/BusCard.tsx:360
+#: src/components/BusCard.tsx:495
 msgid "Stops ahead"
 msgstr "வரவிருக்கும் நிறுத்தங்கள்"
 
@@ -1511,7 +1512,7 @@ msgstr "{place} நோக்கி"
 msgid "Track my trip"
 msgstr "என் பயணத்தைக் கண்காணி"
 
-#: src/components/BusCard.tsx:113
+#: src/components/BusCard.tsx:114
 msgid "Tracked bus"
 msgstr "பின்தொடரப்படும் பேருந்து"
 
@@ -1616,7 +1617,7 @@ msgstr "இப்போது Metro-வை இணைக்க முடியவ
 msgid "We can't reach the Lanka Metro service right now. We're working on it, so please try again in a little while."
 msgstr "தற்போது Lanka Metro சேவையை அணுக முடியவில்லை. நாங்கள் சரிசெய்து வருகிறோம், சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்."
 
-#: src/components/BusCard.tsx:210
+#: src/components/BusCard.tsx:211
 msgid "We can’t tell where this bus is heading"
 msgstr "இந்தப் பேருந்து எங்கே செல்கிறது என்று சொல்ல முடியவில்லை"
 
@@ -1727,7 +1728,7 @@ msgstr "உங்கள் இருப்பிடத்தைக் கண்�
 msgid "Your start"
 msgstr "உங்கள் புறப்பாடு"
 
-#: src/components/BusCard.tsx:311
+#: src/components/BusCard.tsx:324
 #: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "உங்கள் நிறுத்தம்"

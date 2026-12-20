@@ -1,6 +1,9 @@
 import { useMemo } from "react";
-import { distanceMeters, useRouteStops } from "../api";
+import { distanceMeters, useRouteStops, useSlotTrips } from "../api";
+import { currentTrip, predictedArrivals } from "../lib/arrivals";
 import { busJourney, type BusJourney, type JourneyMarks } from "../lib/busCard";
+import { gpsStale } from "../lib/liveStatus";
+import { colomboDate } from "../lib/occasions";
 import { busPosition, orderedStops } from "../lib/tracking";
 import { busDirection, type LiveBus } from "../types";
 import { useTransitData } from "./TransitData";
@@ -11,7 +14,12 @@ export interface BusLine {
 }
 
 export type BusJourneyResult = (
-  | { status: "ready"; journey: BusJourney }
+  | {
+      status: "ready";
+      journey: BusJourney;
+      /** When the bus should reach each stop, by stop index. */
+      arrivals?: readonly (number | null)[] | null;
+    }
   | { status: "loading" }
   | { status: "unknown"; reason: "noRoute" | "noDirection" | "offRoute" }
 ) & { line?: BusLine };
@@ -40,6 +48,19 @@ export function useBusJourney(
     );
     return onRoute ? busPosition({ lat, lng }, stops) : null;
   }, [lat, lng, stops]);
+  const trips = useSlotTrips(directionId, bus?.slot_id, colomboDate(new Date()))
+    .data?.trips;
+  const arrivals = useMemo(() => {
+    if (!bus || position === null || !trips || gpsStale(bus)) return null;
+    const now = Date.now();
+    return predictedArrivals({
+      bus,
+      stops,
+      position,
+      tripTimes: currentTrip(trips, bus, stops, position, now),
+      now,
+    });
+  }, [bus, position, stops, trips]);
   const present = bus !== null;
   const hasRoute = Boolean(bus?.route_code || bus?.route_id);
   const boardId = marks?.boardId;
@@ -57,7 +78,7 @@ export function useBusJourney(
       alightId,
     });
     return journey
-      ? { status: "ready", journey, line }
+      ? { status: "ready", journey, arrivals, line }
       : { status: "unknown", reason: "offRoute", line };
   }, [
     present,
@@ -68,6 +89,7 @@ export function useBusJourney(
     query.isPending,
     stops,
     position,
+    arrivals,
     boardId,
     alightId,
   ]);

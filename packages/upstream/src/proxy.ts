@@ -61,6 +61,10 @@ export const ProxyUpstream = Layer.effect(
         get(
           `/api/departures?${new URLSearchParams({ stops: stopIds.join(","), date })}`,
         ).pipe(Effect.flatMap(checkedAs(S.StopDepartures))),
+      trips: (direction, slot, date) =>
+        get(
+          `/api/trips?${new URLSearchParams({ direction, slot, date })}`,
+        ).pipe(Effect.flatMap(checkedAs(S.SlotTrips))),
     });
   }),
 );

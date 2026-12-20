@@ -295,3 +295,18 @@ test("a frozen GPS fix is called out on the card", () => {
     /Location may be out of date/,
   );
 });
+
+test("stops ahead carry their expected times, collapsed and expanded", () => {
+  const arrivals: (number | null)[] = Array(15).fill(null);
+  arrivals[4] = Date.parse("2026-12-20T16:17:00Z");
+  arrivals[14] = Date.parse("2026-12-20T17:05:00Z");
+  const result = { ...ready(plain), arrivals } as BusJourneyResult;
+  for (const expanded of [false, true]) {
+    const html = render(result, { expanded });
+    assert.match(text(strip(html)), /Pannipitiya.*9:47 PM/);
+    assert.match(text(strip(html)), /Pettah.*10:35 PM/);
+    assert.equal(html.match(/<time/g)?.length, 2);
+    assert.match(text(html), /Live estimate/);
+  }
+  assert.doesNotMatch(text(render(ready(plain))), /Live estimate/);
+});

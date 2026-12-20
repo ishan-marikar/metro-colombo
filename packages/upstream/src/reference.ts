@@ -34,6 +34,11 @@ export type ReferenceUpstreamShape = {
     stopIds: ReadonlyArray<string>,
     date: string,
   ) => Effect.Effect<S.StopDepartures, UpstreamError>;
+  readonly trips: (
+    directionId: string,
+    slotId: string,
+    date: string,
+  ) => Effect.Effect<S.SlotTrips, UpstreamError>;
 };
 
 export class ReferenceUpstream extends Context.Service<

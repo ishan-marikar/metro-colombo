@@ -304,3 +304,25 @@ test("a plan missing a timetable doesn't replace a whole one kept for outages", 
   answer = Effect.fail(new UpstreamError({ message: "down" }));
   assert.equal(await options(), 1);
 });
+
+test("trips are asked for by direction and slot, today by default", async () => {
+  const calls: unknown[] = [];
+  const h = await harness(JourneyRoutes, {
+    upstream: {
+      trips: (direction_id, slot_id, date) =>
+        Effect.sync(() => {
+          calls.push([direction_id, slot_id, date]);
+          return { date, direction_id, slot_id, trips: [] };
+        }),
+    },
+  });
+  const url = `/api/trips?direction=${UUID_A}&slot=${UUID_B}&date=2026-10-13`;
+  assert.equal((await h.get(url)).status, 200);
+  await h.get(url);
+  assert.deepEqual(calls, [[UUID_A, UUID_B, "2026-10-13"]]);
+  assert.equal((await h.get(`/api/trips?direction=${UUID_A}`)).status, 400);
+  assert.equal(
+    (await h.get(`/api/trips?direction=${UUID_A}&slot=nope`)).status,
+    400,
+  );
+});

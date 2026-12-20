@@ -32,6 +32,11 @@ const DeparturesQuery = Schema.Struct({
   stops: Schema.NonEmptyString,
   date: Schema.optional(Schema.String),
 });
+const TripsQuery = Schema.Struct({
+  direction: Schema.NonEmptyString,
+  slot: Schema.NonEmptyString,
+  date: Schema.optional(Schema.String),
+});
 // A named stop has at most a few platforms.
 const MAX_BOARD_STOPS = 12;
 const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -181,11 +186,29 @@ export const JourneyRoutes = Layer.unwrap(
       );
     });
 
+    const trips = Effect.gen(function* () {
+      const invalid = new BadRequest({
+        message: "`direction` and `slot` (uuids) are required",
+      });
+      const { direction, slot, ...query } =
+        yield* HttpServerRequest.schemaSearchParams(TripsQuery).pipe(
+          Effect.mapError(() => invalid),
+        );
+      if (!isStopUuid(direction) || !isStopUuid(slot)) return yield* invalid;
+      const date = yield* dateOf(query.date);
+      return yield* cachedSearch(
+        `trips/${direction}|${slot}|${date}`,
+        upstream.trips(direction, slot, date),
+        () => undefined,
+      );
+    });
+
     // The default date is today, and today's plans carry live estimates, so browsers don't keep them.
     return HttpRouter.addAll(
       [
         HttpRouter.route("GET", "/journey", respond(journey, CACHE.none)),
         HttpRouter.route("GET", "/departures", respond(departures, CACHE.none)),
+        HttpRouter.route("GET", "/trips", respond(trips, CACHE.none)),
       ],
       { prefix: "/api" },
     );

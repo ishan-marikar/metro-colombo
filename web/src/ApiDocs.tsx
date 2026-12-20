@@ -285,6 +285,37 @@ curl '${api}/routes/CM01/stops?direction=DIRECTION_ID'`}</pre>
           </p>
         </Endpoint>
 
+        <Endpoint path="/api/trips">
+          <p>
+            One bus’s scheduled trips in one direction, for one Colombo date.
+          </p>
+          <pre
+            tabIndex={0}
+          >{`curl '${api}/trips?direction=<direction_id>&slot=<slot_id>'`}</pre>
+          <ul>
+            <li>
+              <code>direction</code> and <code>slot</code> are required: the{" "}
+              <code>direction_id</code> and <code>slot_id</code> of a live bus
+              or a departure.
+            </li>
+            <li>
+              <code>date</code> works as in the journey call.
+            </li>
+          </ul>
+          <pre tabIndex={0}>{`{
+  "date": "2026-12-21",
+  "direction_id": "…",
+  "slot_id": "…",
+  "trips": [
+    { "times": ["2026-12-21T03:00:00.000Z", null, "2026-12-21T03:12:00.000Z"] }
+  ]
+}`}</pre>
+          <p>
+            Each trip has one time per stop of the direction, in order;{" "}
+            <code>null</code> where the timetable gives none.
+          </p>
+        </Endpoint>
+
         <Endpoint path="/api/live">
           <p>
             Live bus positions, polled from Metro's public fleet snapshot with a

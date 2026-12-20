@@ -123,6 +123,16 @@ export const StopDepartures = Schema.Struct({
   departures: Schema.Array(StopDeparture),
 });
 
+/** One bus's trips in one direction over a day, each with a time per stop. */
+export const SlotTrips = Schema.Struct({
+  date: Schema.String,
+  direction_id: Schema.String,
+  slot_id: Schema.String,
+  trips: Schema.Array(
+    Schema.Struct({ times: Schema.Array(Schema.NullOr(Schema.String)) }),
+  ),
+});
+
 export type Direction = Schema.Schema.Type<typeof Direction>;
 export type Route = Schema.Schema.Type<typeof Route>;
 export type Stop = Schema.Schema.Type<typeof Stop>;
@@ -132,3 +142,4 @@ export type LiveBus = Schema.Schema.Type<typeof LiveBus>;
 export type LiveFeed = Schema.Schema.Type<typeof LiveFeed>;
 export type JourneyPlan = Schema.Schema.Type<typeof JourneyPlan>;
 export type StopDepartures = Schema.Schema.Type<typeof StopDepartures>;
+export type SlotTrips = Schema.Schema.Type<typeof SlotTrips>;

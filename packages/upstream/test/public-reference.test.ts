@@ -312,3 +312,34 @@ test("a stop's departures leave out buses that end there and fail without any ti
     /no timetable/,
   );
 });
+
+test("a slot's trips give a time per stop, past midnight too", async () => {
+  const { run } = setup(
+    timetableOf([
+      trip("mine", ["08:00", "", "08:20"]),
+      trip("other", ["09:00", "09:10", "09:20"]),
+      trip("mine", ["23:50", "00:00", "00:10"]),
+    ]),
+  );
+  const found = await run((u) => u.trips("d1", "mine", "2026-12-10"));
+  assert.deepEqual(
+    found.trips.map((item) => item.times),
+    [
+      ["2026-12-10T02:30:00.000Z", null, "2026-12-10T02:50:00.000Z"],
+      [
+        "2026-12-10T18:20:00.000Z",
+        "2026-12-10T18:30:00.000Z",
+        "2026-12-10T18:40:00.000Z",
+      ],
+    ],
+  );
+  await assert.rejects(
+    run((u) => u.trips("nope", "mine", "2026-12-10")),
+    /unknown direction/,
+  );
+  const down = setup({ [TIMETABLE]: { status: 503 } });
+  await assert.rejects(
+    down.run((u) => u.trips("d1", "mine", "2026-12-10")),
+    /no timetable/,
+  );
+});

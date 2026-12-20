@@ -26,6 +26,7 @@ import {
   minutesOf,
   planDepartures,
   planJourney,
+  slotTrips,
   TimetableResponse,
   type Timetable,
   type TimetableData,
@@ -208,6 +209,33 @@ export const PublicReference = Layer.effect(
         });
       });
 
+    const trips = (directionId: string, slotId: string, date: string) =>
+      Effect.gen(function* () {
+        const found = directionById(yield* loadNetwork, directionId);
+        if (!found)
+          return yield* new UpstreamError({
+            message: `unknown direction: ${directionId}`,
+            status: 400,
+            detail: `unknown direction: ${directionId}`,
+          });
+        const { byDirection, missingRoutes } = yield* loadTimetables(
+          [found.route_code],
+          date,
+        );
+        if (missingRoutes.length)
+          return yield* new UpstreamError({
+            message: `no timetable for ${found.route_code}`,
+          });
+        return slotTrips(
+          byDirection.get(directionId) ?? {
+            direction_id: directionId,
+            trips: [],
+          },
+          slotId,
+          date,
+        );
+      });
+
     return ReferenceUpstream.of({
       routes: Effect.map(loadNetwork, publicRoutes),
       stops: (_route, direction) =>
@@ -239,6 +267,7 @@ export const PublicReference = Layer.effect(
       occasions,
       journey,
       departures,
+      trips,
     });
   }),
 );

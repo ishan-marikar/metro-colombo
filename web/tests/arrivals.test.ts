@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { arrivalMinutes, predictedArrivals } from "../src/lib/arrivals";
+import {
+  arrivalMinutes,
+  currentTrip,
+  predictedArrivals,
+} from "../src/lib/arrivals";
 import type { Stop } from "../src/types";
 
 const stopAt = (id: string, latitude: number): Stop => ({
@@ -102,4 +106,20 @@ test("minutes away round to the minute and stop below one", () => {
   assert.equal(arrivalMinutes(at("08:10"), at("08:09") + 45_000), null);
   assert.equal(arrivalMinutes(null, at("08:09")), null);
   assert.equal(arrivalMinutes(undefined, at("08:09")), null);
+});
+
+test("a bus is on whichever of its trips is nearest in time", () => {
+  const later = tripTimes.map((value) =>
+    new Date(Date.parse(value) + 120 * 60_000).toISOString(),
+  );
+  const trips = [{ times: tripTimes }, { times: later }];
+  const on = (time: string) =>
+    currentTrip(trips, bus(6.91), stops, 1, at(time));
+  assert.equal(on("08:14"), tripTimes);
+  assert.equal(on("10:05"), later);
+  assert.equal(on("09:10"), undefined);
+  assert.equal(
+    currentTrip([{ times: [null] }], bus(6.91), stops, 1, at("08:14")),
+    undefined,
+  );
 });

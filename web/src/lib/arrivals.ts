@@ -47,6 +47,29 @@ export function predictedArrivals({
   );
 }
 
+// A bus this far off a trip's timetable is most likely on another of its trips.
+const TRIP_WINDOW_MS = 45 * 60_000;
+
+/** The times of the trip whose timetable best matches where the bus is now. */
+export function currentTrip(
+  trips: readonly { times: readonly (string | null)[] }[],
+  bus: Pick<LiveBus, "lat" | "lng">,
+  stops: readonly Stop[],
+  position: number,
+  now: number,
+): readonly (string | null)[] | undefined {
+  return trips
+    .filter(({ times }) => times.length === stops.length)
+    .map(({ times }) => ({
+      times,
+      off: Math.abs(
+        now - timetableMoment(bus, stops, times.map(time), position),
+      ),
+    }))
+    .filter(({ off }) => off <= TRIP_WINDOW_MS)
+    .sort((a, b) => a.off - b.off)[0]?.times;
+}
+
 export function arrivalMinutes(
   arrival: number | null | undefined,
   now: number,
