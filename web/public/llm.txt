@@ -32,6 +32,17 @@ request), 404 (unknown route or path), or 502 (upstream unavailable).
   with `departure_time`, `arrival_time`, `total_minutes`, `total_fare`
   (`full_amount`, `half_amount`, `complete`), and `legs[]` (a `ride` leg or a
   `move` leg for transfers). Times are ISO strings with `+05:30` offset.
+  Add `arrive_by=HH:MM` (Asia/Colombo) for journeys that arrive in time, latest
+  departure first, followed by a few that arrive after; or `last=1` for the
+  latest departures on the day's timetable. Late buses are often scheduled
+  without running, so never promise one as the last bus. `fallbacks[]` holds the
+  next bus from the same stop where it isn't already in `options`, and
+  `coverage.missing_routes` names routes whose timetable couldn't be loaded.
+- `GET /api/departures?stops=&date=`: scheduled departures from 1 to 12
+  comma-separated stops (`stop_code` or `id`) for one Colombo date, earliest
+  first. Each has `stop_id`, `route_code`, `direction_id`, `end_location`,
+  `slot_id`, `scheduled_time` and, once assigned, `bus`. `missing_routes` names
+  routes whose timetable couldn't be loaded.
 - `GET /api/live`: latest bus positions from the operator's live GPS feed,
   refreshed about every 5 seconds; poll it at that rate, ideally
   `5000 - age_ms` milliseconds after each response so the poll lands just
@@ -65,6 +76,10 @@ A partial static GTFS (agency, routes, stops, shapes; no trips or stop times)
 is listed under `gtfs/static` in
 https://data.metro.manasa.ai/reference/manifest.json, and GTFS-Realtime
 vehicle positions are at https://data.metro.manasa.ai/live/vehicles.pb.
+
+How long CM01 buses took between Pannipitiya and Wijerama, by kind of day and
+hour of leaving, is at https://data.metro.manasa.ai/stats/rides.json. It is
+worked out from bus positions and leaves out hours with too few rides.
 
 ## Notes
 

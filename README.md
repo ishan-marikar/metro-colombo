@@ -227,7 +227,8 @@ apps/
   cloudflare/        Worker, Fleet Durable Object, compactor container (production)
   node/              the same packages in one Node process (npm start), with replay and a compat diff
 tests/               checks across packages: the archive contract and runtime boundaries
-ops/archive/         hourly compactor: daily Parquet and the DuckDB catalog
+ops/archive/         hourly compactor: daily Parquet, the DuckDB catalog and usual ride times
+ops/places/          builds the place search and walking files in web/public/osm
 web/                 React + Vite UI (TanStack Router/Query, MapLibre, three.js, Tailwind CSS v4, Lingui)
   src/components/    panels, journey results, stop picker, map, bus card
   src/state/         transit data, trip, live buses, selection, routes, map layers
@@ -254,8 +255,17 @@ Stop references accept a `stop_code` (e.g. `MMC-1`) or a stop UUID. Errors are
 | `/api/routes/:code/stops`      | 12 h → 7 d            | stops; `?direction=forward\|reverse\|0\|1\|<direction_id>`                      |
 | `/api/routes/:code/geometry`   | 24 h → 30 d           | GeoJSON path; same `direction` values, defaults to the first                    |
 | `/api/journey?from=&to=&date=` | 60 s → 10 min         | journey options; `date` is optional `YYYY-MM-DD` (default today)                |
+| `/api/departures?stops=&date=` | 60 s → 10 min         | a day's scheduled departures from up to 12 comma-separated stops                |
 | `/api/live`                    | live snapshot         | latest bus positions, and `age_ms` since the last update                        |
 | `/api/places`                  | 24 h → 7 d            | landmarks with their nearest stop (`stop_code`, `stop_id`) and walking distance |
+
+`/api/journey` takes one of two extra parameters. `arrive_by=HH:MM` (Colombo
+time) puts the journeys that arrive in time first, latest departure first, then
+a few that arrive after. `last=1` returns the latest departures on the day's
+timetable. Buses late in the evening are often scheduled without running, so
+don't present one as a promised last bus. `fallbacks` lists the next bus from
+the same stop for options whose next one isn't already in `options`, and
+`coverage.missing_routes` names routes whose timetable couldn't be loaded.
 
 Upstream data is served stale when a refresh fails, so the API keeps answering
 through an upstream outage.
@@ -360,6 +370,40 @@ and `ARCHIVE_R2_ACCOUNT_ID`, `ARCHIVE_R2_ACCESS_KEY_ID` and
 `Range` from any origin so the browser shell can read it, and don't let your
 CDN cache 404s for `.parquet` files.
 
+#### Usual ride times
+
+After the catalog, the compactor works out how long buses took between two
+checkpoints (`ops/archive/history.py`, currently Pannipitiya to Wijerama on
+CM01) and publishes `stats/rides.json`. Each finished day is read once and kept
+under `stats/rides/`; neither file names a vehicle. An hour of the day is
+published only with at least 30 rides on 5 comparable days, with weekdays,
+Saturdays, Sundays and public holidays kept apart. A failure here is logged and
+leaves the archive as it was.
+
+Ride times come from bus positions and haven't been checked against a stopwatch
+at the roadside. Before adding a pair to `PAIRS`, compare its passages with the
+traces, and pick checkpoints on straight road away from terminals.
+
+Run the checks with `python test_history.py` and `python test_compact.py` from
+`ops/archive/`.
+
+### Places and walking paths
+
+Place search and walking routes run in the browser on two files built from
+OpenStreetMap, covering 1 km around the stops of CM01. To refresh them, download
+a Sri Lanka extract from Geofabrik and run:
+
+```bash
+pip install duckdb
+python ops/places/build.py --pbf sri-lanka.osm.pbf --stamp 2026-12-19 --routes CM01
+python ops/places/test_build.py
+npm --prefix web test -- placeReview
+```
+
+The script keeps the previous version; `python ops/places/build.py --rollback`
+goes back to it. Either change takes effect with the next web deploy. The files
+are under the ODbL, so keep the OpenStreetMap credit next to the results.
+
 ### Fleet admin and relay
 
 `GET /fleet/status` shows the feed state and archive backlog, and
@@ -413,7 +457,8 @@ Google until a visitor allows it. Once allowed, the UI sends page views plus a
 few product events (trip searches and results, tracking and following a bus,
 opening a route, using your location, changing language). Events carry route
 and stop codes and day offsets, never stop names, places, coordinates or
-anything typed. Visitors with Do Not Track on are never asked or tracked. In
+anything typed. A stop the app picked for a saved place, a map pin or your
+location is sent as `place`, and saved places stay on the device. Visitors with Do Not Track on are never asked or tracked. In
 the GA property, turn off Enhanced measurement's "page changes based on
 browser history events", since the app sends its own page views.
 
@@ -421,8 +466,8 @@ browser history events", since the app sends its own page views.
 
 - The upstream APIs are unofficial and may change or rate-limit without
   notice.
-- Location is used only when you press a location control; nearest-stop
-  distance is straight-line, not walking distance.
+- Location is used only when you press a location control. Walking times exist
+  only around CM01; elsewhere the distance to a stop is a straight line.
 - The basemap is OpenFreeMap's Positron style. Keep the OpenFreeMap,
   OpenMapTiles and OpenStreetMap attribution when hosting the UI.
 

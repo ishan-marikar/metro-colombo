@@ -40,6 +40,21 @@ test("trip and tracked ride values survive URL encoding", () => {
   assert.deepEqual(decodeTrackedRide(reopened.searchParams.get("ride")), saved);
 });
 
+test("a trip link keeps its arrival time or its search for the last buses", () => {
+  const base = { from: "a", to: "b", date: "2026-10-11" };
+  const reopen = (value: string) => decodeTripRequest(value);
+  assert.deepEqual(reopen(encodeTripRequest({ ...base, by: "09:30" })), {
+    ...base,
+    by: "09:30",
+  });
+  assert.deepEqual(reopen(encodeTripRequest({ ...base, last: true })), {
+    ...base,
+    last: true,
+  });
+  for (const extra of ["&by=25:00", "&by=soon", "&last=yes"])
+    assert.deepEqual(reopen(encodeTripRequest(base) + extra), base);
+});
+
 test("old, incomplete and malformed URL values are harmless", () => {
   for (const value of [
     undefined,

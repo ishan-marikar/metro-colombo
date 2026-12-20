@@ -527,3 +527,78 @@ test("folded departures do not fill the first page ahead of assigned buses", () 
   assert.match(html, /Next bus/);
   assert.doesNotMatch(html, /Show more journeys/);
 });
+
+function renderPlan(
+  more: Partial<JourneyPlan>,
+  props: Partial<Parameters<typeof JourneyResults>[0]> = {},
+): string {
+  return markup(
+    createElement(JourneyResults, {
+      plan: { ...plan, ...more },
+      selected: null,
+      liveBuses: [],
+      onShowBus: () => {},
+      loading: false,
+      error: null,
+      language: "en",
+      onSelect: () => {},
+      onRetry: () => {},
+      onNextDay: () => {},
+      routeColors: new Map(),
+      ...props,
+    }),
+  );
+}
+
+const colomboClock = (iso: string, minutes = 0) =>
+  new Date(Date.parse(iso) + 5.5 * 3_600_000 + minutes * 60_000)
+    .toISOString()
+    .slice(11, 16);
+
+const tomorrow = () => {
+  const day = Date.parse(`${plan.date}T02:30:00Z`);
+  return boardingIn(option, (day - Date.now()) / 60_000);
+};
+
+test("an arrival time splits journeys into on time and after", () => {
+  const first = tomorrow();
+  const second = boardingIn(
+    option,
+    (Date.parse(first.departure_time) - Date.now()) / 60_000 + 30,
+  );
+  const html = renderPlan(
+    { options: [first, second] },
+    { arriveBy: colomboClock(first.arrival_time, 5) },
+  );
+  assert.match(html, /Leaves latest/);
+  assert.ok(html.indexOf("Arriving after") > html.indexOf("Leaves latest"));
+  const none = renderPlan(
+    { options: [first] },
+    { arriveBy: colomboClock(first.arrival_time, -5) },
+  );
+  assert.match(none, /No bus we can still show gets there by/);
+  assert.doesNotMatch(none, /Leaves latest/);
+});
+
+test("the last buses are never promised, and missing timetables are named", () => {
+  const html = renderPlan(
+    {
+      options: [tomorrow()],
+      coverage: { complete: false, missing_routes: ["CM04"] },
+    },
+    { last: true },
+  );
+  assert.match(html, /Last option shown/);
+  assert.match(html, /often don’t run/);
+  assert.match(html, /couldn’t load the timetable for CM04/);
+  assert.doesNotMatch(html, /[Ll]ast bus\b/);
+});
+
+test("a walk that isn't known is said to be left out of the times", () => {
+  const html = renderPlan(
+    { options: [tomorrow()] },
+    { doors: { to: { name: "Town Hall", minutes: () => null } } },
+  );
+  assert.match(html, /Walk to Town Hall not included/);
+  assert.doesNotMatch(html, /Reach Town Hall/);
+});

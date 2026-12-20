@@ -176,6 +176,16 @@ curl '${api}/routes/CM01/stops?direction=DIRECTION_ID'`}</pre>
               <code>date</code> is <code>YYYY-MM-DD</code> in Asia/Colombo. If
               you omit it, the server uses today in Colombo.
             </li>
+            <li>
+              <code>arrive_by</code> is an optional <code>HH:MM</code> in
+              Colombo. Journeys that arrive in time come first, latest departure
+              first, then a few that arrive after.
+            </li>
+            <li>
+              <code>last=1</code> returns the latest departures on the day’s
+              timetable instead. Late buses are often scheduled without running,
+              so don’t promise one as the last bus.
+            </li>
           </ul>
           <pre tabIndex={0}>{`{
   "from_stop": { "id": "…", "stop_code": "MMC-1", "stop_name_en": "Makumbura" },
@@ -227,7 +237,51 @@ curl '${api}/routes/CM01/stops?direction=DIRECTION_ID'`}</pre>
           <p>
             Times are ISO strings with the Colombo offset (<code>+05:30</code>).
             An unknown stop returns 400. An empty <code>options</code> array
-            means nothing is scheduled for that pair on that date.
+            means nothing is scheduled for that pair on that date.{" "}
+            <code>fallbacks</code> holds the next bus from the same stop where
+            it isn’t already in <code>options</code>, and{" "}
+            <code>coverage.missing_routes</code> names routes whose timetable
+            couldn’t be loaded.
+          </p>
+        </Endpoint>
+
+        <Endpoint path="/api/departures">
+          <p>
+            Scheduled departures from one or more stops for one Colombo date,
+            earliest first.
+          </p>
+          <pre
+            tabIndex={0}
+          >{`curl '${api}/departures?stops=MCC5,MCC67&date=2026-12-21'`}</pre>
+          <ul>
+            <li>
+              <code>stops</code> is required: 1 to 12 stop codes or ids,
+              separated by commas.
+            </li>
+            <li>
+              <code>date</code> works as in the journey call.
+            </li>
+          </ul>
+          <pre tabIndex={0}>{`{
+  "date": "2026-12-21",
+  "queried_at": "2026-12-21T02:15:00.000Z",
+  "missing_routes": [],
+  "departures": [
+    {
+      "stop_id": "…",
+      "stop_position": 22,
+      "route_code": "CM01",
+      "direction_id": "…",
+      "end_location": "Makumbura",
+      "slot_id": "…",
+      "scheduled_time": "2026-12-21T03:00:00.000Z",
+      "bus": { "registration_number": "WP-NE-6503" }
+    }
+  ]
+}`}</pre>
+          <p>
+            <code>bus</code> appears once one is assigned. An assignment covers
+            a whole day, so the bus may still be on an earlier run.
           </p>
         </Endpoint>
 
