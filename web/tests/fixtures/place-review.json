@@ -1,0 +1,157 @@
+[
+  {
+    "query": "national hospital",
+    "place": "w355252669",
+    "nearest": ["MMC117", "MMC110"]
+  },
+  {
+    "query": "dental hospital",
+    "place": "n4077038318",
+    "nearest": ["MMC110", "MMC117"]
+  },
+  {
+    "query": "eye hospital",
+    "place": "w1025135715",
+    "nearest": ["MMC110", "MCC82"]
+  },
+  {
+    "query": "pannipitiya nursing home",
+    "place": "n617262855",
+    "nearest": ["MMC200", "MCC71"]
+  },
+  {
+    "query": "maradana",
+    "place": "w400153469",
+    "nearest": ["MCC88", "MCC48"]
+  },
+  {
+    "query": "maradana railway station",
+    "place": "n5847983789",
+    "nearest": ["MCC88"]
+  },
+  {
+    "query": "மருதானை",
+    "place": "n5847983789",
+    "nearest": ["MCC88"]
+  },
+  {
+    "query": "කොට්ටාව",
+    "place": "w291036786",
+    "nearest": ["MCC4", "MCC67"]
+  },
+  {
+    "query": "pannipitiya post office",
+    "place": "w536902826",
+    "nearest": ["MCC71", "MCC5"]
+  },
+  {
+    "query": "maradana technical college",
+    "place": "n3780542021",
+    "nearest": ["MCC48"]
+  },
+  {
+    "query": "maradana  Technical-College",
+    "place": "n3780542021",
+    "nearest": ["MCC48"]
+  },
+  {
+    "query": "viharamahadevi girls college",
+    "place": "n8610608502",
+    "nearest": ["MCC47", "MCC90"]
+  },
+  {
+    "query": "medicine university of colombo",
+    "place": "n1378988167",
+    "nearest": ["MMC117"]
+  },
+  {
+    "query": "sri jinaratana",
+    "place": "w386050443",
+    "nearest": ["MMC116", "MMC111"]
+  },
+  {
+    "query": "royal college",
+    "place": "w839338458",
+    "nearest": []
+  },
+  {
+    "query": "kottawa dharmapala mv",
+    "place": "w77306473",
+    "nearest": []
+  },
+  {
+    "query": "pettah market",
+    "place": "n5915271185",
+    "nearest": ["MCC3", "MCC50"]
+  },
+  {
+    "query": "floating market",
+    "place": "w303907118",
+    "nearest": ["MCC50", "MCC3"]
+  },
+  {
+    "query": "arpico supercentre",
+    "place": "w865938467",
+    "nearest": ["MMC203", "MMC204"]
+  },
+  {
+    "query": "arpico super center",
+    "place": "w231068279",
+    "nearest": ["MMC116", "MMC111"]
+  },
+  {
+    "query": "odel",
+    "place": "n619732371",
+    "nearest": ["MCC82", "MCC45"]
+  },
+  {
+    "query": "gangaramaya",
+    "place": "n269366454",
+    "nearest": ["MMC116", "MMC111"]
+  },
+  {
+    "query": "lotus tower",
+    "place": "n3307527165",
+    "nearest": []
+  },
+  {
+    "query": "colombo lotus tower",
+    "place": "w728831229",
+    "nearest": []
+  },
+  {
+    "query": "anagarika dharmapala statue",
+    "place": "n3516467775",
+    "nearest": ["MCC80", "MCC41"]
+  },
+  {
+    "query": "cinnamon lakeside",
+    "place": "n253144768",
+    "nearest": ["MMC114", "MMC113"]
+  },
+  {
+    "query": "ශ්‍රී ජයවර්ධනපුර කෝට්ටේ",
+    "place": "n3275779630",
+    "nearest": []
+  },
+  {
+    "query": "කොළඹ british",
+    "place": "n5168280037",
+    "nearest": ["DTP213", "DTP210"]
+  },
+  {
+    "query": "british high commission",
+    "place": "n5168280037",
+    "nearest": ["DTP213", "DTP210"]
+  },
+  {
+    "query": "town hall",
+    "place": "n3128819086",
+    "nearest": ["MMC110", "MCC82"]
+  },
+  {
+    "query": "gangaramya",
+    "place": "n269366454",
+    "nearest": ["MMC116", "MMC111"]
+  }
+]

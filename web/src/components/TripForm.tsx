@@ -104,6 +104,71 @@ function DateChips({
   );
 }
 
+export type TimeMode = "next" | "arrive" | "last";
+
+function TimeChips({
+  mode,
+  arriveBy,
+  onModeChange,
+  onArriveByChange,
+}: {
+  mode: TimeMode;
+  arriveBy: string;
+  onModeChange: (mode: TimeMode) => void;
+  onArriveByChange: (time: string) => void;
+}) {
+  const { t } = useLingui();
+  const labelId = useId();
+  const chips: { value: TimeMode; label: string }[] = [
+    { value: "next", label: t`Next buses` },
+    { value: "arrive", label: t`Arrive by` },
+    { value: "last", label: t`Last buses` },
+  ];
+  return (
+    <div className="mb-4">
+      <p id={labelId} className="mb-2 text-sm font-semibold text-muted">
+        {t`Which buses?`}
+      </p>
+      <div
+        role="group"
+        aria-labelledby={labelId}
+        className="flex flex-wrap gap-2"
+      >
+        {chips.map((chip) => (
+          <button
+            key={chip.value}
+            type="button"
+            aria-pressed={mode === chip.value}
+            className={`${CHIP} ${
+              mode === chip.value
+                ? "border-ink bg-ink text-white"
+                : "border-line bg-white text-ink hover-fine:bg-tint-50"
+            }`}
+            onClick={() => onModeChange(chip.value)}
+          >
+            {chip.label}
+          </button>
+        ))}
+      </div>
+      {mode === "arrive" && (
+        <Field
+          layout="inline"
+          className="mt-2"
+          label={t`Arrive by (Sri Lanka time)`}
+        >
+          <input
+            type="time"
+            className="min-h-9 max-w-44 bg-transparent text-ink max-md:min-h-12"
+            required
+            value={arriveBy}
+            onChange={(event) => onArriveByChange(event.target.value)}
+          />
+        </Field>
+      )}
+    </div>
+  );
+}
+
 export function TripForm({
   from,
   to,
@@ -112,6 +177,10 @@ export function TripForm({
   onToChange,
   onSwap,
   onDateChange,
+  timeMode,
+  arriveBy,
+  onTimeModeChange,
+  onArriveByChange,
   onSubmit,
   searching,
   invalidSameStop,
@@ -133,6 +202,10 @@ export function TripForm({
   onToChange: (stop: CatalogStop | null) => void;
   onSwap: () => void;
   onDateChange: (date: string) => void;
+  timeMode: TimeMode;
+  arriveBy: string;
+  onTimeModeChange: (mode: TimeMode) => void;
+  onArriveByChange: (time: string) => void;
   onSubmit: () => void;
   searching: boolean;
   invalidSameStop: boolean;
@@ -227,6 +300,12 @@ export function TripForm({
         </p>
       )}
       <DateChips date={date} onDateChange={onDateChange} />
+      <TimeChips
+        mode={timeMode}
+        arriveBy={arriveBy}
+        onModeChange={onTimeModeChange}
+        onArriveByChange={onArriveByChange}
+      />
       {invalidSameStop && (
         <p className={`${HELPER} text-danger`} role="alert">
           {t`Choose a different destination from your starting stop.`}
@@ -238,7 +317,13 @@ export function TripForm({
         block
         align="start"
         type="submit"
-        disabled={!from || !to || !date || invalidSameStop}
+        disabled={
+          !from ||
+          !to ||
+          !date ||
+          invalidSameStop ||
+          (timeMode === "arrive" && !arriveBy)
+        }
         // Stays focusable while searching so keyboard focus isn't lost.
         aria-disabled={searching}
       >

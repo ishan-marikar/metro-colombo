@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "version": "v20261219-cm01",
+  "routes": [
+    "CM01"
+  ],
+  "source": "OpenStreetMap",
+  "licence": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "extract": "2026-12-19",
+  "files": {
+    "search": {
+      "path": "v20261219-cm01/search.json",
+      "sha256": "17825096f6f2d2bad9539da735b81997f64a7f7128f3f23b97bab7d392c16ff8",
+      "bytes": 146156
+    },
+    "walk": {
+      "path": "v20261219-cm01/walk.json",
+      "sha256": "d19762de07050a332831e3c96a0c942c8980340d5567b921587ff2c1e3613048",
+      "bytes": 195147
+    }
+  },
+  "counts": {
+    "places": 1463,
+    "merged": 60,
+    "edges": 15114,
+    "blocked_gates": 51,
+    "entrance_mapped": 16,
+    "entrance_inferred": 14,
+    "entrance_point": 816,
+    "entrance_none": 617,
+    "with_sinhala": 10,
+    "with_tamil": 10
+  },
+  "previous": null
+}

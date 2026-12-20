@@ -17,6 +17,7 @@ import type {
   Stop,
 } from "./types";
 import { routeColor } from "./lib/routeColor";
+import type { Line } from "./lib/stopChoice";
 import type { Occasion } from "./occasions/types";
 
 const base = "/api";
@@ -96,6 +97,7 @@ export function useStopCatalog(routes: Route[]) {
               sameName.push({
                 ...stop,
                 ids: [stop.id],
+                platforms: [stop],
                 routes: [route.code],
                 towards: destination ? [destination] : [],
                 services: [{ route: route.code, towards: destination }],
@@ -103,7 +105,10 @@ export function useStopCatalog(routes: Route[]) {
               byName.set(name, sameName);
               return;
             }
-            if (!existing.ids.includes(stop.id)) existing.ids.push(stop.id);
+            if (!existing.ids.includes(stop.id)) {
+              existing.ids.push(stop.id);
+              existing.platforms?.push(stop);
+            }
             if (!existing.routes.includes(route.code))
               existing.routes.push(route.code);
             if (destination && !existing.towards?.includes(destination))
@@ -122,7 +127,15 @@ export function useStopCatalog(routes: Route[]) {
         }),
       );
       const failed = queries.filter((query) => query.isError);
+      const lines: Line[] = queries.flatMap((query, index) =>
+        (query.data ?? []).map((direction) => ({
+          route: routes[index].code,
+          direction: direction.direction_id,
+          stopIds: direction.stops.map((stop) => stop.id),
+        })),
+      );
       return {
+        lines,
         stops: [...byName.values()]
           .flat()
           .sort((a, b) => a.stop_name_en.localeCompare(b.stop_name_en)),
@@ -234,16 +247,26 @@ export interface JourneyRequest {
   from: string;
   to: string;
   date: string;
+  /** Colombo `HH:MM` to arrive by. */
+  by?: string;
+  /** The day's last journeys instead of the next ones. */
+  last?: boolean;
+}
+
+function journeyPath({ from, to, date, by, last }: JourneyRequest): string {
+  return `/journey?${new URLSearchParams({
+    from,
+    to,
+    date,
+    ...(by ? { arrive_by: by } : {}),
+    ...(last ? { last: "1" } : {}),
+  })}`;
 }
 
 export function useJourney(request: JourneyRequest | null) {
   return useQuery({
     queryKey: ["journey", request],
-    queryFn: ({ signal }) =>
-      get<JourneyPlan>(
-        `/journey?${new URLSearchParams({ from: request!.from, to: request!.to, date: request!.date })}`,
-        signal,
-      ),
+    queryFn: ({ signal }) => get<JourneyPlan>(journeyPath(request!), signal),
     enabled: !!request,
     staleTime: MINUTE_MS,
   });

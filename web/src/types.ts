@@ -57,6 +57,8 @@ export interface CatalogStop extends Stop {
   routes: string[];
   towards?: string[];
   services?: StopService[];
+  /** Each direction's own stop, where its buses really pull in. */
+  platforms?: Stop[];
 }
 export interface Place {
   id: number;
@@ -230,6 +232,25 @@ export interface JourneyPlan {
   queried_at: string;
   is_now: boolean;
   options: JourneyOption[];
+  /** Later buses to take after missing an option, when not already in `options`. */
+  fallbacks?: JourneyOption[];
+  coverage?: { complete: boolean; missing_routes: string[] };
+}
+export interface StopDeparture {
+  stop_id: string;
+  stop_position: number;
+  route_code: string;
+  direction_id: string;
+  end_location: string;
+  slot_id: string;
+  scheduled_time: string;
+  bus?: { id?: string; registration_number: string };
+}
+export interface StopDepartures {
+  date: string;
+  queried_at: string;
+  missing_routes: string[];
+  departures: StopDeparture[];
 }
 export type RouteGeometry = FeatureCollection<Geometry>;
 export interface MapRoute {

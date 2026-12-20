@@ -26,6 +26,24 @@ import {
   towards,
 } from "../i18n";
 import { usePlaceName } from "../lib/placeNames";
+import {
+  alightTime,
+  arrivesAt,
+  boardTime,
+  BOARDING_MARGIN_MIN,
+  canStillStart,
+  deadlineAt,
+  doorTimes,
+  hasLiveEstimate,
+  missedFallback,
+  ridesOf,
+  splitByDeadline,
+  stopTime,
+  transferBetween,
+  worstTransfer,
+  type Doors,
+  type Fallback,
+} from "../lib/journeyTimes";
 import { busPosition, stopsUntil } from "../lib/tracking";
 import { OccupancyMeter } from "./OccupancyBadge";
 import { RouteChip } from "./RouteChip";
@@ -38,7 +56,6 @@ import type {
   JourneyOption,
   JourneyPlan,
   Language,
-  Leg,
   LiveBus,
   Move,
   Ride,
@@ -54,6 +71,11 @@ interface JourneyResultsProps {
   onSelect: (option: JourneyOption | null) => void;
   onRetry: () => void;
   onNextDay: () => void;
+  onLastBuses?: () => void;
+  /** Colombo `HH:MM` the rider wants to arrive by. */
+  arriveBy?: string;
+  last?: boolean;
+  doors?: Doors;
   routeColors: ReadonlyMap<string, string>;
   liveBuses: readonly LiveBus[];
   onShowBus: (bus: LiveBus) => void;
@@ -61,6 +83,7 @@ interface JourneyResultsProps {
 }
 
 const PAGE_SIZE = 5;
+const NO_DOORS: Doors = {};
 // Rupees with Western digits, as printed on Sri Lankan tickets in every language.
 const FARE_FORMAT = new Intl.NumberFormat("en-LK", {
   maximumFractionDigits: 2,
@@ -99,27 +122,6 @@ function scheduledTime(i18n: I18n, value: string | undefined): string {
 
 function knownNumber(value: number | undefined): value is number {
   return value !== undefined && Number.isFinite(value) && value >= 0;
-}
-
-function hasLiveEstimate(
-  stop: Ride["board"],
-): stop is Ride["board"] & { estimated_time: string } {
-  return stop.time_status === "live" && !!stop.estimated_time;
-}
-
-// A live estimate replaces the timetable once the operator reports one.
-function boardTime(option: JourneyOption): number {
-  const firstRide = option.legs.find((leg) => leg.kind === "ride");
-  const board = firstRide?.kind === "ride" ? firstRide.ride.board : undefined;
-  const live =
-    board && hasLiveEstimate(board)
-      ? Date.parse(board.estimated_time)
-      : Number.NaN;
-  return Number.isFinite(live) ? live : Date.parse(option.departure_time);
-}
-
-function stopTime(stop: Ride["board"]): string | undefined {
-  return hasLiveEstimate(stop) ? stop.estimated_time : stop.scheduled_time;
 }
 
 function liveRide(
@@ -184,6 +186,46 @@ function fareLabel(i18n: I18n, totalFare: JourneyOption["total_fare"]): string {
 
 // The planner returns back-to-back rides without a walking leg when the
 // change happens at the same stop.
+function TransferCheck({
+  from,
+  to,
+  walk,
+}: {
+  from: Ride;
+  to: Ride;
+  walk: Move | null;
+}) {
+  const { t, i18n } = useLingui();
+  const { status, windowMinutes, walkMinutes } = transferBetween(
+    from,
+    to,
+    walk,
+  );
+  const between =
+    windowMinutes === null ? "" : minutesLabel(i18n, windowMinutes);
+  const walking = walkMinutes === null ? "" : minutesLabel(i18n, walkMinutes);
+  const margin = minutesLabel(i18n, BOARDING_MARGIN_MIN);
+  if (status === "unknown")
+    return <p className={LEG_META}>{t`Transfer time unknown`}</p>;
+  return (
+    <>
+      {status !== "ok" && (
+        <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold text-warning">
+          <TriangleAlert size={15} className="shrink-0" aria-hidden="true" />
+          {status === "missed"
+            ? t`Connection may be missed`
+            : t`Tight connection`}
+        </p>
+      )}
+      <p className={LEG_META}>
+        {walkMinutes
+          ? t`${between} between buses, with ${walking} to walk and ${margin} to board`
+          : t`${between} between buses, with ${margin} to board`}
+      </p>
+    </>
+  );
+}
+
 function ChangeLeg({
   from,
   to,
@@ -209,12 +251,56 @@ function ChangeLeg({
         {knownNumber(wait) && (
           <p className={LEG_META}>{t`Wait about ${waitLabel}`}</p>
         )}
+        <TransferCheck from={from} to={to} walk={null} />
       </div>
     </li>
   );
 }
 
-function WalkLeg({ move, language }: { move: Move; language: Language }) {
+function DoorLeg({
+  from,
+  to,
+  minutes,
+}: {
+  from: string;
+  to: string;
+  minutes: number | null;
+}) {
+  const { t, i18n } = useLingui();
+  return (
+    <li className={LEG}>
+      <span className={LEG_ICON}>
+        <Footprints size={20} aria-hidden="true" />
+      </span>
+      <div className="min-w-0 flex-1 [&_strong]:font-semibold">
+        <strong>{t`Walk`}</strong>
+        <p className={LEG_TEXT}>
+          <Trans>From {from}</Trans>
+        </p>
+        <p className={LEG_TEXT}>
+          <Trans>To {to}</Trans>
+        </p>
+        <p className={LEG_META}>
+          {minutes === null
+            ? t`We don’t know how long this walk takes.`
+            : minutesLabel(i18n, minutes)}
+        </p>
+      </div>
+    </li>
+  );
+}
+
+function WalkLeg({
+  move,
+  language,
+  from,
+  to,
+}: {
+  move: Move;
+  language: Language;
+  from?: Ride;
+  to?: Ride;
+}) {
   const { t, i18n } = useLingui();
   const fromName = stopName(move.from_stop, language);
   const toName = stopName(move.to_stop, language);
@@ -240,6 +326,7 @@ function WalkLeg({ move, language }: { move: Move; language: Language }) {
             {knownNumber(distance) && distanceLabel(i18n, distance)}
           </p>
         )}
+        {from && to && <TransferCheck from={from} to={to} walk={move} />}
       </div>
     </li>
   );
@@ -419,11 +506,27 @@ function RideLeg({
 function JourneySteps({
   option,
   language,
+  doors,
   ...rideProps
-}: { option: JourneyOption; language: Language } & RideDisplayProps) {
+}: {
+  option: JourneyOption;
+  language: Language;
+  doors: Doors;
+} & RideDisplayProps) {
   const { t } = useLingui();
+  const rides = ridesOf(option);
+  const first = rides[0]?.board;
+  const last = rides.at(-1)?.alight;
+  const { accessMinutes, egressMinutes } = doorTimes(option, doors);
   return (
     <ol className="p-0" aria-label={t`Journey steps`}>
+      {doors.from && first && (
+        <DoorLeg
+          from={doors.from.name}
+          to={stopName(first, language)}
+          minutes={accessMinutes}
+        />
+      )}
       {option.legs.flatMap((leg, legIndex) => {
         const previous = option.legs[legIndex - 1];
         const change =
@@ -435,29 +538,123 @@ function JourneySteps({
               key={`change-${legIndex}`}
             />
           ) : null;
+        const next = option.legs[legIndex + 1];
         return [
           change,
-          <JourneyLeg
-            leg={leg}
-            language={language}
-            {...rideProps}
-            key={legIndex}
-          />,
+          leg.kind === "move" ? (
+            <WalkLeg
+              move={leg.move}
+              language={language}
+              from={previous?.kind === "ride" ? previous.ride : undefined}
+              to={next?.kind === "ride" ? next.ride : undefined}
+              key={legIndex}
+            />
+          ) : (
+            <RideLeg
+              ride={leg.ride}
+              language={language}
+              {...rideProps}
+              key={legIndex}
+            />
+          ),
         ];
       })}
+      {doors.to && last && (
+        <DoorLeg
+          from={stopName(last, language)}
+          to={doors.to.name}
+          minutes={egressMinutes}
+        />
+      )}
     </ol>
   );
 }
 
-function JourneyLeg({
-  leg,
-  language,
-  ...rideProps
-}: { leg: Leg; language: Language } & RideDisplayProps) {
-  return leg.kind === "move" ? (
-    <WalkLeg move={leg.move} language={language} />
-  ) : (
-    <RideLeg ride={leg.ride} language={language} {...rideProps} />
+function TransferBadge({ option }: { option: JourneyOption }) {
+  const { t } = useLingui();
+  const status = worstTransfer(option);
+  if (status === "ok") return null;
+  const label = {
+    missed: t`Connection may be missed`,
+    tight: t`Tight connection`,
+    unknown: t`Transfer time unknown`,
+  }[status];
+  return (
+    <span className="inline-flex min-h-5 items-center gap-1 rounded-full bg-warning-50 px-2 text-2xs font-semibold text-warning">
+      <TriangleAlert size={12} aria-hidden="true" />
+      {label}
+    </span>
+  );
+}
+
+function DoorSummary({
+  option,
+  doors,
+}: {
+  option: JourneyOption;
+  doors: Doors;
+}) {
+  const { t, i18n } = useLingui();
+  if (!doors.from && !doors.to) return null;
+  const { leave, reach } = doorTimes(option, doors);
+  const clock = (time: number) => timeLabel(i18n, new Date(time).toISOString());
+  const leaveAt = leave === null ? "" : clock(leave);
+  const reachAt = reach === null ? "" : clock(reach);
+  const fromName = doors.from?.name ?? "";
+  const toName = doors.to?.name ?? "";
+  return (
+    <span className="mt-1.5 flex flex-col gap-0.5 text-md font-semibold">
+      {doors.from && (
+        <span className={leave === null ? "font-normal text-muted" : ""}>
+          {leave === null
+            ? t`Walk from ${fromName} not included`
+            : t`Leave ${fromName} by ${leaveAt}`}
+        </span>
+      )}
+      {doors.to && (
+        <span className={reach === null ? "font-normal text-muted" : ""}>
+          {reach === null
+            ? t`Walk to ${toName} not included`
+            : t`Reach ${toName} at ${reachAt}`}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function FallbackLine({
+  fallback,
+  doors,
+  deadline,
+}: {
+  fallback: Fallback;
+  doors: Doors;
+  deadline: number | null;
+}) {
+  const { t, i18n } = useLingui();
+  const { option, waitMinutes, laterMinutes } = fallback;
+  const leaves = timeLabel(i18n, new Date(boardTime(option)).toISOString());
+  const wait = minutesLabel(i18n, waitMinutes);
+  const gap = minutesLabel(i18n, Math.abs(laterMinutes));
+  const late =
+    deadline === null
+      ? 0
+      : Math.ceil((arrivesAt(option, doors) - deadline) / 60_000);
+  const lateBy = minutesLabel(i18n, late);
+  return (
+    <p className="px-4 pb-3 text-sm leading-normal text-muted">
+      {laterMinutes > 0
+        ? t`If you miss it: next at ${leaves}, ${wait} more to wait. You arrive ${gap} later.`
+        : laterMinutes < 0
+          ? t`If you miss it: next at ${leaves}, ${wait} more to wait. It overtakes, so you arrive ${gap} sooner.`
+          : t`If you miss it: next at ${leaves}, ${wait} more to wait. You arrive at the same time.`}
+      {late > 0 && (
+        <span className="font-semibold text-warning">
+          {" "}
+          {t`That’s ${lateBy} past your arrival time.`}
+        </span>
+      )}
+    </p>
   );
 }
 
@@ -497,7 +694,10 @@ function JourneyCard({
   detailsId,
   isSelected,
   isToday,
-  isNext,
+  badge,
+  fallback,
+  doors,
+  deadline,
   onToggle,
   language,
   ...rideProps
@@ -508,7 +708,10 @@ function JourneyCard({
   isSelected: boolean;
   /** Countdowns only make sense for today's departures. */
   isToday: boolean;
-  isNext: boolean;
+  badge: string | null;
+  fallback: Fallback | null;
+  doors: Doors;
+  deadline: number | null;
   onToggle: () => void;
   language: Language;
 } & RideDisplayProps) {
@@ -528,6 +731,10 @@ function JourneyCard({
   const departure = Number.isFinite(departs)
     ? new Date(departs).toISOString()
     : option.departure_time;
+  const alights = alightTime(option);
+  const arrival = Number.isFinite(alights)
+    ? new Date(alights).toISOString()
+    : option.arrival_time;
   const lead =
     isToday && Number.isFinite(departs) ? countdown(departs, now) : null;
   const leadText = lead && countdownLabel(i18n, lead);
@@ -535,7 +742,7 @@ function JourneyCard({
     <>
       <span>{scheduledTime(i18n, departure)}</span>
       <ArrowRight size={leadText ? 14 : 18} aria-hidden="true" />
-      <span>{scheduledTime(i18n, option.arrival_time)}</span>
+      <span>{scheduledTime(i18n, arrival)}</span>
     </>
   );
   const timeSource = liveEstimate ? t`Live estimate` : t`Scheduled`;
@@ -551,9 +758,9 @@ function JourneyCard({
         aria-controls={detailsId}
         onClick={onToggle}
       >
-        {isNext && (
+        {badge && (
           <Badge tone="soon" className="mb-1.5">
-            {t`Next bus`}
+            {badge}
           </Badge>
         )}
         {leadText ? (
@@ -578,6 +785,7 @@ function JourneyCard({
             {timeSource}
           </span>
         </span>
+        <DoorSummary option={option} doors={doors} />
         {live && <LiveStatus ride={live.ride} bus={live.bus} />}
         <span className="mt-3 flex flex-wrap items-center gap-2">
           <span className="flex flex-wrap gap-1">
@@ -598,6 +806,7 @@ function JourneyCard({
               other="Change bus # times"
             />
           </span>
+          <TransferBadge option={option} />
           {assignment !== "all" && (
             // Dashed and quiet: the trip is still on, it just can't be
             // followed live until a bus is put on it.
@@ -627,13 +836,21 @@ function JourneyCard({
           </span>
         </span>
       </button>
+      {fallback && (
+        <FallbackLine fallback={fallback} doors={doors} deadline={deadline} />
+      )}
       <div
         id={detailsId}
         className="border-t border-line bg-tint-50 px-4 pt-4 pb-2"
         hidden={!isSelected}
       >
         {isSelected && (
-          <JourneySteps option={option} language={language} {...rideProps} />
+          <JourneySteps
+            option={option}
+            language={language}
+            doors={doors}
+            {...rideProps}
+          />
         )}
       </div>
     </li>
@@ -649,13 +866,17 @@ export default function JourneyResults({
   onSelect,
   onRetry,
   onNextDay,
+  onLastBuses,
+  arriveBy,
+  last = false,
+  doors = NO_DOORS,
   routeColors,
   liveBuses,
   onShowBus,
   onTrack,
 }: JourneyResultsProps) {
   const id = useId();
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const [now, setNow] = useState(Date.now);
   const [pagination, setPagination] = useState<{
     plan: JourneyPlan | undefined;
@@ -665,12 +886,28 @@ export default function JourneyResults({
   const expanded = plan !== undefined && expandedPlan === plan;
   const visibleCount = pagination.plan === plan ? pagination.count : PAGE_SIZE;
   const today = colomboDate(now);
-  const options = useMemo(() => {
-    if (!plan) return [];
-    return plan.options
-      .filter((option) => plan.date > today || boardTime(option) >= now)
-      .sort((a, b) => boardTime(a) - boardTime(b));
-  }, [plan, today, now]);
+  const deadline = plan && arriveBy ? deadlineAt(plan.date, arriveBy) : null;
+  const { options, onTimeCount } = useMemo(() => {
+    if (!plan) return { options: [], onTimeCount: 0 };
+    const upcoming = plan.options.filter(
+      (option) => plan.date > today || canStillStart(option, doors, now),
+    );
+    if (deadline !== null) {
+      const { onTime, later } = splitByDeadline(upcoming, deadline, doors);
+      return { options: [...onTime, ...later], onTimeCount: onTime.length };
+    }
+    return {
+      options: upcoming.sort((a, b) =>
+        last ? boardTime(b) - boardTime(a) : boardTime(a) - boardTime(b),
+      ),
+      onTimeCount: 0,
+    };
+  }, [plan, today, now, deadline, last, doors]);
+  // Compared before paging, so the last option shown still knows what follows it.
+  const pool = useMemo(
+    () => [...(plan?.options ?? []), ...(plan?.fallbacks ?? [])],
+    [plan],
+  );
 
   useEffect(() => {
     if (
@@ -706,7 +943,7 @@ export default function JourneyResults({
 
   useEffect(() => {
     if (plan?.date !== today || options.length === 0) return;
-    const nextDeparture = boardTime(options[0]);
+    const nextDeparture = Math.min(...options.map(boardTime));
     if (!Number.isFinite(nextDeparture)) return;
     const timeout = window.setTimeout(
       () => setNow(Date.now()),
@@ -716,10 +953,12 @@ export default function JourneyResults({
   }, [plan, today, options]);
 
   const isToday = plan?.date === today;
-  const nextIndex = nextBusIndex(options, isToday, now);
+  const soonestFirst = deadline === null && !last;
+  const nextIndex = soonestFirst ? nextBusIndex(options, isToday, now) : -1;
   const foldedIndexes = new Set(
     options.flatMap((option, index) =>
       isToday &&
+      soonestFirst &&
       busAssignment(option) !== "all" &&
       boardTime(option) >= now &&
       boardTime(option) <= now + 30 * 60_000
@@ -813,16 +1052,45 @@ export default function JourneyResults({
     );
   }
 
+  const deadlineLabel =
+    deadline === null ? "" : timeLabel(i18n, new Date(deadline).toISOString());
+  const missingRoutes = plan.coverage?.missing_routes.join(", ");
+  const badgeFor = (index: number) => {
+    if (index === nextIndex) return t`Next bus`;
+    if (index !== 0) return null;
+    if (last) return t`Last option shown`;
+    return onTimeCount > 0 ? t`Leaves latest` : null;
+  };
+
   return (
     <section className="mt-6" aria-labelledby={`${id}-heading`}>
       <div className="flex items-center justify-between gap-2.5">
         <h3 id={`${id}-heading`} className="text-xl font-semibold">
-          {t`Buses for your trip`}
+          {deadline !== null
+            ? t`Arrive by ${deadlineLabel}`
+            : last
+              ? t`Last buses of the day`
+              : t`Buses for your trip`}
         </h3>
         <Badge>
           <Plural value={options.length} one="# option" other="# options" />
         </Badge>
       </div>
+      {last && (
+        <Notice tone="warning" className="mt-3">
+          {t`The latest buses on the timetable often don’t run. Take an earlier one if you can, and have another way home.`}
+        </Notice>
+      )}
+      {missingRoutes && (
+        <Notice tone="warning" className="mt-3">
+          {t`We couldn’t load the timetable for ${missingRoutes}, so some journeys may be missing.`}
+        </Notice>
+      )}
+      {deadline !== null && onTimeCount === 0 && (
+        <Notice className="mt-3">
+          {t`No bus we can still show gets there by ${deadlineLabel}. These arrive soonest after.`}
+        </Notice>
+      )}
       <ol className="mt-4 flex flex-col gap-3">
         {options.map((option, index) => {
           const folded = foldedIndexes.has(index);
@@ -831,6 +1099,11 @@ export default function JourneyResults({
           const isSelected = selected !== null && journeyKey(selected) === key;
           return (
             <Fragment key={key}>
+              {onTimeCount > 0 && index === onTimeCount && (
+                <li className="mt-2 text-sm font-semibold text-muted">
+                  {t`Arriving after ${deadlineLabel}`}
+                </li>
+              )}
               {index === firstFoldedIndex && (
                 <li className="flex items-center justify-between gap-3 rounded-lg border border-dashed border-line-strong px-4 py-2 text-sm text-muted">
                   <span>
@@ -857,7 +1130,10 @@ export default function JourneyResults({
                   detailsId={`${id}-steps-${index}`}
                   isSelected={isSelected}
                   isToday={isToday}
-                  isNext={index === nextIndex}
+                  badge={badgeFor(index)}
+                  fallback={missedFallback(option, pool, doors)}
+                  doors={doors}
+                  deadline={deadline}
                   onToggle={() => onSelect(isSelected ? null : option)}
                   language={language}
                   routeColors={routeColors}
@@ -884,6 +1160,16 @@ export default function JourneyResults({
         >
           <ChevronDown size={18} aria-hidden="true" />
           {t`Show more journeys (${remaining} more)`}
+        </Button>
+      )}
+      {(last || onLastBuses) && (
+        <Button
+          variant="quiet"
+          block
+          className="mt-3"
+          onClick={last ? onNextDay : onLastBuses}
+        >
+          {last ? t`Show the next day` : t`Show the last buses of the day`}
         </Button>
       )}
       <p className="mt-4 text-xs text-muted">{t`All times are Sri Lanka time.`}</p>

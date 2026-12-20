@@ -1,4 +1,5 @@
 import { distanceMeters, type JourneyRequest } from "../api";
+import { isClockTime } from "./journeyTimes";
 import {
   findLiveBus,
   type JourneyPlan,
@@ -18,7 +19,14 @@ export interface SavedRide {
 }
 
 export function encodeTripRequest(request: JourneyRequest): string {
-  return new URLSearchParams({ ...request }).toString();
+  const { from, to, date, by, last } = request;
+  return new URLSearchParams({
+    from,
+    to,
+    date,
+    ...(by ? { by } : {}),
+    ...(last ? { last: "1" } : {}),
+  }).toString();
 }
 
 export function decodeTripRequest(value: unknown): JourneyRequest | null {
@@ -35,6 +43,9 @@ export function decodeTripRequest(value: unknown): JourneyRequest | null {
     parsed.toISOString().slice(0, 10) !== date
   )
     return null;
+  const by = params.get("by");
+  if (by && isClockTime(by)) return { from, to, date, by };
+  if (params.get("last") === "1") return { from, to, date, last: true };
   return { from, to, date };
 }
 
