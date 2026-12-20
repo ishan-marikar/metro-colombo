@@ -602,3 +602,24 @@ test("a walk that isn't known is said to be left out of the times", () => {
   assert.match(html, /Walk to Town Hall not included/);
   assert.doesNotMatch(html, /Reach Town Hall/);
 });
+
+test("a rider on the way to the stop keeps their bus", () => {
+  const soon = boardingIn(option, 6);
+  const html = renderPlan(
+    { date: colomboDate(), options: [soon] },
+    { doors: { from: { name: "Home", minutes: () => 8 } }, selected: soon },
+  );
+  assert.doesNotMatch(html, /No more scheduled departures/);
+  assert.match(html, /may miss this one if you haven’t set off/);
+  assert.match(html, /Journey steps/);
+});
+
+test("a timetable outage isn't called a day without buses", () => {
+  const html = renderPlan({
+    options: [],
+    coverage: { complete: true, missing_routes: ["CM01"] },
+  });
+  assert.match(html, /couldn’t load the timetable for CM01/);
+  assert.match(html, /Try again/);
+  assert.doesNotMatch(html, /No scheduled journeys found/);
+});

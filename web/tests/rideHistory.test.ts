@@ -57,8 +57,9 @@ const history = (more: Partial<RideHistory> = {}): RideHistory => ({
       to: { stop_id: "b", stop_code: "b", name: "b" },
       usual: [hour(6, 36), hour(7, 47), hour(8, 50)],
       recent: [
-        { left_at: at("06:30"), minutes: 50 },
-        { left_at: at("07:00"), minutes: 57 },
+        { left_at: at("06:10"), minutes: 60 },
+        { left_at: at("06:30"), minutes: 62 },
+        { left_at: at("06:50"), minutes: 64 },
       ],
     },
   ],
@@ -76,8 +77,29 @@ describe("usual ride times", () => {
     const found = find(history());
     expect(found?.usual.median).toBe(50);
     expect([found?.from.id, found?.to.id]).toEqual(["a", "b"]);
-    // 50 against 36, and 57 against 47.
-    expect(found?.today).toEqual({ minutes: 54, over: 12, rides: 2, ago: 3 });
+    expect(found?.today).toEqual({
+      minutes: 62,
+      over: 26,
+      rides: 3,
+      ago: 6,
+      pace: "slower",
+    });
+  });
+
+  test("today only stands out beyond what nine rides in ten take", () => {
+    const pace = (minutes: number[]) => {
+      const { pairs } = history();
+      const recent = minutes.map((took, index) => ({
+        left_at: at("06:40") + index * 60_000,
+        minutes: took,
+      }));
+      return find(history({ pairs: [{ ...pairs[0], recent }] }))?.today?.pace;
+    };
+    expect(pace([44, 46, 48])).toBe("normal");
+    expect(pace([57, 59, 58])).toBe("normal");
+    expect(pace([61, 62, 64])).toBe("slower");
+    expect(pace([40, 41, 42])).toBe("quicker");
+    expect(pace([64, 65])).toBeUndefined();
   });
 
   test.each([

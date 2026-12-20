@@ -75,13 +75,18 @@ export const JourneyRoutes = Layer.unwrap(
     const cachedSearch = <A>(
       key: string,
       search: Effect.Effect<A, UpstreamError>,
+      missingRoutes: (plan: A) => ReadonlyArray<string> | undefined,
     ) =>
       Effect.gen(function* () {
         const staleKey = `${key}|stale`;
         const cached = yield* kept(key);
         if (Option.isSome(cached)) return cached.value;
         const searched = yield* search.pipe(
-          Effect.map((plan) => ({ plan: plan as unknown, fresh: true })),
+          Effect.map((plan) => ({
+            plan: plan as unknown,
+            fresh: true,
+            whole: !missingRoutes(plan)?.length,
+          })),
           Effect.catchIf(
             (error) => error.status === 400 && error.detail !== undefined,
             (error) => Effect.fail(new BadRequest({ message: error.detail! })),
@@ -89,7 +94,11 @@ export const JourneyRoutes = Layer.unwrap(
           Effect.catchTag("UpstreamError", (error) =>
             Effect.flatMap(kept(staleKey), (stale) =>
               Option.isSome(stale)
-                ? Effect.succeed({ plan: stale.value, fresh: false })
+                ? Effect.succeed({
+                    plan: stale.value,
+                    fresh: false,
+                    whole: false,
+                  })
                 : Effect.fail(error),
             ),
           ),
@@ -97,7 +106,8 @@ export const JourneyRoutes = Layer.unwrap(
         if (searched.fresh) {
           const body = utf8.encode(JSON.stringify(searched.plan));
           yield* cache.put(key, body, JOURNEY_TTL_SECONDS);
-          yield* cache.put(staleKey, body, JOURNEY_STALE_TTL_SECONDS);
+          if (searched.whole || Option.isNone(yield* kept(staleKey)))
+            yield* cache.put(staleKey, body, JOURNEY_STALE_TTL_SECONDS);
         }
         return searched.plan;
       });
@@ -136,6 +146,7 @@ export const JourneyRoutes = Layer.unwrap(
       return yield* cachedSearch(
         `journey/${from}|${to}|${date}${mode}`,
         upstream.journey(from, to, date, search),
+        (plan) => plan.coverage?.missing_routes,
       );
     });
 
@@ -166,6 +177,7 @@ export const JourneyRoutes = Layer.unwrap(
       return yield* cachedSearch(
         `departures/${stops.join(",")}|${date}`,
         upstream.departures(stops, date),
+        (board) => board.missing_routes,
       );
     });
 

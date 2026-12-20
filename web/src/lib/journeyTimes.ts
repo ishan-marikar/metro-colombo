@@ -215,13 +215,18 @@ function startTime(option: JourneyOption, doors: Doors): number {
   return boardTime(option) - (accessMinutes ?? 0) * MINUTE_MS;
 }
 
-/** Whether there's still time to walk to the first stop. */
-export function canStillStart(
+/** Whether the first bus is still to leave. */
+export function canStillStart(option: JourneyOption, now: number): boolean {
+  return boardTime(option) >= now;
+}
+
+/** Whether someone still at the door would miss the first bus. They may be on their way already. */
+export function walkTooLate(
   option: JourneyOption,
   doors: Doors,
   now: number,
 ): boolean {
-  return startTime(option, doors) >= now;
+  return !!doors.from && startTime(option, doors) < now;
 }
 
 function walkingMinutes(option: JourneyOption, doors: Doors): number {

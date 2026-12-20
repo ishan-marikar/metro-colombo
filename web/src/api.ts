@@ -286,6 +286,15 @@ function journeyPath({ from, to, date, by, last }: JourneyRequest): string {
   })}`;
 }
 
+/** A server from before these searches existed answers with the next buses instead. */
+export function answersSearch(
+  request: JourneyRequest,
+  plan: JourneyPlan,
+): JourneyPlan {
+  if ((request.by || request.last) && !plan.coverage) throw new ApiError(503);
+  return plan;
+}
+
 /** Several stop pairs searched side by side and read as one plan. */
 export function useJourneys(requests: readonly JourneyRequest[], doors: Doors) {
   const combine = useCallback(
@@ -317,8 +326,11 @@ export function useJourneys(requests: readonly JourneyRequest[], doors: Doors) {
   return useQueries({
     queries: requests.map((request) => ({
       queryKey: ["journey", request],
-      queryFn: ({ signal }: { signal: AbortSignal }) =>
-        get<JourneyPlan>(journeyPath(request), signal),
+      queryFn: async ({ signal }: { signal: AbortSignal }) =>
+        answersSearch(
+          request,
+          await get<JourneyPlan>(journeyPath(request), signal),
+        ),
       staleTime: MINUTE_MS,
     })),
     combine,

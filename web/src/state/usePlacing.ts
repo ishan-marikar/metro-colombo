@@ -12,6 +12,7 @@ import {
 } from "../lib/savedPlaces";
 import { stopAt, targetOf, type Spot } from "../lib/spot";
 import type { StopTarget } from "../lib/stopCard";
+import { turns } from "../lib/turns";
 import type { Point } from "../lib/walking";
 import type { CatalogStop } from "../types";
 import type { SavedPlacesState } from "./useSavedPlaces";
@@ -47,6 +48,7 @@ export function usePlacing(
     stop: CatalogStop;
     spot: Spot | null;
   } | null>(null);
+  const [turn] = useState(turns);
   const end = placing?.kind === "end" ? placing.end : "from";
 
   const open = (next: Placing) => {
@@ -60,25 +62,35 @@ export function usePlacing(
       start && "kind" in start && start.kind === "stop"
         ? start.stop
         : (start as Point | null);
+    turn.take();
     setPlacing(next);
     setChosen(null);
     setPoint(null);
     setTarget(at ? { latitude: at.latitude, longitude: at.longitude } : null);
   };
-  const close = () => setPlacing(null);
+  const close = () => {
+    turn.take();
+    setPlacing(null);
+  };
   const choose = (stop: CatalogStop | null, spot: Spot | null = null) => {
+    turn.take();
     setChosen(stop && { stop, spot });
     const at = spot ?? stop;
     if (at) setTarget({ latitude: at.latitude, longitude: at.longitude });
   };
   const onPoint = (next: Point, byRider: boolean) => {
     setPoint(next);
-    if (byRider) setChosen(null);
+    if (!byRider) return;
+    turn.take();
+    setChosen(null);
   };
   const locate = async () => {
+    const current = turn.take();
     const here = await currentPosition();
+    if (!current()) return true;
     if (!here) return false;
     setChosen(null);
+    setPoint(here);
     setTarget(here);
     return true;
   };
@@ -91,7 +103,7 @@ export function usePlacing(
   const confirm = ({ spot: place, stopId, label, star }: PlaceChoice) => {
     const stop = stopAt(stops, stopId);
     if (!placing || !stop) return;
-    const kept = targetOf(place, stop);
+    const kept = targetOf(place, stop, end);
     const { saved, update } = savedPlaces;
     if (placing.kind === "slot") {
       const next = fillSlot(saved, placing.slot, kept);
@@ -110,7 +122,11 @@ export function usePlacing(
         place && cleanLabel(label)
           ? { ...place, name: cleanLabel(label) }
           : place;
-      trip.changeEnd(placing.end, stop, named && { ...named, stopId });
+      trip.changeEnd(
+        placing.end,
+        stop,
+        named && { ...named, stopId, stopFor: end },
+      );
     }
     close();
   };

@@ -9,6 +9,7 @@ import {
   splitByDeadline,
   transferBetween,
   transfersOf,
+  walkTooLate,
   type Doors,
 } from "../src/lib/journeyTimes";
 import type {
@@ -114,8 +115,15 @@ test("an unknown walk leaves the door times out instead of inventing them", () =
 
 test("a stop on its own adds no walk", () => {
   expect(doorTimes(B, {}).reach).toBe(Date.parse(at("08:20")));
-  expect(canStillStart(B, {}, Date.parse(at("08:04")))).toBe(true);
-  expect(canStillStart(B, doors, Date.parse(at("07:59")))).toBe(false);
+  expect(canStillStart(B, Date.parse(at("08:04")))).toBe(true);
+});
+
+test("a bus stays listed until it leaves, flagged once the walk no longer fits", () => {
+  expect(canStillStart(B, Date.parse(at("07:59")))).toBe(true);
+  expect(canStillStart(B, Date.parse(at("08:05")))).toBe(false);
+  expect(walkTooLate(B, doors, Date.parse(at("07:50")))).toBe(false);
+  expect(walkTooLate(B, doors, Date.parse(at("07:59")))).toBe(true);
+  expect(walkTooLate(B, {}, Date.parse(at("08:03")))).toBe(false);
 });
 
 describe("transfers", () => {

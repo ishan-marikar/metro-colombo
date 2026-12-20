@@ -36,6 +36,11 @@ import {
   type StopOption,
 } from "../lib/spot";
 import { stopPairs, type Line, type StopPair } from "../lib/stopChoice";
+import {
+  clearTripSpots,
+  loadTripSpots,
+  storeTripSpots,
+} from "../lib/tripSpots";
 import type { PlaceIndex } from "./usePlaceIndex";
 import {
   COLOMBO_OFFSET_MS,
@@ -93,10 +98,17 @@ export function useTrip(
 ) {
   const { t, i18n } = useLingui();
   const { language } = useLanguage();
+  const [searchRequest, setSearchRequest] = useSearchParam("journey");
+  const [searchRide] = useSearchParam("ride");
+  const request = useMemo(
+    () => decodeTripRequest(searchRequest),
+    [searchRequest],
+  );
+  const [restored] = useState(() => loadTripSpots(request));
   const [from, setFrom] = useState<CatalogStop | null>(null);
   const [to, setTo] = useState<CatalogStop | null>(null);
-  const [fromSpot, setFromSpot] = useState<Spot | null>(null);
-  const [toSpot, setToSpot] = useState<Spot | null>(null);
+  const [fromSpot, setFromSpot] = useState<Spot | null>(restored?.from ?? null);
+  const [toSpot, setToSpot] = useState<Spot | null>(restored?.to ?? null);
   // A stop id picked over the suggested ones, empty to compare them all.
   const [fromChoice, setFromPick] = useState<string | null>(null);
   const [toChoice, setToPick] = useState<string | null>(null);
@@ -107,12 +119,6 @@ export function useTrip(
   const [timeMode, setTimeMode] = useState<TimeMode>("next");
   const [arriveBy, setArriveBy] = useState("");
   const [date, setDate] = useState(colomboDate);
-  const [searchRequest, setSearchRequest] = useSearchParam("journey");
-  const [searchRide] = useSearchParam("ride");
-  const request = useMemo(
-    () => decodeTripRequest(searchRequest),
-    [searchRequest],
-  );
   const [selectedJourney, setSelectedJourney] = useState<JourneyOption | null>(
     null,
   );
@@ -143,8 +149,8 @@ export function useTrip(
     () => access(toSpot, "to"),
     [toSpot, platforms, lines, index],
   );
-  const fromPick = pickedStop(fromAccess, fromChoice, fromSpot);
-  const toPick = pickedStop(toAccess, toChoice, toSpot);
+  const fromPick = pickedStop(fromAccess, fromChoice, fromSpot, "from");
+  const toPick = pickedStop(toAccess, toChoice, toSpot, "to");
   const doors = useMemo<Doors>(
     () => ({ from: fromAccess?.door, to: toAccess?.door }),
     [fromAccess, toAccess],
@@ -213,6 +219,7 @@ export function useTrip(
   }, [tripOpen, request, setTripOpen]);
 
   const clearJourney = () => {
+    clearTripSpots();
     void setSearchRequest(null);
     setSelectedJourney(null);
   };
@@ -330,6 +337,7 @@ export function useTrip(
     setTo(end);
     setFromSpot(keepFrom);
     setToSpot(keepTo);
+    storeTripSpots(first, { from: keepFrom, to: keepTo });
     setExtraPairs({ for: `${first.from}|${first.to}`, pairs: others });
     setDate(day);
     setSelectedJourney(null);

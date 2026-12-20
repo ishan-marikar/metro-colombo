@@ -274,11 +274,24 @@ test("a trip past midnight arrives the next day", async () => {
   assert.equal(plan.options[0]?.total_minutes, 25);
 });
 
-test("a route without a timetable is named in the plan", async () => {
+test("a search fails when no route has a timetable, rather than finding no buses", async () => {
   const { run } = setup({ [TIMETABLE]: { status: 503 } });
-  const plan = await run((u) => u.journey("s0", "s2", "2026-12-10"));
-  assert.deepEqual(plan.options, []);
-  assert.deepEqual(plan.coverage?.missing_routes, ["R1"]);
+  await assert.rejects(
+    run((u) => u.journey("s0", "s2", "2026-12-10")),
+    /no timetable/,
+  );
+});
+
+test("a stop's departures run to the end of the day", async () => {
+  const trips = Array.from({ length: 90 }, (_, index) => {
+    const at = (minutes: number) =>
+      `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    const start = 5 * 60 + index * 10;
+    return trip(`t${index}`, [at(start), at(start + 2), at(start + 4)]);
+  });
+  const { run } = setup(timetableOf(trips));
+  const board = await run((u) => u.departures(["s0"], "2026-12-10"));
+  assert.equal(board.departures.length, 90);
 });
 
 test("a stop's departures leave out buses that end there and fail without any timetable", async () => {

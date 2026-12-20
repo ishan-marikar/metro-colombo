@@ -44,7 +44,6 @@ export type TimetableData = Schema.Schema.Type<typeof TimetableData>;
 const COLOMBO_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const DAY_MINUTES = 24 * 60;
-const MAX_DEPARTURES = 60;
 const TRANSFER_WALK_METERS = 800;
 const MIN_TRANSFER_MINUTES = 2;
 const WALK_METERS_PER_MINUTE = 80;
@@ -554,10 +553,8 @@ export const planDepartures = (input: {
     date,
     queried_at: new Date(now).toISOString(),
     missing_routes: [...input.missingRoutes],
-    departures: departures
-      .sort(
-        (a, b) => Date.parse(a.scheduled_time) - Date.parse(b.scheduled_time),
-      )
-      .slice(0, MAX_DEPARTURES),
+    departures: departures.sort(
+      (a, b) => Date.parse(a.scheduled_time) - Date.parse(b.scheduled_time),
+    ),
   };
 };

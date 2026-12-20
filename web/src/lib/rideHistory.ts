@@ -48,7 +48,14 @@ export interface UsualRide {
   through: string;
   usual: UsualHour;
   /** How today's latest rides compare, when there are enough fresh ones. */
-  today: { minutes: number; over: number; rides: number; ago: number } | null;
+  today: {
+    minutes: number;
+    over: number;
+    rides: number;
+    ago: number;
+    /** Out of the ordinary only beyond what nine rides in ten take. */
+    pace: "slower" | "quicker" | "normal";
+  } | null;
 }
 
 const MINUTE = 60_000;
@@ -58,7 +65,7 @@ const DAY = 24 * HOUR;
 const STALE_DAYS = 4;
 const RECENT_MS = 90 * MINUTE;
 const HEARD_MS = 80 * MINUTE;
-const MIN_RECENT = 2;
+const MIN_RECENT = 3;
 
 const hourOf = (time: number) =>
   new Date(time + COLOMBO_OFFSET_MS).getUTCHours();
@@ -110,6 +117,8 @@ export function usualRide(
         ...item,
         done: item.left_at + item.minutes * MINUTE,
         over: normal ? item.minutes - normal.median : null,
+        late: normal ? item.minutes - normal.p90 : 0,
+        early: normal ? normal.p10 - item.minutes : 0,
       };
     })
     .filter(
@@ -140,6 +149,12 @@ export function usualRide(
           ago: Math.round(
             (now - Math.max(...fresh.map((item) => item.done))) / MINUTE,
           ),
+          pace:
+            mean(fresh.map((item) => item.late)) > 0
+              ? "slower"
+              : mean(fresh.map((item) => item.early)) > 0
+                ? "quicker"
+                : "normal",
         }
       : null,
   };

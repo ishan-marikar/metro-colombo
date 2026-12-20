@@ -23,8 +23,16 @@ export type SavedTarget =
       latitude: number;
       longitude: number;
       stop: SavedStop;
+      stopFor?: "from" | "to";
     }
-  | { kind: "pin"; latitude: number; longitude: number; stop: SavedStop };
+  | {
+      kind: "pin";
+      latitude: number;
+      longitude: number;
+      stop: SavedStop;
+      /** Whether the stop was chosen for leaving here or for arriving. */
+      stopFor?: "from" | "to";
+    };
 
 export interface SavedPlace {
   id: string;

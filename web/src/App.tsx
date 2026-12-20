@@ -173,6 +173,10 @@ function Home() {
   const trip = useTrip(catalog.stops, catalog.lines, placeIndex);
   const savedPlaces = useSavedPlaces();
   const { saved } = savedPlaces;
+  const tripHasPlace = !!(trip.fromSpot || trip.toSpot);
+  useEffect(() => {
+    if (tripHasPlace) wantPlaces();
+  }, [tripHasPlace, wantPlaces]);
   const placing = usePlacing(catalog.stops, trip, savedPlaces);
   const live = useLiveBuses(routeCodeById);
   const browser = useRouteBrowser(routes);
@@ -481,6 +485,8 @@ function Home() {
     setSelectedStop(null);
     snapBeforeStop.current = null;
     if (tab !== "plan") changeTab("plan");
+    // Following a bus would carry the pin along with it.
+    selection.dispatch({ type: "pan" });
     placing.open(next);
     setSnap("half");
   };
@@ -518,7 +524,7 @@ function Home() {
     const spot = trip[`${end}Spot`];
     const stop = trip[end];
     const access = trip[`${end}Access`];
-    const star = stop && starOf(targetOf(spot, stop));
+    const star = stop && starOf(targetOf(spot, stop, end));
     return {
       spot,
       action: star && (

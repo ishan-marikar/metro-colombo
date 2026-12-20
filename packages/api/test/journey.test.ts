@@ -278,3 +278,29 @@ test("departures take several stops, in any order, as one board", async () => {
   assert.equal((await h.get("/api/departures")).status, 400);
   assert.equal((await h.get("/api/departures?stops=NOPE")).status, 400);
 });
+
+test("a plan missing a timetable doesn't replace a whole one kept for outages", async () => {
+  const plan = (missing: string[]) => ({
+    ...PLAN,
+    options: missing.length ? [] : PLAN.options,
+    coverage: { complete: true, missing_routes: missing },
+  });
+  let answer: Effect.Effect<
+    ReturnType<typeof plan>,
+    UpstreamError
+  > = Effect.succeed(plan([]));
+  const h = await harness(JourneyRoutes, {
+    upstream: { journey: () => Effect.suspend(() => answer) },
+  });
+  const url = q(UUID_A, UUID_B, "2026-10-13");
+  const options = async () =>
+    ((await (await h.get(url)).json()) as { options: unknown[] }).options
+      .length;
+  assert.equal(await options(), 1);
+  h.time.advance(61_000);
+  answer = Effect.succeed(plan(["CM01"]));
+  assert.equal(await options(), 0);
+  h.time.advance(61_000);
+  answer = Effect.fail(new UpstreamError({ message: "down" }));
+  assert.equal(await options(), 1);
+});

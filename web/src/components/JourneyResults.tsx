@@ -32,6 +32,7 @@ import {
   boardTime,
   BOARDING_MARGIN_MIN,
   canStillStart,
+  walkTooLate,
   deadlineAt,
   doorTimes,
   hasLiveEstimate,
@@ -796,6 +797,11 @@ function JourneyCard({
           </span>
         </span>
         <DoorSummary option={option} doors={doors} />
+        {isToday && walkTooLate(option, doors, now) && (
+          <span className="mt-1 block text-sm font-semibold text-warning">
+            {t`You may miss this one if you haven’t set off yet.`}
+          </span>
+        )}
         {live && <LiveStatus ride={live.ride} bus={live.bus} />}
         <span className="mt-3 flex flex-wrap items-center gap-2">
           <span className="flex flex-wrap gap-1">
@@ -901,7 +907,7 @@ export default function JourneyResults({
   const { options, onTimeCount } = useMemo(() => {
     if (!plan) return { options: [], onTimeCount: 0 };
     const upcoming = plan.options.filter(
-      (option) => plan.date > today || canStillStart(option, doors, now),
+      (option) => plan.date > today || canStillStart(option, now),
     );
     if (deadline !== null) {
       const { onTime, later } = splitByDeadline(upcoming, deadline, doors);
@@ -1040,6 +1046,26 @@ export default function JourneyResults({
       </Notice>
     );
   }
+  const missingRoutes = plan.coverage?.missing_routes.join(", ");
+  if (missingRoutes && !plan.options.length) {
+    return (
+      <Notice
+        tone="warning"
+        role="alert"
+        className={STATE}
+        icon={<TriangleAlert size={26} aria-hidden="true" />}
+        title={t`Could not load journeys`}
+        action={
+          <Button size="sm" onClick={onRetry}>
+            <RefreshCw size={18} aria-hidden="true" />
+            {t`Try again`}
+          </Button>
+        }
+      >
+        {t`We couldn’t load the timetable for ${missingRoutes}, so some journeys may be missing.`}
+      </Notice>
+    );
+  }
   if (!options.length) {
     const expiredToday = plan.date === today && plan.options.length > 0;
     return (
@@ -1065,7 +1091,6 @@ export default function JourneyResults({
 
   const deadlineLabel =
     deadline === null ? "" : timeLabel(i18n, new Date(deadline).toISOString());
-  const missingRoutes = plan.coverage?.missing_routes.join(", ");
   const badgeFor = (index: number) => {
     if (index === nextIndex) return t`Next bus`;
     if (index !== 0) return null;

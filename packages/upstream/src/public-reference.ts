@@ -151,6 +151,10 @@ export const PublicReference = Layer.effect(
           [...new Set(current.routes.map((route) => route.code))],
           date,
         );
+        if (byDirection.size === 0 && missingRoutes.length)
+          return yield* new UpstreamError({
+            message: "no timetable for any route",
+          });
         return planJourney({
           network: current,
           timetables: byDirection,

@@ -5,9 +5,6 @@ import { dateLabel, minutesLabel, timeLabel } from "../i18n";
 import type { UsualRide } from "../lib/rideHistory";
 import { COLOMBO_OFFSET_MS, stopName, type Language } from "../types";
 
-// Less than this is the ordinary spread between two buses.
-const NOTABLE_MIN = 5;
-
 export function UsualRideNote({
   usual: found,
   language,
@@ -69,11 +66,11 @@ export function UsualRideNote({
       </p>
       {today && (
         <p
-          className={`mt-1 ${today.over >= NOTABLE_MIN ? "font-semibold text-warning" : ""}`}
+          className={`mt-1 ${today.pace === "slower" ? "font-semibold text-warning" : ""}`}
         >
-          {today.over >= NOTABLE_MIN
+          {today.pace === "slower"
             ? t`Buses are slower today: the latest rides took ${tookToday}, ${off} more than usual.`
-            : today.over <= -NOTABLE_MIN
+            : today.pace === "quicker"
               ? t`Buses are quicker today: the latest rides took ${tookToday}, ${off} less than usual.`
               : t`Today looks normal: the latest rides took ${tookToday}.`}{" "}
           <span className="font-normal text-muted">

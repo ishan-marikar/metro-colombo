@@ -17,6 +17,8 @@ export type Spot = Point & {
   name: string;
   /** The stop the rider chose for it, when that was up to them. */
   stopId?: string;
+  /** Which way they were going; the other way uses the other side of the road. */
+  stopFor?: "from" | "to";
 } & ({ kind: "place"; placeId: string } | { kind: "pin" });
 
 export interface StopOption {
@@ -107,11 +109,14 @@ export function pickedStop(
   access: SpotAccess | null,
   pick: string | null,
   spot: Spot | null,
+  end: "from" | "to",
 ): string | null {
   const at = (id: string) =>
     access?.options.findIndex(({ stop }) => stop.id === id) ?? -1;
   if (pick !== null) return at(pick) >= 0 ? pick : null;
-  return spot?.stopId && at(spot.stopId) > 0 ? spot.stopId : null;
+  return spot?.stopId && spot.stopFor === end && at(spot.stopId) > 0
+    ? spot.stopId
+    : null;
 }
 
 /** The catalogue entry for a stop id, standing at that exact platform. */
@@ -134,10 +139,19 @@ export function placeSpot(place: PublicPlace, language: Language): Spot {
   };
 }
 
-export function targetOf(spot: Spot | null, stop: Stop): SavedTarget {
+export function targetOf(
+  spot: Spot | null,
+  stop: Stop,
+  stopFor?: "from" | "to",
+): SavedTarget {
   if (!spot) return { kind: "stop", stop: savedStop(stop) };
   const { latitude, longitude } = spot;
-  const at = { latitude, longitude, stop: savedStop(stop) };
+  const at = {
+    latitude,
+    longitude,
+    stop: savedStop(stop),
+    ...(stopFor ? { stopFor } : {}),
+  };
   return spot.kind === "pin"
     ? { kind: "pin", ...at }
     : { kind: "place", placeId: spot.placeId, name: spot.name, ...at };
@@ -147,7 +161,13 @@ export function spotOf(saved: SavedPlace, name: string): Spot | null {
   const { target } = saved;
   if (target.kind === "stop") return null;
   const { latitude, longitude } = target;
-  const at = { name, latitude, longitude, stopId: target.stop.id };
+  const at = {
+    name,
+    latitude,
+    longitude,
+    stopId: target.stop.id,
+    ...(target.stopFor ? { stopFor: target.stopFor } : {}),
+  };
   return target.kind === "pin"
     ? { kind: "pin", ...at }
     : { kind: "place", placeId: target.placeId, ...at };

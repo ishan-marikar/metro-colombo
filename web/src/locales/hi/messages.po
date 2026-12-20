@@ -22,12 +22,12 @@ msgid "(opens in a new tab)"
 msgstr "(नए टैब में खुलता है)"
 
 #. placeholder {0}: option.transfers
-#: src/components/JourneyResults.tsx:812
+#: src/components/JourneyResults.tsx:818
 msgid "{0, plural, =0 {Direct · no bus change} =1 {Change bus once} other {Change bus # times}}"
 msgstr "{0, plural, =0 {सीधी बस · बस बदलना नहीं} =1 {एक बार बस बदलें} other {# बार बस बदलें}}"
 
 #. placeholder {0}: foldedIndexes.size
-#: src/components/JourneyResults.tsx:1121
+#: src/components/JourneyResults.tsx:1146
 msgid "{0, plural, one {# departure without a bus yet} other {# departures without a bus yet}}"
 msgstr "{0, plural, one {# रवानगी, अभी बस तय नहीं} other {# रवानगी, अभी बस तय नहीं}}"
 
@@ -39,7 +39,7 @@ msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, one {# और स्टॉप} other {# और स्टॉप}}"
 
 #. placeholder {0}: options.length
-#: src/components/JourneyResults.tsx:1087
+#: src/components/JourneyResults.tsx:1112
 msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, one {# विकल्प} other {# विकल्प}}"
 
@@ -49,7 +49,7 @@ msgid "{0, plural, one {# place. Choose it, or keep typing.} other {# places. Ch
 msgstr "{0, plural, one {# जगह। इसे चुनें या लिखते रहें।} other {# जगहें। कोई एक चुनें या लिखते रहें।}}"
 
 #. placeholder {0}: today.rides
-#: src/components/UsualRideNote.tsx:80
+#: src/components/UsualRideNote.tsx:77
 msgid "{0, plural, one {# ride} other {# rides}}, the last finished {ago} ago."
 msgstr "{0, plural, one {# सफ़र} other {# सफ़र}}, आख़िरी {ago} पहले पूरा हुआ।"
 
@@ -72,15 +72,15 @@ msgstr "{0, plural, one {# मिनट पहले रवाना हुई} 
 msgid "{alightLeft, plural, one {# stop to {alight}} other {# stops to {alight}}}"
 msgstr "{alightLeft, plural, one {{alight} तक # स्टॉप} other {{alight} तक # स्टॉप}}"
 
-#: src/components/JourneyResults.tsx:691
+#: src/components/JourneyResults.tsx:692
 msgid "{away, plural, one {# stop away} other {# stops away}}"
 msgstr "{away, plural, one {# स्टॉप दूर} other {# स्टॉप दूर}}"
 
-#: src/components/JourneyResults.tsx:229
+#: src/components/JourneyResults.tsx:230
 msgid "{between} between buses, with {margin} to board"
 msgstr "बसों के बीच {between}, चढ़ने के लिए {margin}"
 
-#: src/components/JourneyResults.tsx:228
+#: src/components/JourneyResults.tsx:229
 msgid "{between} between buses, with {walking} to walk and {margin} to board"
 msgstr "बसों के बीच {between}, जिसमें {walking} पैदल और चढ़ने के लिए {margin}"
 
@@ -92,7 +92,7 @@ msgstr "{count, plural, one {# स्टॉप} other {# स्टॉप}}"
 msgid "{current} of {total} places taken"
 msgstr "{total} में से {current} जगहें भरी हैं"
 
-#: src/components/UsualRideNote.tsx:93
+#: src/components/UsualRideNote.tsx:90
 msgid "{daysCounted}, leaving between {start} and {end}, {since} to {through}."
 msgstr "{daysCounted}, {start} और {end} के बीच रवाना, {since} से {through}।"
 
@@ -100,7 +100,7 @@ msgstr "{daysCounted}, {start} और {end} के बीच रवाना, {s
 msgid "{distance} walk"
 msgstr "{distance} पैदल"
 
-#: src/components/UsualRideNote.tsx:52
+#: src/components/UsualRideNote.tsx:49
 msgid "{from} to {to} usually takes {typical}"
 msgstr "{from} से {to} में आम तौर पर {typical} लगते हैं"
 
@@ -149,11 +149,11 @@ msgstr "{plate} {board} पर है"
 msgid "{plate} is on its way to {board}"
 msgstr "{plate} {board} की ओर आ रही है"
 
-#: src/components/UsualRideNote.tsx:90
+#: src/components/UsualRideNote.tsx:87
 msgid "{rides} rides on {dates} days, worked out from bus positions."
 msgstr "{dates} दिनों के {rides} सफ़र, बसों की स्थिति से निकाले गए।"
 
-#: src/components/UsualRideNote.tsx:95
+#: src/components/UsualRideNote.tsx:92
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "{rides} में से {steady} आम समय से 10 मिनट के अंदर रहे।"
 
@@ -171,7 +171,7 @@ msgstr "{stopCount, plural, one {# स्टॉप। तीर वाली क
 msgid "{toBoard, plural, one {# stop to {0}} other {# stops to {1}}}"
 msgstr "{toBoard, plural, one {{0} तक # स्टॉप} other {{1} तक # स्टॉप}}"
 
-#: src/components/PlaceSheet.tsx:171
+#: src/components/PlaceSheet.tsx:188
 msgid "{walk} walk"
 msgstr "{walk} पैदल"
 
@@ -180,15 +180,15 @@ msgstr "{walk} पैदल"
 msgid "{weekday}, {day} {month}"
 msgstr "{weekday}, {day} {month}"
 
-#: src/components/JourneyResults.tsx:498
+#: src/components/JourneyResults.tsx:499
 msgid "<0>Get off at</0> {alightName}"
 msgstr "<0>यहाँ उतरें:</0> {alightName}"
 
-#: src/components/JourneyResults.tsx:487
+#: src/components/JourneyResults.tsx:488
 msgid "<0>Get on at</0> {boardName}"
 msgstr "<0>यहाँ चढ़ें:</0> {boardName}"
 
-#: src/components/UsualRideNote.tsx:98
+#: src/components/UsualRideNote.tsx:95
 msgid "A bus came about every {gap}. One wait in ten was over {longGap}."
 msgstr "लगभग हर {gap} में एक बस आई। दस में से एक बार {longGap} से ज़्यादा रुकना पड़ा।"
 
@@ -218,7 +218,7 @@ msgstr "सभी बस रूट"
 msgid "All stops"
 msgstr "सभी स्टॉप"
 
-#: src/components/JourneyResults.tsx:1187
+#: src/components/JourneyResults.tsx:1212
 msgid "All times are Sri Lanka time."
 msgstr "सभी समय श्रीलंका के समय में हैं।"
 
@@ -247,19 +247,19 @@ msgstr "इस समय तक पहुँचें"
 msgid "Arrive by (Sri Lanka time)"
 msgstr "इस समय तक पहुँचें (श्रीलंका समय)"
 
-#: src/App.tsx:883
+#: src/App.tsx:889
 msgid "Arrive by {arrivalClock}"
 msgstr "{arrivalClock} तक पहुँचें"
 
-#: src/components/JourneyResults.tsx:1081
+#: src/components/JourneyResults.tsx:1106
 msgid "Arrive by {deadlineLabel}"
 msgstr "{deadlineLabel} तक पहुँचें"
 
-#: src/components/JourneyResults.tsx:1115
+#: src/components/JourneyResults.tsx:1140
 msgid "Arriving after {deadlineLabel}"
 msgstr "{deadlineLabel} के बाद पहुँचने वाली"
 
-#: src/components/JourneyResults.tsx:471
+#: src/components/JourneyResults.tsx:472
 msgid "Assigned bus"
 msgstr "तय की गई बस"
 
@@ -267,7 +267,7 @@ msgstr "तय की गई बस"
 msgid "At stop"
 msgstr "स्टॉप पर"
 
-#: src/components/JourneyResults.tsx:689
+#: src/components/JourneyResults.tsx:690
 msgid "At your stop"
 msgstr "आपके स्टॉप पर"
 
@@ -307,19 +307,19 @@ msgstr "बस"
 msgid "Bus is here"
 msgstr "बस आ गई है"
 
-#: src/components/JourneyResults.tsx:684
+#: src/components/JourneyResults.tsx:685
 msgid "Bus live"
 msgstr "बस लाइव"
 
-#: src/App.tsx:1225
+#: src/App.tsx:1231
 msgid "Bus route map"
 msgstr "बस रूट का नक्शा"
 
-#: src/App.tsx:701
+#: src/App.tsx:707
 msgid "Bus routes"
 msgstr "बस रूट"
 
-#: src/App.tsx:849
+#: src/App.tsx:855
 msgctxt "tab"
 msgid "Bus routes"
 msgstr "बस रूट"
@@ -328,7 +328,7 @@ msgstr "बस रूट"
 msgid "Bus stop"
 msgstr "बस स्टॉप"
 
-#: src/components/PlaceSheet.tsx:148
+#: src/components/PlaceSheet.tsx:165
 #: src/components/SpotStop.tsx:32
 msgid "Bus stop for this place"
 msgstr "इस जगह का बस स्टॉप"
@@ -337,15 +337,15 @@ msgstr "इस जगह का बस स्टॉप"
 msgid "Bus times aren’t available right now."
 msgstr "बसों के समय अभी उपलब्ध नहीं हैं।"
 
-#: src/components/UsualRideNote.tsx:77
+#: src/components/UsualRideNote.tsx:74
 msgid "Buses are quicker today: the latest rides took {tookToday}, {off} less than usual."
 msgstr "आज बसें तेज़ हैं: पिछले सफ़र में {tookToday} लगे, आम समय से {off} कम।"
 
-#: src/components/UsualRideNote.tsx:75
+#: src/components/UsualRideNote.tsx:72
 msgid "Buses are slower today: the latest rides took {tookToday}, {off} more than usual."
 msgstr "आज बसें धीमी हैं: पिछले सफ़र में {tookToday} लगे, आम समय से {off} ज़्यादा।"
 
-#: src/components/JourneyResults.tsx:1084
+#: src/components/JourneyResults.tsx:1109
 msgid "Buses for your trip"
 msgstr "आपकी यात्रा के लिए बसें"
 
@@ -353,11 +353,11 @@ msgstr "आपकी यात्रा के लिए बसें"
 msgid "Cancel"
 msgstr "रद्द करें"
 
-#: src/components/JourneyResults.tsx:256
+#: src/components/JourneyResults.tsx:257
 msgid "Change bus at {changeName}"
 msgstr "{changeName} पर बस बदलें"
 
-#: src/App.tsx:756
+#: src/App.tsx:762
 msgid "Change this place"
 msgstr "यह जगह बदलें"
 
@@ -365,7 +365,7 @@ msgstr "यह जगह बदलें"
 msgid "Change where {name} is"
 msgstr "{name} की जगह बदलें"
 
-#: src/components/JourneyResults.tsx:1009
+#: src/components/JourneyResults.tsx:1015
 msgid "Check both stops and choose today or a later date."
 msgstr "दोनों स्टॉप जाँचें और आज या बाद की तारीख़ चुनें।"
 
@@ -377,7 +377,7 @@ msgstr "स्टॉप जाँचें"
 msgid "Choose a different destination from your starting stop."
 msgstr "अपने शुरुआती स्टॉप से अलग मंज़िल चुनें।"
 
-#: src/App.tsx:754
+#: src/App.tsx:760
 #: src/components/StopPicker.tsx:461
 msgid "Choose a point on the map"
 msgstr "नक्शे पर जगह चुनें"
@@ -390,11 +390,11 @@ msgstr "शुरुआती स्टॉप चुनें"
 msgid "Choose where you want to get off."
 msgstr "चुनें कि आपको कहाँ उतरना है।"
 
-#: src/components/JourneyResults.tsx:1039
+#: src/components/JourneyResults.tsx:1045
 msgid "Choose your starting stop and destination to find a journey."
 msgstr "यात्रा खोजने के लिए शुरुआती स्टॉप और मंज़िल चुनें।"
 
-#: src/App.tsx:970
+#: src/App.tsx:976
 msgctxt "recent trips"
 msgid "Clear"
 msgstr "मिटाएँ"
@@ -408,8 +408,8 @@ msgstr "{label} मिटाएँ"
 msgid "Clear saved places"
 msgstr "सहेजी गई जगहें मिटाएँ"
 
-#: src/App.tsx:1342
-#: src/components/PlaceSheet.tsx:106
+#: src/App.tsx:1348
+#: src/components/PlaceSheet.tsx:123
 #: src/components/StopPicker.tsx:555
 msgid "Close"
 msgstr "बंद करें"
@@ -418,16 +418,17 @@ msgstr "बंद करें"
 msgid "Close stop details"
 msgstr "स्टॉप की जानकारी बंद करें"
 
-#: src/state/useTrip.ts:484
+#: src/state/useTrip.ts:492
 msgid "Closest stop: {nearestName} · {nearestDistance} away in a straight line. Check your walking route."
 msgstr "सबसे नज़दीकी स्टॉप: {nearestName} · सीधी दूरी {nearestDistance}। अपना पैदल रास्ता जाँच लें।"
 
-#: src/components/JourneyResults.tsx:222
-#: src/components/JourneyResults.tsx:588
+#: src/components/JourneyResults.tsx:223
+#: src/components/JourneyResults.tsx:589
 msgid "Connection may be missed"
 msgstr "अगली बस छूट सकती है"
 
-#: src/components/JourneyResults.tsx:1020
+#: src/components/JourneyResults.tsx:1026
+#: src/components/JourneyResults.tsx:1057
 msgid "Could not load journeys"
 msgstr "यात्राएँ लोड नहीं हो सकीं"
 
@@ -478,7 +479,7 @@ msgstr "आकार बदलने के लिए खींचें"
 msgid "Driver view"
 msgstr "ड्राइवर व्यू"
 
-#: src/components/JourneyResults.tsx:837
+#: src/components/JourneyResults.tsx:843
 msgid "Duration unavailable"
 msgstr "अवधि उपलब्ध नहीं"
 
@@ -501,19 +502,19 @@ msgstr "यात्रा समाप्त करें"
 msgid "Everything on this site is a replay of real buses recorded on {day}. The buses on the map are not where they are right now, and arrival times and crowding are from that day."
 msgstr "इस साइट पर सब कुछ {day} को रिकॉर्ड की गई असली बसों का रीप्ले है। नक्शे पर दिख रही बसें अभी वहाँ नहीं हैं, और आगमन समय व भीड़ उसी दिन की है।"
 
-#: src/App.tsx:837
+#: src/App.tsx:843
 msgid "Explore Metro"
 msgstr "Metro देखें"
 
-#: src/components/JourneyResults.tsx:190
+#: src/components/JourneyResults.tsx:191
 msgid "Fare · Rs. {fare}"
 msgstr "किराया · Rs. {fare}"
 
-#: src/components/JourneyResults.tsx:189
+#: src/components/JourneyResults.tsx:190
 msgid "Fare · Rs. {fare} (estimate)"
 msgstr "किराया · Rs. {fare} (अनुमानित)"
 
-#: src/components/JourneyResults.tsx:186
+#: src/components/JourneyResults.tsx:187
 msgid "Fare unavailable"
 msgstr "किराया उपलब्ध नहीं"
 
@@ -526,15 +527,15 @@ msgstr "फ़र."
 msgid "Filling up"
 msgstr "भर रही है"
 
-#: src/App.tsx:778
+#: src/App.tsx:784
 msgid "Find a place"
 msgstr "जगह खोजें"
 
-#: src/App.tsx:1003
+#: src/App.tsx:1009
 msgid "Find buses for the way back, from {end} to {start}"
 msgstr "वापसी की बसें खोजें, {end} से {start} तक"
 
-#: src/App.tsx:989
+#: src/App.tsx:995
 msgid "Find buses from {start} to {end}"
 msgstr "{start} से {end} तक की बसें खोजें"
 
@@ -546,7 +547,7 @@ msgstr "मेरी बस खोजें"
 msgid "Find my location"
 msgstr "मेरी लोकेशन खोजें"
 
-#: src/components/JourneyResults.tsx:994
+#: src/components/JourneyResults.tsx:1000
 msgid "Finding scheduled journeys…"
 msgstr "समय-सारणी वाली यात्राएँ खोजी जा रही हैं…"
 
@@ -558,7 +559,7 @@ msgstr "इस बस के स्टॉप खोजे जा रहे ह�
 msgid "Finding your buses…"
 msgstr "आपकी बसें खोजी जा रही हैं…"
 
-#: src/components/PlaceSheet.tsx:138
+#: src/components/PlaceSheet.tsx:155
 #: src/components/TripForm.tsx:324
 msgid "Finding your location…"
 msgstr "आपकी लोकेशन खोजी जा रही है…"
@@ -574,7 +575,7 @@ msgstr "आख़िरी हिस्सा सवारी से पूर�
 msgid "Follow"
 msgstr "फ़ॉलो करें"
 
-#: src/components/JourneyResults.tsx:395
+#: src/components/JourneyResults.tsx:396
 msgid "Follow on map"
 msgstr "नक्शे पर फ़ॉलो करें"
 
@@ -600,11 +601,11 @@ msgstr "शुक्र"
 msgid "From"
 msgstr "कहाँ से"
 
-#: src/components/JourneyResults.tsx:284
+#: src/components/JourneyResults.tsx:285
 msgid "From {from}"
 msgstr "{from} से"
 
-#: src/components/JourneyResults.tsx:323
+#: src/components/JourneyResults.tsx:324
 msgid "From {fromName}"
 msgstr "{fromName} से"
 
@@ -692,7 +693,7 @@ msgid "Here → {end}"
 msgstr "यहाँ → {end}"
 
 #: src/components/DemoBanner.tsx:55
-#: src/components/JourneyResults.tsx:1133
+#: src/components/JourneyResults.tsx:1158
 msgid "Hide"
 msgstr "छिपाएँ"
 
@@ -721,15 +722,15 @@ msgstr "मैं समझ गया, रीप्ले दिखाएँ"
 msgid "I'm truly sorry for the trouble, and thank you for sticking with us. — Ishan"
 msgstr "इस परेशानी के लिए मुझे सचमुच खेद है, और हमारे साथ बने रहने के लिए धन्यवाद। — Ishan"
 
-#: src/components/JourneyResults.tsx:659
+#: src/components/JourneyResults.tsx:660
 msgid "If you miss it: next at {leaves}, {wait} more to wait. It overtakes, so you arrive {gap} sooner."
 msgstr "छूट जाए तो: अगली {leaves} पर, {wait} और इंतज़ार। यह आगे निकल जाती है, इसलिए आप {gap} पहले पहुँचेंगे।"
 
-#: src/components/JourneyResults.tsx:657
+#: src/components/JourneyResults.tsx:658
 msgid "If you miss it: next at {leaves}, {wait} more to wait. You arrive {gap} later."
 msgstr "छूट जाए तो: अगली {leaves} पर, {wait} और इंतज़ार। आप {gap} देर से पहुँचेंगे।"
 
-#: src/components/JourneyResults.tsx:660
+#: src/components/JourneyResults.tsx:661
 msgid "If you miss it: next at {leaves}, {wait} more to wait. You arrive at the same time."
 msgstr "छूट जाए तो: अगली {leaves} पर, {wait} और इंतज़ार। आप उसी समय पहुँचेंगे।"
 
@@ -742,8 +743,8 @@ msgctxt "month"
 msgid "Jan"
 msgstr "जन."
 
-#: src/components/JourneyResults.tsx:532
-#: src/components/JourneyResults.tsx:845
+#: src/components/JourneyResults.tsx:533
+#: src/components/JourneyResults.tsx:851
 msgid "Journey steps"
 msgstr "यात्रा के चरण"
 
@@ -770,24 +771,24 @@ msgstr "मेरा मौजूदा चुनाव रहने दें"
 msgid "Language"
 msgstr "भाषा"
 
-#: src/App.tsx:1331
+#: src/App.tsx:1337
 msgid "Lanka Metro isn’t sending this route line right now."
 msgstr "Lanka Metro अभी इस रूट की लाइन नहीं भेज रहा है।"
 
-#: src/App.tsx:885
+#: src/App.tsx:891
 #: src/components/TripForm.tsx:126
 msgid "Last buses"
 msgstr "आख़िरी बसें"
 
-#: src/components/JourneyResults.tsx:1083
+#: src/components/JourneyResults.tsx:1108
 msgid "Last buses of the day"
 msgstr "दिन की आख़िरी बसें"
 
-#: src/components/JourneyResults.tsx:1072
+#: src/components/JourneyResults.tsx:1097
 msgid "Last option shown"
 msgstr "दिखाया गया आख़िरी विकल्प"
 
-#: src/components/JourneyResults.tsx:621
+#: src/components/JourneyResults.tsx:622
 msgid "Leave {fromName} by {leaveAt}"
 msgstr "{fromName} से {leaveAt} तक निकलें"
 
@@ -795,7 +796,7 @@ msgstr "{fromName} से {leaveAt} तक निकलें"
 msgid "Leave driver view"
 msgstr "ड्राइवर व्यू से बाहर निकलें"
 
-#: src/components/JourneyResults.tsx:1073
+#: src/components/JourneyResults.tsx:1098
 msgid "Leaves latest"
 msgstr "सबसे देर से रवाना"
 
@@ -807,11 +808,11 @@ msgstr "अभी रवाना हो रही है"
 msgid "live"
 msgstr "लाइव"
 
-#: src/components/JourneyResults.tsx:408
+#: src/components/JourneyResults.tsx:409
 msgid "Live · follow on map"
 msgstr "लाइव · नक्शे पर फ़ॉलो करें"
 
-#: src/components/JourneyResults.tsx:505
+#: src/components/JourneyResults.tsx:506
 msgid "Live arrival estimate"
 msgstr "पहुँचने का लाइव अनुमान"
 
@@ -831,11 +832,11 @@ msgstr "लाइव बस; चुनने और फ़ॉलो करने
 msgid "Live buses aren’t showing right now, so a bus may be early or late."
 msgstr "लाइव बसें अभी नहीं दिख रहीं, इसलिए बस जल्दी या देर से आ सकती है।"
 
-#: src/components/JourneyResults.tsx:494
+#: src/components/JourneyResults.tsx:495
 msgid "Live departure estimate"
 msgstr "रवाना होने का लाइव अनुमान"
 
-#: src/components/JourneyResults.tsx:758
+#: src/components/JourneyResults.tsx:759
 #: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
 msgstr "लाइव अनुमान"
@@ -846,11 +847,11 @@ msgstr "लाइव अनुमान"
 msgid "Live position lost; showing schedule"
 msgstr "लाइव लोकेशन खो गई; समय-सारणी दिखा रहे हैं"
 
-#: src/App.tsx:1098
+#: src/App.tsx:1104
 msgid "Load missing stops"
 msgstr "छूटे हुए स्टॉप लोड करें"
 
-#: src/App.tsx:1045
+#: src/App.tsx:1051
 msgid "Loading bus routes…"
 msgstr "बस रूट लोड हो रहे हैं…"
 
@@ -858,7 +859,7 @@ msgstr "बस रूट लोड हो रहे हैं…"
 msgid "Loading bus times…"
 msgstr "बसों के समय लोड हो रहे हैं…"
 
-#: src/App.tsx:1230
+#: src/App.tsx:1236
 #: src/components/MapView.tsx:1665
 msgid "Loading map…"
 msgstr "नक्शा लोड हो रहा है…"
@@ -883,11 +884,11 @@ msgstr "लोकेशन की अनुमति नहीं मिली�
 msgid "Location unavailable"
 msgstr "लोकेशन उपलब्ध नहीं"
 
-#: src/components/PlaceSheet.tsx:142
+#: src/components/PlaceSheet.tsx:159
 msgid "Location was not available. You can still search or move the map."
 msgstr "लोकेशन उपलब्ध नहीं थी। आप अब भी खोज सकते हैं या नक्शा खिसका सकते हैं।"
 
-#: src/state/useTrip.ts:486
+#: src/state/useTrip.ts:494
 msgid "Location was not available. You can still type your starting stop."
 msgstr "लोकेशन उपलब्ध नहीं थी। आप अब भी अपना शुरुआती स्टॉप टाइप कर सकते हैं।"
 
@@ -925,7 +926,7 @@ msgstr "मई"
 msgid "Merry Christmas"
 msgstr "मेरी क्रिसमस"
 
-#: src/App.tsx:1172
+#: src/App.tsx:1178
 msgid "Metro home"
 msgstr "Metro होम"
 
@@ -938,7 +939,7 @@ msgctxt "weekday"
 msgid "Mon"
 msgstr "सोम"
 
-#: src/components/UsualRideNote.tsx:68
+#: src/components/UsualRideNote.tsx:65
 msgid "Most rides take between {quick} and {slow}."
 msgstr "ज़्यादातर सफ़र {quick} से {slow} के बीच होते हैं।"
 
@@ -950,7 +951,7 @@ msgstr "{name} को नीचे करें"
 msgid "Move {name} up"
 msgstr "{name} को ऊपर करें"
 
-#: src/components/PlaceSheet.tsx:191
+#: src/components/PlaceSheet.tsx:208
 msgid "Name (optional)"
 msgstr "नाम (ज़रूरी नहीं)"
 
@@ -962,11 +963,11 @@ msgstr "{name} का नाम"
 msgid "near {nearName}"
 msgstr "{nearName} के पास"
 
-#: src/App.tsx:469
+#: src/App.tsx:473
 msgid "Near you"
 msgstr "आपके पास"
 
-#: src/components/PlaceSheet.tsx:172
+#: src/components/PlaceSheet.tsx:189
 msgid "nearby, {distance} in a straight line"
 msgstr "पास में, सीधी दूरी {distance}"
 
@@ -983,7 +984,7 @@ msgctxt "stop"
 msgid "Next"
 msgstr "अगला"
 
-#: src/components/JourneyResults.tsx:1070
+#: src/components/JourneyResults.tsx:1095
 msgid "Next bus"
 msgstr "अगली बस"
 
@@ -1003,15 +1004,15 @@ msgstr "अगला स्टॉप: {alight}"
 msgid "Next: {name}"
 msgstr "अगला: {name}"
 
-#: src/components/JourneyResults.tsx:826
+#: src/components/JourneyResults.tsx:832
 msgid "No bus assigned yet"
 msgstr "अभी कोई बस तय नहीं हुई"
 
-#: src/components/JourneyResults.tsx:465
+#: src/components/JourneyResults.tsx:466
 msgid "No bus assigned yet, so it can’t be followed live."
 msgstr "अभी कोई बस तय नहीं हुई, इसलिए इसे लाइव फ़ॉलो नहीं किया जा सकता।"
 
-#: src/components/JourneyResults.tsx:1102
+#: src/components/JourneyResults.tsx:1127
 msgid "No bus we can still show gets there by {deadlineLabel}. These arrive soonest after."
 msgstr "जो बसें हम अब दिखा सकते हैं, उनमें से कोई {deadlineLabel} तक नहीं पहुँचती। ये उसके बाद सबसे पहले पहुँचती हैं।"
 
@@ -1023,7 +1024,7 @@ msgstr "अभी यहाँ कोई बस लोकेशन नहीं 
 msgid "No matching stops. Try another stop name or a place."
 msgstr "कोई मिलता-जुलता स्टॉप नहीं मिला। कोई दूसरा स्टॉप नाम या जगह आज़माएँ।"
 
-#: src/components/PlaceSheet.tsx:187
+#: src/components/PlaceSheet.tsx:204
 msgid "No Metro stop near this point. Move the map closer to a route."
 msgstr "इस जगह के पास कोई Metro स्टॉप नहीं है। नक्शे को किसी रूट के पास ले जाएँ।"
 
@@ -1031,11 +1032,11 @@ msgstr "इस जगह के पास कोई Metro स्टॉप नह
 msgid "No more buses in today’s timetable."
 msgstr "आज की समय-सारणी में और बसें नहीं हैं।"
 
-#: src/components/JourneyResults.tsx:1051
+#: src/components/JourneyResults.tsx:1077
 msgid "No more scheduled departures today"
 msgstr "आज और कोई निर्धारित रवानगी नहीं"
 
-#: src/components/JourneyResults.tsx:1052
+#: src/components/JourneyResults.tsx:1078
 msgid "No scheduled journeys found"
 msgstr "समय-सारणी वाली कोई यात्रा नहीं मिली"
 
@@ -1051,11 +1052,11 @@ msgstr "दिखाने के लिए कोई समय नहीं ह
 msgid "None heading this way right now · {elsewhere} on the other direction"
 msgstr "अभी इस दिशा में कोई नहीं · दूसरी दिशा में {elsewhere}"
 
-#: src/App.tsx:1109
+#: src/App.tsx:1115
 msgid "Not affiliated with <0>Lanka Metro Transit</0> or the official <1>LMT GO app</1>."
 msgstr "<0>Lanka Metro Transit</0> या आधिकारिक <1>LMT GO ऐप</1> से कोई संबंध नहीं है।"
 
-#: src/components/JourneyResults.tsx:827
+#: src/components/JourneyResults.tsx:833
 msgid "Not every bus assigned yet"
 msgstr "अभी सभी बसें तय नहीं हुई हैं"
 
@@ -1073,7 +1074,7 @@ msgstr "अक्तू."
 msgid "OK"
 msgstr "ठीक है"
 
-#: src/components/JourneyResults.tsx:417
+#: src/components/JourneyResults.tsx:418
 msgid "On another trip · follow on map"
 msgstr "दूसरी यात्रा पर · नक्शे पर फ़ॉलो करें"
 
@@ -1089,7 +1090,7 @@ msgstr "रास्ते में"
 msgid "On your way to {alight}"
 msgstr "आप {alight} की ओर जा रहे हैं"
 
-#: src/App.tsx:1042
+#: src/App.tsx:1048
 msgid "Open a route to see its stops and where its buses are now."
 msgstr "किसी रूट को खोलकर उसके स्टॉप और बसों की मौजूदा जगह देखें।"
 
@@ -1121,13 +1122,13 @@ msgstr "पैनल: छोटा किया गया"
 msgid "Pick a date"
 msgstr "तारीख़ चुनें"
 
-#: src/App.tsx:438
-#: src/components/PlaceSheet.tsx:72
+#: src/App.tsx:442
+#: src/components/PlaceSheet.tsx:89
 #: src/components/SavedShortcuts.tsx:69
 msgid "Pinned place"
 msgstr "पिन की गई जगह"
 
-#: src/components/PlaceSheet.tsx:214
+#: src/components/PlaceSheet.tsx:231
 msgid "Pins and names stay on this device."
 msgstr "पिन और नाम इसी डिवाइस पर रहते हैं।"
 
@@ -1135,15 +1136,15 @@ msgstr "पिन और नाम इसी डिवाइस पर रहत
 msgid "Places · © OpenStreetMap contributors"
 msgstr "जगहें · © OpenStreetMap योगदानकर्ता"
 
-#: src/App.tsx:844
+#: src/App.tsx:850
 msgid "Plan a trip"
 msgstr "यात्रा की योजना बनाएँ"
 
-#: src/App.tsx:701
+#: src/App.tsx:707
 msgid "Plan your bus trip"
 msgstr "अपनी बस यात्रा की योजना बनाएँ"
 
-#: src/components/JourneyResults.tsx:996
+#: src/components/JourneyResults.tsx:1002
 msgid "Please wait a moment."
 msgstr "कृपया थोड़ा इंतज़ार करें।"
 
@@ -1159,11 +1160,11 @@ msgstr "PM"
 msgid "Point north"
 msgstr "उत्तर की ओर करें"
 
-#: src/App.tsx:470
+#: src/App.tsx:474
 msgid "Popular"
 msgstr "लोकप्रिय"
 
-#: src/App.tsx:1018
+#: src/App.tsx:1024
 msgid "Popular starting stops"
 msgstr "लोकप्रिय शुरुआती स्टॉप"
 
@@ -1183,19 +1184,19 @@ msgstr "निजता के विकल्प"
 msgid "Public holiday: buses may run a holiday timetable."
 msgstr "सार्वजनिक अवकाश: बसें अवकाश की समय-सारिणी पर चल सकती हैं।"
 
-#: src/components/UsualRideNote.tsx:41
+#: src/components/UsualRideNote.tsx:38
 msgid "Public holidays"
 msgstr "सार्वजनिक छुट्टियाँ"
 
-#: src/components/JourneyResults.tsx:628
+#: src/components/JourneyResults.tsx:629
 msgid "Reach {toName} at {reachAt}"
 msgstr "{reachAt} पर {toName} पहुँचें"
 
-#: src/App.tsx:468
+#: src/App.tsx:472
 msgid "Recent"
 msgstr "हाल की"
 
-#: src/App.tsx:967
+#: src/App.tsx:973
 msgid "Recent trips"
 msgstr "हाल की यात्राएँ"
 
@@ -1240,19 +1241,19 @@ msgctxt "weekday"
 msgid "Sat"
 msgstr "शनि"
 
-#: src/components/UsualRideNote.tsx:39
+#: src/components/UsualRideNote.tsx:36
 msgid "Saturdays"
 msgstr "शनिवार"
 
-#: src/App.tsx:762
+#: src/App.tsx:768
 msgid "Save this place"
 msgstr "यह जगह सहेजें"
 
-#: src/components/PlaceSheet.tsx:209
+#: src/components/PlaceSheet.tsx:226
 msgid "Save to starred places"
 msgstr "तारांकित जगहों में सहेजें"
 
-#: src/App.tsx:464
+#: src/App.tsx:468
 #: src/components/SavedShortcuts.tsx:98
 msgid "Saved places"
 msgstr "सहेजी गई जगहें"
@@ -1261,21 +1262,21 @@ msgstr "सहेजी गई जगहें"
 msgid "Saved places stay on this device. Clearing your browser’s storage removes them."
 msgstr "सहेजी गई जगहें इसी डिवाइस पर रहती हैं। ब्राउज़र का स्टोरेज मिटाने पर ये हट जाती हैं।"
 
-#: src/components/JourneyResults.tsx:758
+#: src/components/JourneyResults.tsx:759
 msgid "Scheduled"
 msgstr "समय-सारणी के अनुसार"
 
-#: src/components/JourneyResults.tsx:504
+#: src/components/JourneyResults.tsx:505
 #: src/components/TrackingPanel.tsx:351
 msgid "Scheduled arrival"
 msgstr "निर्धारित आगमन"
 
-#: src/components/JourneyResults.tsx:493
+#: src/components/JourneyResults.tsx:494
 #: src/components/TrackingPanel.tsx:344
 msgid "Scheduled departure"
 msgstr "निर्धारित रवानगी"
 
-#: src/components/PlaceSheet.tsx:120
+#: src/components/PlaceSheet.tsx:137
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "खोजें, या नक्शा तब तक खिसकाएँ जब तक पिन प्रवेश द्वार पर न आ जाए।"
 
@@ -1296,7 +1297,7 @@ msgstr "सित."
 msgid "Served by"
 msgstr "सेवा देने वाली"
 
-#: src/App.tsx:1142
+#: src/App.tsx:1148
 msgid "Service status"
 msgstr "सेवा की स्थिति"
 
@@ -1304,7 +1305,7 @@ msgstr "सेवा की स्थिति"
 msgid "Set {name}"
 msgstr "{name} सेट करें"
 
-#: src/components/JourneyResults.tsx:1133
+#: src/components/JourneyResults.tsx:1158
 msgid "Show"
 msgstr "दिखाएँ"
 
@@ -1324,7 +1325,7 @@ msgstr "सपाट नक्शा दिखाएँ"
 msgid "Show live buses"
 msgstr "लाइव बसें दिखाएँ"
 
-#: src/components/JourneyResults.tsx:1174
+#: src/components/JourneyResults.tsx:1199
 msgid "Show more journeys ({remaining} more)"
 msgstr "और यात्राएँ दिखाएँ ({remaining} और)"
 
@@ -1336,12 +1337,12 @@ msgstr "स्टॉप दिखाएँ"
 msgid "Show that direction"
 msgstr "वह दिशा दिखाएँ"
 
-#: src/components/JourneyResults.tsx:1184
+#: src/components/JourneyResults.tsx:1209
 msgid "Show the last buses of the day"
 msgstr "दिन की आख़िरी बसें दिखाएँ"
 
-#: src/components/JourneyResults.tsx:1057
-#: src/components/JourneyResults.tsx:1184
+#: src/components/JourneyResults.tsx:1083
+#: src/components/JourneyResults.tsx:1209
 msgid "Show the next day"
 msgstr "अगला दिन दिखाएँ"
 
@@ -1349,7 +1350,7 @@ msgstr "अगला दिन दिखाएँ"
 msgid "Show the rest of today"
 msgstr "आज की बाकी बसें दिखाएँ"
 
-#: src/components/JourneyResults.tsx:1057
+#: src/components/JourneyResults.tsx:1083
 msgid "Show tomorrow’s buses"
 msgstr "कल की बसें दिखाएँ"
 
@@ -1357,7 +1358,7 @@ msgstr "कल की बसें दिखाएँ"
 msgid "Some map content could not load. The map or network connection may be unavailable. You can still plan your journey."
 msgstr "नक्शे की कुछ सामग्री लोड नहीं हो सकी। नक्शा या नेटवर्क कनेक्शन उपलब्ध नहीं हो सकता। आप अब भी अपनी यात्रा की योजना बना सकते हैं।"
 
-#: src/App.tsx:1102
+#: src/App.tsx:1108
 msgid "Some stops couldn’t be loaded. Search may be incomplete."
 msgstr "कुछ स्टॉप लोड नहीं हो सके। खोज अधूरी हो सकती है।"
 
@@ -1411,7 +1412,7 @@ msgctxt "weekday"
 msgid "Sun"
 msgstr "रवि"
 
-#: src/components/UsualRideNote.tsx:40
+#: src/components/UsualRideNote.tsx:37
 msgid "Sundays"
 msgstr "रविवार"
 
@@ -1419,11 +1420,11 @@ msgstr "रविवार"
 msgid "Swap starting and destination stops"
 msgstr "शुरुआती और मंज़िल वाले स्टॉप आपस में बदलें"
 
-#: src/components/JourneyResults.tsx:664
+#: src/components/JourneyResults.tsx:665
 msgid "That’s {lateBy} past your arrival time."
 msgstr "यह आपके पहुँचने के समय से {lateBy} बाद है।"
 
-#: src/components/JourneyResults.tsx:1092
+#: src/components/JourneyResults.tsx:1117
 msgid "The latest buses on the timetable often don’t run. Take an earlier one if you can, and have another way home."
 msgstr "समय-सारणी की सबसे देर वाली बसें अक्सर नहीं चलतीं। हो सके तो पहले की बस लें, और घर लौटने का दूसरा तरीका भी रखें।"
 
@@ -1451,11 +1452,11 @@ msgstr "यह एक डेमो है, लाइव बसें नही�
 msgid "This is its next stop"
 msgstr "यही इसका अगला स्टॉप है"
 
-#: src/components/UsualRideNote.tsx:101
+#: src/components/UsualRideNote.tsx:98
 msgid "This is time on the bus only, without waiting or walking."
 msgstr "यह सिर्फ़ बस में लगने वाला समय है, इंतज़ार और पैदल चलना शामिल नहीं।"
 
-#: src/components/JourneyResults.tsx:1007
+#: src/components/JourneyResults.tsx:1013
 msgid "This trip can’t be planned"
 msgstr "इस यात्रा की योजना नहीं बन सकती"
 
@@ -1464,12 +1465,12 @@ msgctxt "weekday"
 msgid "Thu"
 msgstr "गुरु"
 
-#: src/components/JourneyResults.tsx:223
-#: src/components/JourneyResults.tsx:589
+#: src/components/JourneyResults.tsx:224
+#: src/components/JourneyResults.tsx:590
 msgid "Tight connection"
 msgstr "बस बदलने का समय कम है"
 
-#: src/components/JourneyResults.tsx:126
+#: src/components/JourneyResults.tsx:127
 #: src/components/TrackingPanel.tsx:251
 msgid "Time unavailable"
 msgstr "समय उपलब्ध नहीं"
@@ -1482,11 +1483,11 @@ msgstr "समय श्रीलंका के समय में हैं�
 msgid "Times for {missing} are missing right now."
 msgstr "{missing} के समय अभी नहीं मिल रहे।"
 
-#: src/components/JourneyResults.tsx:287
+#: src/components/JourneyResults.tsx:288
 msgid "To {to}"
 msgstr "{to} तक"
 
-#: src/components/JourneyResults.tsx:326
+#: src/components/JourneyResults.tsx:327
 msgid "To {toName}"
 msgstr "{toName} तक"
 
@@ -1494,7 +1495,7 @@ msgstr "{toName} तक"
 msgid "Today"
 msgstr "आज"
 
-#: src/components/UsualRideNote.tsx:78
+#: src/components/UsualRideNote.tsx:75
 msgid "Today looks normal: the latest rides took {tookToday}."
 msgstr "आज सब सामान्य है: पिछले सफ़र में {tookToday} लगे।"
 
@@ -1506,7 +1507,7 @@ msgstr "कल"
 msgid "Towards {place}"
 msgstr "{place} की ओर"
 
-#: src/components/JourneyResults.tsx:387
+#: src/components/JourneyResults.tsx:388
 msgid "Track my trip"
 msgstr "मेरी यात्रा ट्रैक करें"
 
@@ -1514,8 +1515,8 @@ msgstr "मेरी यात्रा ट्रैक करें"
 msgid "Tracked bus"
 msgstr "ट्रैक की जा रही बस"
 
-#: src/components/JourneyResults.tsx:215
-#: src/components/JourneyResults.tsx:590
+#: src/components/JourneyResults.tsx:216
+#: src/components/JourneyResults.tsx:591
 msgid "Transfer time unknown"
 msgstr "बस बदलने का समय पता नहीं"
 
@@ -1537,10 +1538,11 @@ msgstr "{start} से इस स्टॉप तक की यात्रा"
 msgid "Trip from this stop to {end}"
 msgstr "इस स्टॉप से {end} तक की यात्रा"
 
-#: src/App.tsx:1084
-#: src/App.tsx:1337
+#: src/App.tsx:1090
+#: src/App.tsx:1343
 #: src/components/DepartureBoard.tsx:202
-#: src/components/JourneyResults.tsx:1024
+#: src/components/JourneyResults.tsx:1030
+#: src/components/JourneyResults.tsx:1061
 #: src/components/RoutesPanel.tsx:234
 msgid "Try again"
 msgstr "फिर कोशिश करें"
@@ -1550,7 +1552,7 @@ msgstr "फिर कोशिश करें"
 msgid "Try map again"
 msgstr "नक्शा फिर आज़माएँ"
 
-#: src/components/JourneyResults.tsx:1061
+#: src/components/JourneyResults.tsx:1087
 msgid "Try the next day or different stops."
 msgstr "अगला दिन या दूसरे स्टॉप आज़माएँ।"
 
@@ -1564,7 +1566,7 @@ msgstr "मंगल"
 msgid "Turn off festive touches"
 msgstr "त्योहार की सजावट बंद करें"
 
-#: src/App.tsx:779
+#: src/App.tsx:785
 #: src/components/TripForm.tsx:286
 msgid "Type a stop or a place"
 msgstr "कोई स्टॉप या जगह टाइप करें"
@@ -1573,7 +1575,7 @@ msgstr "कोई स्टॉप या जगह टाइप करें"
 msgid "Type your starting stop and choose a result."
 msgstr "अपना शुरुआती स्टॉप टाइप करें और कोई नतीजा चुनें।"
 
-#: src/components/PlaceSheet.tsx:138
+#: src/components/PlaceSheet.tsx:155
 msgid "Use my location"
 msgstr "मेरी लोकेशन इस्तेमाल करें"
 
@@ -1581,11 +1583,11 @@ msgstr "मेरी लोकेशन इस्तेमाल करें"
 msgid "Use my location for the nearest stop"
 msgstr "सबसे नज़दीकी स्टॉप के लिए मेरी लोकेशन इस्तेमाल करें"
 
-#: src/App.tsx:762
+#: src/App.tsx:768
 msgid "Use this place"
 msgstr "यह जगह इस्तेमाल करें"
 
-#: src/components/JourneyResults.tsx:258
+#: src/components/JourneyResults.tsx:259
 msgid "Wait about {waitLabel}"
 msgstr "लगभग {waitLabel} इंतज़ार करें"
 
@@ -1593,24 +1595,24 @@ msgstr "लगभग {waitLabel} इंतज़ार करें"
 msgid "Waiting for signal…"
 msgstr "सिग्नल का इंतज़ार है…"
 
-#: src/components/JourneyResults.tsx:282
-#: src/components/JourneyResults.tsx:321
+#: src/components/JourneyResults.tsx:283
+#: src/components/JourneyResults.tsx:322
 msgid "Walk"
 msgstr "पैदल चलें"
 
-#: src/components/JourneyResults.tsx:620
+#: src/components/JourneyResults.tsx:621
 msgid "Walk from {fromName} not included"
 msgstr "{fromName} से पैदल चलना शामिल नहीं"
 
-#: src/components/JourneyResults.tsx:627
+#: src/components/JourneyResults.tsx:628
 msgid "Walk to {toName} not included"
 msgstr "{toName} तक पैदल चलना शामिल नहीं"
 
-#: src/App.tsx:1088
+#: src/App.tsx:1094
 msgid "We can’t connect to Metro right now."
 msgstr "अभी हम Metro से जुड़ नहीं पा रहे हैं।"
 
-#: src/components/JourneyResults.tsx:1028
+#: src/components/JourneyResults.tsx:1034
 msgid "We can't reach the Lanka Metro service right now. We're working on it, so please try again in a little while."
 msgstr "हम अभी लंका मेट्रो सेवा तक नहीं पहुँच पा रहे हैं। हम इस पर काम कर रहे हैं, कृपया थोड़ी देर बाद फिर से कोशिश करें।"
 
@@ -1622,11 +1624,12 @@ msgstr "हम नहीं बता सकते कि यह बस कह�
 msgid "We couldn’t confirm a walking path. Check the map before you set off."
 msgstr "हम पैदल रास्ते की पुष्टि नहीं कर सके। निकलने से पहले नक्शा देख लें।"
 
-#: src/components/JourneyResults.tsx:1097
+#: src/components/JourneyResults.tsx:1065
+#: src/components/JourneyResults.tsx:1122
 msgid "We couldn’t load the timetable for {missingRoutes}, so some journeys may be missing."
 msgstr "{missingRoutes} की समय-सारणी लोड नहीं हुई, इसलिए कुछ सफ़र छूटे हो सकते हैं।"
 
-#: src/components/JourneyResults.tsx:291
+#: src/components/JourneyResults.tsx:292
 msgid "We don’t know how long this walk takes."
 msgstr "हमें नहीं पता कि पैदल कितना समय लगेगा।"
 
@@ -1635,7 +1638,7 @@ msgctxt "weekday"
 msgid "Wed"
 msgstr "बुध"
 
-#: src/components/UsualRideNote.tsx:38
+#: src/components/UsualRideNote.tsx:35
 msgid "Weekdays"
 msgstr "सोमवार से शुक्रवार"
 
@@ -1643,21 +1646,21 @@ msgstr "सोमवार से शुक्रवार"
 msgid "What we collect"
 msgstr "हम क्या इकट्ठा करते हैं"
 
-#: src/App.tsx:755
+#: src/App.tsx:761
 msgid "Where is {slotName}?"
 msgstr "{slotName} कहाँ है?"
 
-#: src/components/UsualRideNote.tsx:86
+#: src/components/UsualRideNote.tsx:83
 msgid "Where this comes from"
 msgstr "यह जानकारी कहाँ से आई"
 
-#: src/App.tsx:822
+#: src/App.tsx:828
 #: src/components/TripForm.tsx:285
 msgid "Where to?"
 msgstr "कहाँ जाना है?"
 
-#: src/App.tsx:915
-#: src/components/JourneyResults.tsx:1037
+#: src/App.tsx:921
+#: src/components/JourneyResults.tsx:1043
 msgid "Where would you like to go?"
 msgstr "आप कहाँ जाना चाहेंगे?"
 
@@ -1678,6 +1681,10 @@ msgstr "काम"
 msgid "You can change this any time from “Privacy choices” at the bottom of the page."
 msgstr "आप इसे कभी भी पेज के नीचे “निजता के विकल्प” से बदल सकते हैं।"
 
+#: src/components/JourneyResults.tsx:802
+msgid "You may miss this one if you haven’t set off yet."
+msgstr "अगर आप अभी नहीं निकले हैं, तो यह बस छूट सकती है।"
+
 #: src/components/TrackingPanel.tsx:238
 msgid "You’re at {alight}."
 msgstr "आप {alight} पर हैं।"
@@ -1691,7 +1698,7 @@ msgstr "आप एक रीप्ले देख रहे हैं, ला�
 msgid "You’ve arrived"
 msgstr "आप पहुँच गए हैं"
 
-#: src/state/useTrip.ts:485
+#: src/state/useTrip.ts:493
 msgid "Your browser cannot find your location. Please choose a stop."
 msgstr "आपका ब्राउज़र आपकी लोकेशन नहीं खोज पा रहा। कृपया कोई स्टॉप चुनें।"
 

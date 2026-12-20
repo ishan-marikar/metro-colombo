@@ -63,7 +63,24 @@ export function PlaceSheet({
   const [star, setStar] = useState(false);
   const [stopId, setStopId] = useState<string | null>(null);
   const [locating, setLocating] = useState<"idle" | "busy" | "failed">("idle");
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
+  const opener = useRef<Element | null>(null);
+  useEffect(() => {
+    // Kept from the first run: a second (Strict Mode) run would find the heading focused.
+    opener.current ??= document.activeElement;
+    heading.current?.focus({ preventScroll: true });
+    return () => {
+      // After the close renders: on phones the opener was hidden under the sheet.
+      requestAnimationFrame(() => {
+        const target = opener.current;
+        if (
+          document.activeElement === document.body &&
+          target instanceof HTMLElement &&
+          target.isConnected
+        )
+          target.focus({ preventScroll: true });
+      });
+    };
+  }, []);
   const stopOnly = chosen !== null && chosen.spot === null;
   const selected = stopOnly
     ? chosen.stop.id
