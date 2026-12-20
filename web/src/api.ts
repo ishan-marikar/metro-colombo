@@ -20,6 +20,7 @@ import type {
 import { routeColor } from "./lib/routeColor";
 import { mergePlans, type Doors } from "./lib/journeyTimes";
 import type { Line } from "./lib/stopChoice";
+import type { RideHistory } from "./lib/rideHistory";
 import type { Occasion } from "./occasions/types";
 
 const base = "/api";
@@ -184,6 +185,22 @@ export function useOccasions() {
       (await get<{ occasions: Occasion[] }>("/occasions", signal)).occasions,
     staleTime: 60 * MINUTE_MS,
     retry: 1,
+  });
+}
+
+const DATA_HOST = "https://data.metro.manasa.ai";
+
+export function useRideHistory(wanted: boolean) {
+  return useQuery({
+    queryKey: ["ride-history"],
+    queryFn: async ({ signal }) => {
+      const response = await fetch(`${DATA_HOST}/stats/rides.json`, { signal });
+      if (!response.ok) throw new Error("No ride history");
+      return (await response.json()) as RideHistory;
+    },
+    enabled: wanted,
+    staleTime: 15 * MINUTE_MS,
+    retry: false,
   });
 }
 

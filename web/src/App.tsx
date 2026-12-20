@@ -21,7 +21,14 @@ import {
   useRef,
   useState,
 } from "react";
-import { useGeometry, useAllRouteGeometries, useRouteStops } from "./api";
+import {
+  useAllRouteGeometries,
+  useGeometry,
+  useOccasions,
+  useRideHistory,
+  useRouteStops,
+} from "./api";
+import { usualRide } from "./lib/rideHistory";
 import { track } from "./lib/analytics";
 import { MAP_STATUS } from "./classNames";
 import { AppHeader } from "./components/AppHeader";
@@ -534,6 +541,12 @@ function Home() {
     };
   };
   const { doors } = trip;
+  const rideHistory = useRideHistory(showResults).data;
+  const occasions = useOccasions().data;
+  const usualFor = useCallback(
+    (ride: Ride, now: number) => usualRide(rideHistory, occasions, ride, now),
+    [rideHistory, occasions],
+  );
   const walks = useMemo(() => {
     const rides =
       selectedJourney?.legs.flatMap((leg) =>
@@ -891,6 +904,7 @@ function Home() {
               arriveBy={request.by}
               last={!!request.last}
               doors={trip.doors}
+              usualFor={usualFor}
             />
           </div>
         ) : tab === "plan" ? (

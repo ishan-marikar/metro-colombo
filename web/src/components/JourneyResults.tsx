@@ -47,6 +47,8 @@ import {
 import { busPosition, stopsUntil } from "../lib/tracking";
 import { OccupancyMeter } from "./OccupancyBadge";
 import { RouteChip } from "./RouteChip";
+import { UsualRideNote } from "./UsualRideNote";
+import type { UsualRide } from "../lib/rideHistory";
 import { Badge } from "./ui/Badge";
 import { Button } from "./ui/Button";
 import { cardClass } from "./ui/Card";
@@ -80,6 +82,8 @@ interface JourneyResultsProps {
   liveBuses: readonly LiveBus[];
   onShowBus: (bus: LiveBus) => void;
   onTrack?: (option: JourneyOption, ride: Ride, bus: LiveBus) => void;
+  /** What past rides say about this one, if enough is known. */
+  usualFor?: UsualFor;
 }
 
 const PAGE_SIZE = 5;
@@ -101,6 +105,8 @@ const LEG_ICON =
 const LEG_TEXT = "mb-1 text-base leading-relaxed";
 const LEG_META = "mb-1 text-sm leading-relaxed text-muted";
 const LEG_LIVE = "mb-1 text-sm leading-relaxed font-semibold text-brand";
+
+type UsualFor = (ride: Ride, now: number) => UsualRide | null;
 
 export function journeyKey(option: JourneyOption): string {
   return [
@@ -418,6 +424,7 @@ interface RideDisplayProps {
   liveBuses: readonly LiveBus[];
   onShowBus: (bus: LiveBus) => void;
   onTrack?: (ride: Ride, bus: LiveBus) => void;
+  usualFor?: UsualFor;
   now: number;
 }
 
@@ -428,12 +435,14 @@ function RideLeg({
   liveBuses,
   onShowBus,
   onTrack,
+  usualFor,
   now,
 }: { ride: Ride; language: Language } & RideDisplayProps) {
   const { t, i18n } = useLingui();
   const place = usePlaceName();
   const liveBus = findLiveBus(liveBuses, ride.bus);
   const onRide = !!liveBus && isOnRide(liveBus, ride, now);
+  const usual = usualFor?.(ride, now);
   const boardName = stopName(ride.board, language);
   const alightName = stopName(ride.alight, language);
   return (
@@ -498,6 +507,7 @@ function RideLeg({
         {knownNumber(ride.travel_minutes) && (
           <p className={LEG_META}>{minutesLabel(i18n, ride.travel_minutes)}</p>
         )}
+        {usual && <UsualRideNote usual={usual} language={language} />}
       </div>
     </li>
   );
@@ -874,6 +884,7 @@ export default function JourneyResults({
   liveBuses,
   onShowBus,
   onTrack,
+  usualFor,
 }: JourneyResultsProps) {
   const id = useId();
   const { t, i18n } = useLingui();
@@ -1139,6 +1150,7 @@ export default function JourneyResults({
                   routeColors={routeColors}
                   liveBuses={liveBuses}
                   onShowBus={onShowBus}
+                  usualFor={usualFor}
                   onTrack={
                     onTrack && ((ride, bus) => onTrack(option, ride, bus))
                   }

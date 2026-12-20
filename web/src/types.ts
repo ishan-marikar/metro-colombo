@@ -184,7 +184,7 @@ export interface LiveFeed {
   age_ms?: number;
   buses: LiveBus[];
 }
-type JourneyStop = Stop & {
+export type JourneyStop = Stop & {
   scheduled_time?: string;
   estimated_time?: string;
   time_status?: string;
