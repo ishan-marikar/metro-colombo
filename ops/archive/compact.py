@@ -6,7 +6,6 @@ Runs hourly. ARCHIVE_ROOT is `r2://<bucket>` in production or a local folder in 
 import datetime
 import os
 import re
-import shutil
 import sys
 import tempfile
 import time
@@ -15,6 +14,7 @@ from zoneinfo import ZoneInfo
 
 import duckdb
 
+import history
 from sigv4 import sign_put
 
 COLOMBO = ZoneInfo("Asia/Colombo")
@@ -256,19 +256,18 @@ def build_catalog(path, public_url, live_url, today_file, today_start_ms, days, 
     con.close()
 
 
-def upload_catalog(root, path):
+def upload(root, key, body, content_type):
     if not root.startswith("r2://"):
-        os.makedirs(f"{root}/catalog", exist_ok=True)
-        shutil.copyfile(path, f"{root}/catalog/metro.duckdb")
+        os.makedirs(os.path.dirname(f"{root}/{key}"), exist_ok=True)
+        with open(f"{root}/{key}", "wb") as handle:
+            handle.write(body)
         return
     bucket = root.removeprefix("r2://")
-    url = f"https://{os.environ['ARCHIVE_R2_ACCOUNT_ID']}.r2.cloudflarestorage.com/{bucket}/catalog/metro.duckdb"
-    with open(path, "rb") as handle:
-        body = handle.read()
+    url = f"https://{os.environ['ARCHIVE_R2_ACCOUNT_ID']}.r2.cloudflarestorage.com/{bucket}/{key}"
     headers = sign_put(
         url,
         body,
-        "application/octet-stream",
+        content_type,
         "public, max-age=300",
         os.environ["ARCHIVE_R2_ACCESS_KEY_ID"],
         os.environ["ARCHIVE_R2_SECRET_ACCESS_KEY"],
@@ -277,7 +276,7 @@ def upload_catalog(root, path):
     request = urllib.request.Request(url, data=body, method="PUT", headers=headers)
     with urllib.request.urlopen(request, timeout=60) as response:
         if response.status >= 300:
-            raise RuntimeError(f"catalog upload failed: HTTP {response.status}")
+            raise RuntimeError(f"{key} upload failed: HTTP {response.status}")
 
 
 def main():
@@ -302,8 +301,15 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         catalog = os.path.join(folder, "metro.duckdb")
         build_catalog(catalog, public_url, live_url, today_file, today_start_ms, done, has_reference)
-        upload_catalog(root, catalog)
+        with open(catalog, "rb") as handle:
+            upload(root, "catalog/metro.duckdb", handle.read(), "application/octet-stream")
     print(f"catalog: {len(done)} days, reference={has_reference}", flush=True)
+    # Ride times are an extra: the archive stays whole when they can't be worked out.
+    try:
+        history.update(con, root, done, today, today_target, files,
+                       lambda key, body: upload(root, key, body.encode(), "application/json"))
+    except Exception as error:
+        print(f"rides failed: {error}", file=sys.stderr, flush=True)
 
 
 if __name__ == "__main__":

@@ -7,5 +7,5 @@ USER archive
 WORKDIR /home/archive
 # Installed now so each hourly run doesn't download the extension again.
 RUN python -c "import duckdb; duckdb.sql('INSTALL httpfs')"
-COPY --chown=archive compact.py sigv4.py ./
+COPY --chown=archive compact.py history.py sigv4.py ./
 CMD ["python", "compact.py"]
