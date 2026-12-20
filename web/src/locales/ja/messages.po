@@ -34,7 +34,7 @@ msgstr "{0, plural, other {バス未割り当ての便 # 本}}"
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
 #: src/components/BusCard.tsx:376
-#: src/components/TrackingPanel.tsx:69
+#: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, other {あと # 停留所}}"
 
@@ -53,7 +53,7 @@ msgstr "{0, plural, other {# 分後に出発}}"
 msgid "{0, plural, one {Left # min ago} other {Left # min ago}}"
 msgstr "{0, plural, other {# 分前に出発}}"
 
-#: src/components/TrackingPanel.tsx:193
+#: src/components/TrackingPanel.tsx:226
 msgid "{alightLeft, plural, one {# stop to {alight}} other {# stops to {alight}}}"
 msgstr "{alightLeft, plural, =1 {{alight} まで # 停留所} other {{alight} まで # 停留所}}"
 
@@ -86,7 +86,7 @@ msgstr "{km} km"
 msgid "{kmh} km/h"
 msgstr "時速 {kmh} km"
 
-#: src/components/TrackingPanel.tsx:169
+#: src/components/TrackingPanel.tsx:202
 msgid "{left, plural, one {{plate} is # stop from {board}} other {{plate} is # stops from {board}}}"
 msgstr "{left, plural, =1 {{plate} は {board} まであと # 停留所} other {{plate} は {board} まであと # 停留所}}"
 
@@ -102,11 +102,11 @@ msgstr "{metres} m"
 msgid "{minutes} min"
 msgstr "{minutes} 分"
 
-#: src/components/TrackingPanel.tsx:168
+#: src/components/TrackingPanel.tsx:201
 msgid "{plate} is at {board}"
 msgstr "{plate} は {board} にいます"
 
-#: src/components/TrackingPanel.tsx:166
+#: src/components/TrackingPanel.tsx:199
 msgid "{plate} is on its way to {board}"
 msgstr "{plate} は {board} に向かっています"
 
@@ -145,7 +145,7 @@ msgstr "穏やかなポーヤデーを"
 msgid "A: Start · B: Destination"
 msgstr "A:出発 · B:目的地"
 
-#: src/components/TrackingPanel.tsx:297
+#: src/components/TrackingPanel.tsx:330
 msgid "About {minutesText}"
 msgstr "約 {minutesText}"
 
@@ -220,7 +220,7 @@ msgid "Bus"
 msgstr "バス"
 
 #: src/components/BusCard.tsx:493
-#: src/components/TrackingPanel.tsx:88
+#: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "バスが到着"
 
@@ -325,8 +325,8 @@ msgstr "詳細"
 msgid "Direction"
 msgstr "方面"
 
-#: src/components/TrackingPanel.tsx:260
-#: src/components/TrackingPanel.tsx:343
+#: src/components/TrackingPanel.tsx:293
+#: src/components/TrackingPanel.tsx:378
 msgid "Done"
 msgstr "完了"
 
@@ -351,8 +351,8 @@ msgstr "変更"
 msgid "Eid Mubarak"
 msgstr "イード・ムバーラク"
 
-#: src/components/TrackingPanel.tsx:260
-#: src/components/TrackingPanel.tsx:347
+#: src/components/TrackingPanel.tsx:293
+#: src/components/TrackingPanel.tsx:382
 msgid "End trip"
 msgstr "行程を終了"
 
@@ -423,7 +423,7 @@ msgstr "最後は配車で"
 
 #: src/components/BusCard.tsx:181
 #: src/components/RoutesPanel.tsx:342
-#: src/components/TrackingPanel.tsx:255
+#: src/components/TrackingPanel.tsx:288
 msgid "Follow"
 msgstr "追う"
 
@@ -465,13 +465,13 @@ msgstr "{start} → ここ"
 msgid "from {startName}"
 msgstr "{startName} から"
 
-#: src/components/TrackingPanel.tsx:200
-#: src/components/TrackingPanel.tsx:211
+#: src/components/TrackingPanel.tsx:233
+#: src/components/TrackingPanel.tsx:244
 msgid "Get off at the next stop"
 msgstr "次の停留所で降りる"
 
 #: src/components/BusCard.tsx:311
-#: src/components/TrackingPanel.tsx:335
+#: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "ここで降りる"
 
@@ -523,8 +523,8 @@ msgstr "タイ・ポンガルおめでとう"
 msgid "Happy Vesak"
 msgstr "ウェーサーカ祭おめでとう"
 
-#: src/components/TrackingPanel.tsx:184
-#: src/components/TrackingPanel.tsx:210
+#: src/components/TrackingPanel.tsx:217
+#: src/components/TrackingPanel.tsx:243
 msgid "Head to the stop now"
 msgstr "今すぐ停留所へ向かう"
 
@@ -639,11 +639,12 @@ msgid "Live departure estimate"
 msgstr "リアルタイムの出発予想"
 
 #: src/components/JourneyResults.tsx:541
+#: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
 msgstr "リアルタイム予想"
 
-#: src/components/TrackingPanel.tsx:181
-#: src/components/TrackingPanel.tsx:213
+#: src/components/TrackingPanel.tsx:214
+#: src/components/TrackingPanel.tsx:246
 #: src/lib/followLabels.ts:14
 msgid "Live position lost; showing schedule"
 msgstr "現在位置が取得できません。時刻表を表示します"
@@ -757,7 +758,7 @@ msgstr "次"
 msgid "Next bus"
 msgstr "次のバス"
 
-#: src/components/TrackingPanel.tsx:201
+#: src/components/TrackingPanel.tsx:234
 msgid "Next stop: {alight}"
 msgstr "次の停留所:{alight}"
 
@@ -815,7 +816,7 @@ msgctxt "month"
 msgid "Oct"
 msgstr "10月"
 
-#: src/components/TrackingPanel.tsx:122
+#: src/components/TrackingPanel.tsx:141
 msgid "OK"
 msgstr "OK"
 
@@ -827,7 +828,7 @@ msgstr "別の運行中 · 地図で追う"
 msgid "On map"
 msgstr "地図上"
 
-#: src/components/TrackingPanel.tsx:192
+#: src/components/TrackingPanel.tsx:225
 msgid "On your way to {alight}"
 msgstr "{alight} に向かっています"
 
@@ -957,12 +958,12 @@ msgid "Scheduled"
 msgstr "時刻表"
 
 #: src/components/JourneyResults.tsx:408
-#: src/components/TrackingPanel.tsx:318
+#: src/components/TrackingPanel.tsx:351
 msgid "Scheduled arrival"
 msgstr "到着予定"
 
 #: src/components/JourneyResults.tsx:397
-#: src/components/TrackingPanel.tsx:311
+#: src/components/TrackingPanel.tsx:344
 msgid "Scheduled departure"
 msgstr "出発予定"
 
@@ -1060,7 +1061,7 @@ msgstr "追うのをやめる"
 msgid "Stops ahead"
 msgstr "この先の停留所"
 
-#: src/components/TrackingPanel.tsx:46
+#: src/components/TrackingPanel.tsx:54
 msgid "Stops to go"
 msgstr "残りの停留所"
 
@@ -1099,7 +1100,7 @@ msgid "Thu"
 msgstr "木"
 
 #: src/components/JourneyResults.tsx:97
-#: src/components/TrackingPanel.tsx:218
+#: src/components/TrackingPanel.tsx:251
 msgid "Time unavailable"
 msgstr "時刻は不明です"
 
@@ -1238,7 +1239,7 @@ msgstr "ご同意いただくと、どんな行程が検索され、どの機能
 msgid "You can change this any time from “Privacy choices” at the bottom of the page."
 msgstr "ページ下部の「プライバシーの選択」からいつでも変更できます。"
 
-#: src/components/TrackingPanel.tsx:205
+#: src/components/TrackingPanel.tsx:238
 msgid "You’re at {alight}."
 msgstr "{alight} にいます。"
 
@@ -1246,8 +1247,8 @@ msgstr "{alight} にいます。"
 msgid "You're watching a replay, not live buses"
 msgstr "これはリプレイです。リアルタイムのバスではありません"
 
-#: src/components/TrackingPanel.tsx:204
-#: src/components/TrackingPanel.tsx:212
+#: src/components/TrackingPanel.tsx:237
+#: src/components/TrackingPanel.tsx:245
 msgid "You’ve arrived"
 msgstr "到着しました"
 
@@ -1255,12 +1256,12 @@ msgstr "到着しました"
 msgid "Your browser cannot find your location. Please choose a stop."
 msgstr "ブラウザで現在地を取得できません。停留所を選んでください。"
 
-#: src/components/TrackingPanel.tsx:56
-#: src/components/TrackingPanel.tsx:157
+#: src/components/TrackingPanel.tsx:64
+#: src/components/TrackingPanel.tsx:176
 msgid "Your bus"
 msgstr "あなたのバス"
 
-#: src/components/TrackingPanel.tsx:119
+#: src/components/TrackingPanel.tsx:138
 msgid "Your bus changed to {plate}"
 msgstr "あなたのバスが {plate} に変わりました"
 
@@ -1277,7 +1278,7 @@ msgid "Your start"
 msgstr "あなたの出発地"
 
 #: src/components/BusCard.tsx:311
-#: src/components/TrackingPanel.tsx:328
+#: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "あなたの停留所"
 

@@ -34,7 +34,7 @@ msgstr "{0, plural, one {இன்னும் பேருந்து இல�
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
 #: src/components/BusCard.tsx:376
-#: src/components/TrackingPanel.tsx:69
+#: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, one {மேலும் # நிறுத்தம்} other {மேலும் # நிறுத்தங்கள்}}"
 
@@ -53,7 +53,7 @@ msgstr "{0, plural, one {# நிமிடத்தில் புறப்ப�
 msgid "{0, plural, one {Left # min ago} other {Left # min ago}}"
 msgstr "{0, plural, one {# நிமிடம் முன் புறப்பட்டது} other {# நிமிடங்கள் முன் புறப்பட்டது}}"
 
-#: src/components/TrackingPanel.tsx:193
+#: src/components/TrackingPanel.tsx:226
 msgid "{alightLeft, plural, one {# stop to {alight}} other {# stops to {alight}}}"
 msgstr "{alightLeft, plural, one {{alight} வரை # நிறுத்தம்} other {{alight} வரை # நிறுத்தங்கள்}}"
 
@@ -86,7 +86,7 @@ msgstr "{km} கி.மீ"
 msgid "{kmh} km/h"
 msgstr "மணிக்கு {kmh} கி.மீ"
 
-#: src/components/TrackingPanel.tsx:169
+#: src/components/TrackingPanel.tsx:202
 msgid "{left, plural, one {{plate} is # stop from {board}} other {{plate} is # stops from {board}}}"
 msgstr "{left, plural, one {{plate} {board} இலிருந்து # நிறுத்தம் தொலைவில்} other {{plate} {board} இலிருந்து # நிறுத்தங்கள் தொலைவில்}}"
 
@@ -102,11 +102,11 @@ msgstr "{metres} மீ"
 msgid "{minutes} min"
 msgstr "{minutes} நிமிடம்"
 
-#: src/components/TrackingPanel.tsx:168
+#: src/components/TrackingPanel.tsx:201
 msgid "{plate} is at {board}"
 msgstr "{plate} {board} இல் உள்ளது"
 
-#: src/components/TrackingPanel.tsx:166
+#: src/components/TrackingPanel.tsx:199
 msgid "{plate} is on its way to {board}"
 msgstr "{plate} {board} நோக்கி வருகிறது"
 
@@ -145,7 +145,7 @@ msgstr "அமைதியான போயா தினம்"
 msgid "A: Start · B: Destination"
 msgstr "A: தொடக்கம் · B: சேருமிடம்"
 
-#: src/components/TrackingPanel.tsx:297
+#: src/components/TrackingPanel.tsx:330
 msgid "About {minutesText}"
 msgstr "சுமார் {minutesText}"
 
@@ -220,7 +220,7 @@ msgid "Bus"
 msgstr "பேருந்து"
 
 #: src/components/BusCard.tsx:493
-#: src/components/TrackingPanel.tsx:88
+#: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "பேருந்து இங்கே"
 
@@ -325,8 +325,8 @@ msgstr "விவரங்கள்"
 msgid "Direction"
 msgstr "திசை"
 
-#: src/components/TrackingPanel.tsx:260
-#: src/components/TrackingPanel.tsx:343
+#: src/components/TrackingPanel.tsx:293
+#: src/components/TrackingPanel.tsx:378
 msgid "Done"
 msgstr "முடிந்தது"
 
@@ -351,8 +351,8 @@ msgstr "மாற்று"
 msgid "Eid Mubarak"
 msgstr "ஈத் முபாரக்"
 
-#: src/components/TrackingPanel.tsx:260
-#: src/components/TrackingPanel.tsx:347
+#: src/components/TrackingPanel.tsx:293
+#: src/components/TrackingPanel.tsx:382
 msgid "End trip"
 msgstr "பயணத்தை முடி"
 
@@ -423,7 +423,7 @@ msgstr "ஒரு சவாரியுடன் பயணத்தை முட
 
 #: src/components/BusCard.tsx:181
 #: src/components/RoutesPanel.tsx:342
-#: src/components/TrackingPanel.tsx:255
+#: src/components/TrackingPanel.tsx:288
 msgid "Follow"
 msgstr "பின்தொடர்"
 
@@ -465,13 +465,13 @@ msgstr "{start} இலிருந்து → இங்கே"
 msgid "from {startName}"
 msgstr "{startName} இலிருந்து"
 
-#: src/components/TrackingPanel.tsx:200
-#: src/components/TrackingPanel.tsx:211
+#: src/components/TrackingPanel.tsx:233
+#: src/components/TrackingPanel.tsx:244
 msgid "Get off at the next stop"
 msgstr "அடுத்த நிறுத்தத்தில் இறங்கவும்"
 
 #: src/components/BusCard.tsx:311
-#: src/components/TrackingPanel.tsx:335
+#: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "இங்கே இறங்கவும்"
 
@@ -523,8 +523,8 @@ msgstr "இனிய தைப்பொங்கல் வாழ்த்து�
 msgid "Happy Vesak"
 msgstr "இனிய வெசாக் வாழ்த்துகள்"
 
-#: src/components/TrackingPanel.tsx:184
-#: src/components/TrackingPanel.tsx:210
+#: src/components/TrackingPanel.tsx:217
+#: src/components/TrackingPanel.tsx:243
 msgid "Head to the stop now"
 msgstr "இப்போது நிறுத்தத்துக்குச் செல்லுங்கள்"
 
@@ -639,11 +639,12 @@ msgid "Live departure estimate"
 msgstr "நேரலைப் புறப்பாட்டுக் கணிப்பு"
 
 #: src/components/JourneyResults.tsx:541
+#: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
 msgstr "நேரலைக் கணிப்பு"
 
-#: src/components/TrackingPanel.tsx:181
-#: src/components/TrackingPanel.tsx:213
+#: src/components/TrackingPanel.tsx:214
+#: src/components/TrackingPanel.tsx:246
 #: src/lib/followLabels.ts:14
 msgid "Live position lost; showing schedule"
 msgstr "நேரலை இருப்பிடம் கிடைக்கவில்லை; கால அட்டவணை காட்டப்படுகிறது"
@@ -757,7 +758,7 @@ msgstr "அடுத்தது"
 msgid "Next bus"
 msgstr "அடுத்த பேருந்து"
 
-#: src/components/TrackingPanel.tsx:201
+#: src/components/TrackingPanel.tsx:234
 msgid "Next stop: {alight}"
 msgstr "அடுத்த நிறுத்தம்: {alight}"
 
@@ -815,7 +816,7 @@ msgctxt "month"
 msgid "Oct"
 msgstr "அக்."
 
-#: src/components/TrackingPanel.tsx:122
+#: src/components/TrackingPanel.tsx:141
 msgid "OK"
 msgstr "சரி"
 
@@ -827,7 +828,7 @@ msgstr "வேறு பயணத்தில் · வரைபடத்தி�
 msgid "On map"
 msgstr "வரைபடத்தில்"
 
-#: src/components/TrackingPanel.tsx:192
+#: src/components/TrackingPanel.tsx:225
 msgid "On your way to {alight}"
 msgstr "{alight} நோக்கிப் பயணிக்கிறீர்கள்"
 
@@ -957,12 +958,12 @@ msgid "Scheduled"
 msgstr "திட்டமிடப்பட்டது"
 
 #: src/components/JourneyResults.tsx:408
-#: src/components/TrackingPanel.tsx:318
+#: src/components/TrackingPanel.tsx:351
 msgid "Scheduled arrival"
 msgstr "திட்டமிட்ட வருகை"
 
 #: src/components/JourneyResults.tsx:397
-#: src/components/TrackingPanel.tsx:311
+#: src/components/TrackingPanel.tsx:344
 msgid "Scheduled departure"
 msgstr "திட்டமிட்ட புறப்பாடு"
 
@@ -1060,7 +1061,7 @@ msgstr "பின்தொடர்வதை நிறுத்து"
 msgid "Stops ahead"
 msgstr "வரவிருக்கும் நிறுத்தங்கள்"
 
-#: src/components/TrackingPanel.tsx:46
+#: src/components/TrackingPanel.tsx:54
 msgid "Stops to go"
 msgstr "மீதமுள்ள நிறுத்தங்கள்"
 
@@ -1099,7 +1100,7 @@ msgid "Thu"
 msgstr "வியா."
 
 #: src/components/JourneyResults.tsx:97
-#: src/components/TrackingPanel.tsx:218
+#: src/components/TrackingPanel.tsx:251
 msgid "Time unavailable"
 msgstr "நேரம் கிடைக்கவில்லை"
 
@@ -1238,7 +1239,7 @@ msgstr "உங்கள் அனுமதியுடன், மக்கள்
 msgid "You can change this any time from “Privacy choices” at the bottom of the page."
 msgstr "பக்கத்தின் கீழே உள்ள “தனியுரிமைத் தேர்வுகள்” மூலம் இதை எப்போது வேண்டுமானாலும் மாற்றலாம்."
 
-#: src/components/TrackingPanel.tsx:205
+#: src/components/TrackingPanel.tsx:238
 msgid "You’re at {alight}."
 msgstr "நீங்கள் {alight} இல் உள்ளீர்கள்."
 
@@ -1246,8 +1247,8 @@ msgstr "நீங்கள் {alight} இல் உள்ளீர்கள்.
 msgid "You're watching a replay, not live buses"
 msgstr "நீங்கள் பார்ப்பது மறுஒளிபரப்பு, நேரலைப் பேருந்துகள் அல்ல"
 
-#: src/components/TrackingPanel.tsx:204
-#: src/components/TrackingPanel.tsx:212
+#: src/components/TrackingPanel.tsx:237
+#: src/components/TrackingPanel.tsx:245
 msgid "You’ve arrived"
 msgstr "வந்துவிட்டீர்கள்"
 
@@ -1255,12 +1256,12 @@ msgstr "வந்துவிட்டீர்கள்"
 msgid "Your browser cannot find your location. Please choose a stop."
 msgstr "உங்கள் இருப்பிடத்தைக் கண்டறிய முடியவில்லை. நிறுத்தத்தைத் தேர்ந்தெடுக்கவும்."
 
-#: src/components/TrackingPanel.tsx:56
-#: src/components/TrackingPanel.tsx:157
+#: src/components/TrackingPanel.tsx:64
+#: src/components/TrackingPanel.tsx:176
 msgid "Your bus"
 msgstr "உங்கள் பேருந்து"
 
-#: src/components/TrackingPanel.tsx:119
+#: src/components/TrackingPanel.tsx:138
 msgid "Your bus changed to {plate}"
 msgstr "உங்கள் பேருந்து {plate} ஆக மாற்றப்பட்டது"
 
@@ -1277,7 +1278,7 @@ msgid "Your start"
 msgstr "உங்கள் புறப்பாடு"
 
 #: src/components/BusCard.tsx:311
-#: src/components/TrackingPanel.tsx:328
+#: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "உங்கள் நிறுத்தம்"
 

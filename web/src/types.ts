@@ -198,6 +198,7 @@ export interface Ride {
   alight: JourneyStop;
   stops?: JourneyStop[];
   travel_minutes?: number;
+  trip_times?: (string | null)[];
 }
 export interface Move {
   from_stop: Stop;

@@ -34,7 +34,7 @@ msgstr "{0, plural, other {# 个班次还未分配公交车}}"
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
 #: src/components/BusCard.tsx:376
-#: src/components/TrackingPanel.tsx:69
+#: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, other {还有 # 站}}"
 
@@ -53,7 +53,7 @@ msgstr "{0, plural, other {# 分钟后发车}}"
 msgid "{0, plural, one {Left # min ago} other {Left # min ago}}"
 msgstr "{0, plural, other {# 分钟前已发车}}"
 
-#: src/components/TrackingPanel.tsx:193
+#: src/components/TrackingPanel.tsx:226
 msgid "{alightLeft, plural, one {# stop to {alight}} other {# stops to {alight}}}"
 msgstr "{alightLeft, plural, =1 {离 {alight} 还有 # 站} other {离 {alight} 还有 # 站}}"
 
@@ -86,7 +86,7 @@ msgstr "{km} 公里"
 msgid "{kmh} km/h"
 msgstr "{kmh} 公里/小时"
 
-#: src/components/TrackingPanel.tsx:169
+#: src/components/TrackingPanel.tsx:202
 msgid "{left, plural, one {{plate} is # stop from {board}} other {{plate} is # stops from {board}}}"
 msgstr "{left, plural, =1 {{plate} 离 {board} 还有 # 站} other {{plate} 离 {board} 还有 # 站}}"
 
@@ -102,11 +102,11 @@ msgstr "{metres} 米"
 msgid "{minutes} min"
 msgstr "{minutes} 分钟"
 
-#: src/components/TrackingPanel.tsx:168
+#: src/components/TrackingPanel.tsx:201
 msgid "{plate} is at {board}"
 msgstr "{plate} 已到 {board}"
 
-#: src/components/TrackingPanel.tsx:166
+#: src/components/TrackingPanel.tsx:199
 msgid "{plate} is on its way to {board}"
 msgstr "{plate} 正驶向 {board}"
 
@@ -145,7 +145,7 @@ msgstr "祝波亚日安宁"
 msgid "A: Start · B: Destination"
 msgstr "A:起点 · B:目的地"
 
-#: src/components/TrackingPanel.tsx:297
+#: src/components/TrackingPanel.tsx:330
 msgid "About {minutesText}"
 msgstr "约 {minutesText}"
 
@@ -220,7 +220,7 @@ msgid "Bus"
 msgstr "公交车"
 
 #: src/components/BusCard.tsx:493
-#: src/components/TrackingPanel.tsx:88
+#: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "公交车已到"
 
@@ -325,8 +325,8 @@ msgstr "详情"
 msgid "Direction"
 msgstr "方向"
 
-#: src/components/TrackingPanel.tsx:260
-#: src/components/TrackingPanel.tsx:343
+#: src/components/TrackingPanel.tsx:293
+#: src/components/TrackingPanel.tsx:378
 msgid "Done"
 msgstr "完成"
 
@@ -351,8 +351,8 @@ msgstr "修改"
 msgid "Eid Mubarak"
 msgstr "节日吉庆（Eid Mubarak）"
 
-#: src/components/TrackingPanel.tsx:260
-#: src/components/TrackingPanel.tsx:347
+#: src/components/TrackingPanel.tsx:293
+#: src/components/TrackingPanel.tsx:382
 msgid "End trip"
 msgstr "结束行程"
 
@@ -423,7 +423,7 @@ msgstr "最后一段打车"
 
 #: src/components/BusCard.tsx:181
 #: src/components/RoutesPanel.tsx:342
-#: src/components/TrackingPanel.tsx:255
+#: src/components/TrackingPanel.tsx:288
 msgid "Follow"
 msgstr "跟随"
 
@@ -465,13 +465,13 @@ msgstr "{start} → 这里"
 msgid "from {startName}"
 msgstr "从 {startName}"
 
-#: src/components/TrackingPanel.tsx:200
-#: src/components/TrackingPanel.tsx:211
+#: src/components/TrackingPanel.tsx:233
+#: src/components/TrackingPanel.tsx:244
 msgid "Get off at the next stop"
 msgstr "下一站下车"
 
 #: src/components/BusCard.tsx:311
-#: src/components/TrackingPanel.tsx:335
+#: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "在这里下车"
 
@@ -523,8 +523,8 @@ msgstr "丰收节（Thai Pongal）快乐"
 msgid "Happy Vesak"
 msgstr "卫塞节快乐"
 
-#: src/components/TrackingPanel.tsx:184
-#: src/components/TrackingPanel.tsx:210
+#: src/components/TrackingPanel.tsx:217
+#: src/components/TrackingPanel.tsx:243
 msgid "Head to the stop now"
 msgstr "现在前往车站"
 
@@ -639,11 +639,12 @@ msgid "Live departure estimate"
 msgstr "实时发车预估"
 
 #: src/components/JourneyResults.tsx:541
+#: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
 msgstr "实时预估"
 
-#: src/components/TrackingPanel.tsx:181
-#: src/components/TrackingPanel.tsx:213
+#: src/components/TrackingPanel.tsx:214
+#: src/components/TrackingPanel.tsx:246
 #: src/lib/followLabels.ts:14
 msgid "Live position lost; showing schedule"
 msgstr "已丢失实时位置;显示时刻表"
@@ -757,7 +758,7 @@ msgstr "下一站"
 msgid "Next bus"
 msgstr "下一班公交车"
 
-#: src/components/TrackingPanel.tsx:201
+#: src/components/TrackingPanel.tsx:234
 msgid "Next stop: {alight}"
 msgstr "下一站:{alight}"
 
@@ -815,7 +816,7 @@ msgctxt "month"
 msgid "Oct"
 msgstr "10月"
 
-#: src/components/TrackingPanel.tsx:122
+#: src/components/TrackingPanel.tsx:141
 msgid "OK"
 msgstr "好的"
 
@@ -827,7 +828,7 @@ msgstr "正在执行其他行程 · 在地图上跟随"
 msgid "On map"
 msgstr "已在地图上"
 
-#: src/components/TrackingPanel.tsx:192
+#: src/components/TrackingPanel.tsx:225
 msgid "On your way to {alight}"
 msgstr "正前往 {alight}"
 
@@ -957,12 +958,12 @@ msgid "Scheduled"
 msgstr "按时刻表"
 
 #: src/components/JourneyResults.tsx:408
-#: src/components/TrackingPanel.tsx:318
+#: src/components/TrackingPanel.tsx:351
 msgid "Scheduled arrival"
 msgstr "时刻表到达时间"
 
 #: src/components/JourneyResults.tsx:397
-#: src/components/TrackingPanel.tsx:311
+#: src/components/TrackingPanel.tsx:344
 msgid "Scheduled departure"
 msgstr "时刻表发车时间"
 
@@ -1060,7 +1061,7 @@ msgstr "停止跟随"
 msgid "Stops ahead"
 msgstr "前方站点"
 
-#: src/components/TrackingPanel.tsx:46
+#: src/components/TrackingPanel.tsx:54
 msgid "Stops to go"
 msgstr "剩余站数"
 
@@ -1099,7 +1100,7 @@ msgid "Thu"
 msgstr "周四"
 
 #: src/components/JourneyResults.tsx:97
-#: src/components/TrackingPanel.tsx:218
+#: src/components/TrackingPanel.tsx:251
 msgid "Time unavailable"
 msgstr "无法获取时间"
 
@@ -1238,7 +1239,7 @@ msgstr "经你同意,我们会统计应用的使用情况,比如大家搜索了�
 msgid "You can change this any time from “Privacy choices” at the bottom of the page."
 msgstr "你可以随时通过页面底部的“隐私选项”更改。"
 
-#: src/components/TrackingPanel.tsx:205
+#: src/components/TrackingPanel.tsx:238
 msgid "You’re at {alight}."
 msgstr "你已在 {alight}。"
 
@@ -1246,8 +1247,8 @@ msgstr "你已在 {alight}。"
 msgid "You're watching a replay, not live buses"
 msgstr "您正在观看回放，不是实时公交"
 
-#: src/components/TrackingPanel.tsx:204
-#: src/components/TrackingPanel.tsx:212
+#: src/components/TrackingPanel.tsx:237
+#: src/components/TrackingPanel.tsx:245
 msgid "You’ve arrived"
 msgstr "你已到达"
 
@@ -1255,12 +1256,12 @@ msgstr "你已到达"
 msgid "Your browser cannot find your location. Please choose a stop."
 msgstr "你的浏览器无法获取位置。请选择一个站点。"
 
-#: src/components/TrackingPanel.tsx:56
-#: src/components/TrackingPanel.tsx:157
+#: src/components/TrackingPanel.tsx:64
+#: src/components/TrackingPanel.tsx:176
 msgid "Your bus"
 msgstr "你的公交车"
 
-#: src/components/TrackingPanel.tsx:119
+#: src/components/TrackingPanel.tsx:138
 msgid "Your bus changed to {plate}"
 msgstr "你的公交车已换成 {plate}"
 
@@ -1277,7 +1278,7 @@ msgid "Your start"
 msgstr "你的起点"
 
 #: src/components/BusCard.tsx:311
-#: src/components/TrackingPanel.tsx:328
+#: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "你的站点"
 

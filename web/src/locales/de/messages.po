@@ -34,7 +34,7 @@ msgstr "{0, plural, one {# Abfahrt noch ohne Bus} other {# Abfahrten noch ohne B
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
 #: src/components/BusCard.tsx:376
-#: src/components/TrackingPanel.tsx:69
+#: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, one {# weitere Haltestelle} other {# weitere Haltestellen}}"
 
@@ -53,7 +53,7 @@ msgstr "{0, plural, one {Abfahrt in # Min.} other {Abfahrt in # Min.}}"
 msgid "{0, plural, one {Left # min ago} other {Left # min ago}}"
 msgstr "{0, plural, one {Abgefahren vor # Min.} other {Abgefahren vor # Min.}}"
 
-#: src/components/TrackingPanel.tsx:193
+#: src/components/TrackingPanel.tsx:226
 msgid "{alightLeft, plural, one {# stop to {alight}} other {# stops to {alight}}}"
 msgstr "{alightLeft, plural, one {# Haltestelle bis {alight}} other {# Haltestellen bis {alight}}}"
 
@@ -86,7 +86,7 @@ msgstr "{km} km"
 msgid "{kmh} km/h"
 msgstr "{kmh} km/h"
 
-#: src/components/TrackingPanel.tsx:169
+#: src/components/TrackingPanel.tsx:202
 msgid "{left, plural, one {{plate} is # stop from {board}} other {{plate} is # stops from {board}}}"
 msgstr "{left, plural, one {{plate} ist # Haltestelle von {board} entfernt} other {{plate} ist # Haltestellen von {board} entfernt}}"
 
@@ -102,11 +102,11 @@ msgstr "{metres} m"
 msgid "{minutes} min"
 msgstr "{minutes} Min."
 
-#: src/components/TrackingPanel.tsx:168
+#: src/components/TrackingPanel.tsx:201
 msgid "{plate} is at {board}"
 msgstr "{plate} ist bei {board}"
 
-#: src/components/TrackingPanel.tsx:166
+#: src/components/TrackingPanel.tsx:199
 msgid "{plate} is on its way to {board}"
 msgstr "{plate} ist auf dem Weg zu {board}"
 
@@ -145,7 +145,7 @@ msgstr "Einen friedlichen Poya-Tag"
 msgid "A: Start · B: Destination"
 msgstr "A: Start · B: Ziel"
 
-#: src/components/TrackingPanel.tsx:297
+#: src/components/TrackingPanel.tsx:330
 msgid "About {minutesText}"
 msgstr "Etwa {minutesText}"
 
@@ -220,7 +220,7 @@ msgid "Bus"
 msgstr "Bus"
 
 #: src/components/BusCard.tsx:493
-#: src/components/TrackingPanel.tsx:88
+#: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "Bus ist da"
 
@@ -325,8 +325,8 @@ msgstr "Details"
 msgid "Direction"
 msgstr "Richtung"
 
-#: src/components/TrackingPanel.tsx:260
-#: src/components/TrackingPanel.tsx:343
+#: src/components/TrackingPanel.tsx:293
+#: src/components/TrackingPanel.tsx:378
 msgid "Done"
 msgstr "Fertig"
 
@@ -351,8 +351,8 @@ msgstr "Ändern"
 msgid "Eid Mubarak"
 msgstr "Eid Mubarak"
 
-#: src/components/TrackingPanel.tsx:260
-#: src/components/TrackingPanel.tsx:347
+#: src/components/TrackingPanel.tsx:293
+#: src/components/TrackingPanel.tsx:382
 msgid "End trip"
 msgstr "Fahrt beenden"
 
@@ -423,7 +423,7 @@ msgstr "Den Rest mit einer Fahrt"
 
 #: src/components/BusCard.tsx:181
 #: src/components/RoutesPanel.tsx:342
-#: src/components/TrackingPanel.tsx:255
+#: src/components/TrackingPanel.tsx:288
 msgid "Follow"
 msgstr "Folgen"
 
@@ -465,13 +465,13 @@ msgstr "Von {start} → hierher"
 msgid "from {startName}"
 msgstr "ab {startName}"
 
-#: src/components/TrackingPanel.tsx:200
-#: src/components/TrackingPanel.tsx:211
+#: src/components/TrackingPanel.tsx:233
+#: src/components/TrackingPanel.tsx:244
 msgid "Get off at the next stop"
 msgstr "An der nächsten Haltestelle aussteigen"
 
 #: src/components/BusCard.tsx:311
-#: src/components/TrackingPanel.tsx:335
+#: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "Hier aussteigen"
 
@@ -523,8 +523,8 @@ msgstr "Frohes Thai Pongal"
 msgid "Happy Vesak"
 msgstr "Frohes Vesak"
 
-#: src/components/TrackingPanel.tsx:184
-#: src/components/TrackingPanel.tsx:210
+#: src/components/TrackingPanel.tsx:217
+#: src/components/TrackingPanel.tsx:243
 msgid "Head to the stop now"
 msgstr "Jetzt zur Haltestelle gehen"
 
@@ -639,11 +639,12 @@ msgid "Live departure estimate"
 msgstr "Live-Schätzung der Abfahrt"
 
 #: src/components/JourneyResults.tsx:541
+#: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
 msgstr "Live-Schätzung"
 
-#: src/components/TrackingPanel.tsx:181
-#: src/components/TrackingPanel.tsx:213
+#: src/components/TrackingPanel.tsx:214
+#: src/components/TrackingPanel.tsx:246
 #: src/lib/followLabels.ts:14
 msgid "Live position lost; showing schedule"
 msgstr "Live-Position verloren; Fahrplan wird angezeigt"
@@ -757,7 +758,7 @@ msgstr "Nächste"
 msgid "Next bus"
 msgstr "Nächster Bus"
 
-#: src/components/TrackingPanel.tsx:201
+#: src/components/TrackingPanel.tsx:234
 msgid "Next stop: {alight}"
 msgstr "Nächster Halt: {alight}"
 
@@ -815,7 +816,7 @@ msgctxt "month"
 msgid "Oct"
 msgstr "Okt"
 
-#: src/components/TrackingPanel.tsx:122
+#: src/components/TrackingPanel.tsx:141
 msgid "OK"
 msgstr "OK"
 
@@ -827,7 +828,7 @@ msgstr "Auf einer anderen Fahrt · auf der Karte folgen"
 msgid "On map"
 msgstr "Auf Karte"
 
-#: src/components/TrackingPanel.tsx:192
+#: src/components/TrackingPanel.tsx:225
 msgid "On your way to {alight}"
 msgstr "Auf dem Weg nach {alight}"
 
@@ -957,12 +958,12 @@ msgid "Scheduled"
 msgstr "Planmäßig"
 
 #: src/components/JourneyResults.tsx:408
-#: src/components/TrackingPanel.tsx:318
+#: src/components/TrackingPanel.tsx:351
 msgid "Scheduled arrival"
 msgstr "Planmäßige Ankunft"
 
 #: src/components/JourneyResults.tsx:397
-#: src/components/TrackingPanel.tsx:311
+#: src/components/TrackingPanel.tsx:344
 msgid "Scheduled departure"
 msgstr "Planmäßige Abfahrt"
 
@@ -1060,7 +1061,7 @@ msgstr "Nicht mehr folgen"
 msgid "Stops ahead"
 msgstr "Haltestellen voraus"
 
-#: src/components/TrackingPanel.tsx:46
+#: src/components/TrackingPanel.tsx:54
 msgid "Stops to go"
 msgstr "Noch zu fahren"
 
@@ -1099,7 +1100,7 @@ msgid "Thu"
 msgstr "Do"
 
 #: src/components/JourneyResults.tsx:97
-#: src/components/TrackingPanel.tsx:218
+#: src/components/TrackingPanel.tsx:251
 msgid "Time unavailable"
 msgstr "Zeit nicht verfügbar"
 
@@ -1238,7 +1239,7 @@ msgstr "Mit deinem Einverständnis zählen wir, wie die App genutzt wird, etwa w
 msgid "You can change this any time from “Privacy choices” at the bottom of the page."
 msgstr "Du kannst das jederzeit unter „Datenschutzoptionen“ unten auf der Seite ändern."
 
-#: src/components/TrackingPanel.tsx:205
+#: src/components/TrackingPanel.tsx:238
 msgid "You’re at {alight}."
 msgstr "Du bist bei {alight}."
 
@@ -1246,8 +1247,8 @@ msgstr "Du bist bei {alight}."
 msgid "You're watching a replay, not live buses"
 msgstr "Du siehst eine Wiederholung, keine Live-Busse"
 
-#: src/components/TrackingPanel.tsx:204
-#: src/components/TrackingPanel.tsx:212
+#: src/components/TrackingPanel.tsx:237
+#: src/components/TrackingPanel.tsx:245
 msgid "You’ve arrived"
 msgstr "Du bist angekommen"
 
@@ -1255,12 +1256,12 @@ msgstr "Du bist angekommen"
 msgid "Your browser cannot find your location. Please choose a stop."
 msgstr "Dein Browser kann deinen Standort nicht finden. Bitte wähle eine Haltestelle."
 
-#: src/components/TrackingPanel.tsx:56
-#: src/components/TrackingPanel.tsx:157
+#: src/components/TrackingPanel.tsx:64
+#: src/components/TrackingPanel.tsx:176
 msgid "Your bus"
 msgstr "Dein Bus"
 
-#: src/components/TrackingPanel.tsx:119
+#: src/components/TrackingPanel.tsx:138
 msgid "Your bus changed to {plate}"
 msgstr "Dein Bus ist jetzt {plate}"
 
@@ -1277,7 +1278,7 @@ msgid "Your start"
 msgstr "Dein Start"
 
 #: src/components/BusCard.tsx:311
-#: src/components/TrackingPanel.tsx:328
+#: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "Deine Haltestelle"
 

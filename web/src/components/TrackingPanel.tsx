@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { minutesLabel, timeLabel, towards } from "../i18n";
+import { arrivalMinutes, predictedArrivals } from "../lib/arrivals";
 import { liveSignal, type FollowState } from "../lib/follow";
 import { followStatus } from "../lib/followLabels";
 import { usePlaceName } from "../lib/placeNames";
@@ -27,76 +28,94 @@ function ProgressLine({
   tracking,
   target,
   targetNote,
+  arrivals,
   language,
 }: {
   tracking: Tracking;
   target: number;
   targetNote: string;
+  arrivals: readonly (number | null)[] | null;
   language: Language;
 }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const { stops, position } = tracking;
   if (!stops || position === null) return null;
   const rows = progressRows(stops, position, target);
   if (!rows.length) return null;
+  const arrival = (index: number) => arrivals?.[index] ?? null;
+  const predicted = rows.some(
+    (row) => row.kind === "stop" && !row.bus && arrival(row.index) !== null,
+  );
   return (
-    <ol
-      className="mt-4 flex flex-col gap-2"
-      style={LINE}
-      aria-label={t`Stops to go`}
-    >
-      {rows.map((row, index) => {
-        if (row.kind === "bus")
+    <>
+      <ol
+        className="mt-4 flex flex-col gap-2"
+        style={LINE}
+        aria-label={t`Stops to go`}
+      >
+        {rows.map((row, index) => {
+          if (row.kind === "bus")
+            return (
+              <li key="bus" className={TIMELINE_ROW}>
+                <span className={TIMELINE_DOT}>
+                  <BusMarker />
+                </span>
+                <span className="text-sm font-semibold text-bus">
+                  {t`Your bus`}
+                </span>
+              </li>
+            );
+          if (row.kind === "gap")
+            return (
+              <li
+                key={`gap-${index}`}
+                className={`${TIMELINE_ROW} text-sm text-muted`}
+              >
+                <span className={TIMELINE_DOT} aria-hidden="true">
+                  <span className="size-1 rounded-full bg-faint" />
+                </span>
+                <Plural
+                  value={row.count}
+                  one="# more stop"
+                  other="# more stops"
+                />
+              </li>
+            );
           return (
-            <li key="bus" className={TIMELINE_ROW}>
-              <span className={TIMELINE_DOT}>
-                <BusMarker />
-              </span>
-              <span className="text-sm font-semibold text-bus">
-                {t`Your bus`}
-              </span>
-            </li>
-          );
-        if (row.kind === "gap")
-          return (
-            <li
-              key={`gap-${index}`}
-              className={`${TIMELINE_ROW} text-sm text-muted`}
-            >
+            <li key={`stop-${row.index}`} className={TIMELINE_ROW}>
               <span className={TIMELINE_DOT} aria-hidden="true">
-                <span className="size-1 rounded-full bg-faint" />
+                {row.bus ? <BusMarker /> : <StopDot marked={row.target} />}
               </span>
-              <Plural
-                value={row.count}
-                one="# more stop"
-                other="# more stops"
-              />
+              <span
+                className={`min-w-0 flex-1 truncate ${row.target ? "text-base font-semibold" : "text-sm"}`}
+              >
+                {stopName(row.stop, language)}
+              </span>
+              {row.bus && (
+                <span className="shrink-0 text-xs font-semibold text-bus">
+                  {t`Bus is here`}
+                </span>
+              )}
+              {row.target && !row.bus && (
+                <span className="shrink-0 text-xs font-semibold text-muted">
+                  {targetNote}
+                </span>
+              )}
+              {!row.bus && arrival(row.index) !== null && (
+                <time
+                  className={`shrink-0 text-sm tabular-nums ${row.target ? "font-semibold" : "text-muted"}`}
+                >
+                  {timeLabel(i18n, new Date(arrival(row.index)!).toISOString())}
+                </time>
+              )}
             </li>
           );
-        return (
-          <li key={`stop-${row.index}`} className={TIMELINE_ROW}>
-            <span className={TIMELINE_DOT} aria-hidden="true">
-              {row.bus ? <BusMarker /> : <StopDot marked={row.target} />}
-            </span>
-            <span
-              className={`min-w-0 flex-1 truncate ${row.target ? "text-base font-semibold" : "text-sm"}`}
-            >
-              {stopName(row.stop, language)}
-            </span>
-            {row.bus && (
-              <span className="shrink-0 text-xs font-semibold text-bus">
-                {t`Bus is here`}
-              </span>
-            )}
-            {row.target && !row.bus && (
-              <span className="shrink-0 text-xs font-semibold text-muted">
-                {targetNote}
-              </span>
-            )}
-          </li>
-        );
-      })}
-    </ol>
+        })}
+      </ol>
+      {predicted && (
+        <p className="mt-2 text-xs text-muted">{t`Live estimate`}</p>
+      )}
+    </>
   );
 }
 
@@ -159,7 +178,21 @@ export function TrackingPanel({
   const alight = stopName(ride.alight, language);
   const boarding =
     phase === "waiting" || phase === "approaching" || phase === "headOut";
-  const minutes = boarding && !lost ? liveMinutes(ride.board, now) : null;
+  const arrivals =
+    lost || !tracking.stops
+      ? null
+      : predictedArrivals({
+          bus,
+          stops: tracking.stops,
+          position: tracking.position,
+          tripTimes: ride.trip_times,
+          now,
+        });
+  const minutes =
+    boarding && !lost
+      ? (liveMinutes(ride.board, now) ??
+        arrivalMinutes(arrivals?.[tracking.boardIndex], now))
+      : null;
 
   const awayLine = (left: number | null) =>
     left === null
@@ -326,6 +359,7 @@ export function TrackingPanel({
           tracking={tracking}
           target={tracking.boardIndex}
           targetNote={t`Your stop`}
+          arrivals={arrivals}
           language={language}
         />
       ) : phase !== "arrived" ? (
@@ -333,6 +367,7 @@ export function TrackingPanel({
           tracking={tracking}
           target={tracking.alightIndex}
           targetNote={t`Get off here`}
+          arrivals={arrivals}
           language={language}
         />
       ) : null}
