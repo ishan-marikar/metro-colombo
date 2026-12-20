@@ -13,7 +13,7 @@ msgstr ""
 msgid "“{0}” by {1}"
 msgstr "“{0}”, {1} உருவாக்கியது"
 
-#: src/components/TripForm.tsx:264
+#: src/components/TripForm.tsx:258
 msgid "(nearest)"
 msgstr "(அருகிலுள்ளது)"
 
@@ -44,7 +44,7 @@ msgid "{0, plural, one {# option} other {# options}}"
 msgstr "{0, plural, one {# பயணம்} other {# பயணங்கள்}}"
 
 #. placeholder {0}: choices.length
-#: src/components/StopPicker.tsx:332
+#: src/components/StopPicker.tsx:337
 msgid "{0, plural, one {# place. Choose it, or keep typing.} other {# places. Choose one, or keep typing.}}"
 msgstr "{0, plural, one {# இடம். அதைத் தேர்ந்தெடுக்கவும் அல்லது தொடர்ந்து தட்டச்சு செய்யவும்.} other {# இடங்கள். ஒன்றைத் தேர்ந்தெடுக்கவும் அல்லது தொடர்ந்து தட்டச்சு செய்யவும்.}}"
 
@@ -96,7 +96,7 @@ msgstr "{total} இடங்களில் {current} நிரம்பிய�
 msgid "{daysCounted}, leaving between {start} and {end}, {since} to {through}."
 msgstr "{daysCounted}, {start} முதல் {end} வரை புறப்பட்டவை, {since} முதல் {through} வரை."
 
-#: src/components/StopPicker.tsx:84
+#: src/components/StopPicker.tsx:85
 msgid "{distance} walk"
 msgstr "{distance} நடை"
 
@@ -157,11 +157,11 @@ msgstr "{dates} நாட்களில் {rides} பயணங்கள், �
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "{rides} பயணங்களில் {steady} வழக்கமான நேரத்திலிருந்து 10 நிமிடத்துக்குள் இருந்தன."
 
-#: src/components/StopPicker.tsx:339
+#: src/components/StopPicker.tsx:344
 msgid "{stopCount, plural, one {# stop. Tap one to select.} other {# stops. Tap one to select.}}"
 msgstr "{stopCount, plural, one {# நிறுத்தம். தேர்ந்தெடுக்க ஒன்றைத் தட்டவும்.} other {# நிறுத்தங்கள். தேர்ந்தெடுக்க ஒன்றைத் தட்டவும்.}}"
 
-#: src/components/StopPicker.tsx:345
+#: src/components/StopPicker.tsx:350
 msgid "{stopCount, plural, one {# stop. Use the arrow keys to choose, then press Enter.} other {# stops. Use the arrow keys to choose, then press Enter.}}"
 msgstr "{stopCount, plural, one {# நிறுத்தம். அம்புக்குறி விசைகளால் தேர்ந்தெடுத்து Enter அழுத்தவும்.} other {# நிறுத்தங்கள். அம்புக்குறி விசைகளால் தேர்ந்தெடுத்து Enter அழுத்தவும்.}}"
 
@@ -214,7 +214,7 @@ msgstr "சாலை வழியாக சுமார் {road}, போக்�
 msgid "All bus routes"
 msgstr "அனைத்து பேருந்து வழித்தடங்கள்"
 
-#: src/components/StopPicker.tsx:179
+#: src/components/StopPicker.tsx:184
 msgid "All stops"
 msgstr "அனைத்து நிறுத்தங்களும்"
 
@@ -239,15 +239,15 @@ msgctxt "month"
 msgid "Apr"
 msgstr "ஏப்."
 
-#: src/components/TripForm.tsx:125
+#: src/components/TripForm.tsx:119
 msgid "Arrive by"
 msgstr "வந்து சேர வேண்டிய நேரம்"
 
-#: src/components/TripForm.tsx:158
+#: src/components/TripForm.tsx:152
 msgid "Arrive by (Sri Lanka time)"
 msgstr "வந்து சேர வேண்டிய நேரம் (இலங்கை நேரம்)"
 
-#: src/App.tsx:913
+#: src/App.tsx:912
 msgid "Arrive by {arrivalClock}"
 msgstr "{arrivalClock}-க்குள் வருகை"
 
@@ -311,15 +311,15 @@ msgstr "பேருந்து இங்கே"
 msgid "Bus live"
 msgstr "பேருந்து நேரலை"
 
-#: src/App.tsx:1255
+#: src/App.tsx:1234
 msgid "Bus route map"
 msgstr "பேருந்து வழித்தட வரைபடம்"
 
-#: src/App.tsx:731
+#: src/App.tsx:730
 msgid "Bus routes"
 msgstr "பேருந்து வழித்தடங்கள்"
 
-#: src/App.tsx:879
+#: src/App.tsx:878
 msgctxt "tab"
 msgid "Bus routes"
 msgstr "வழித்தடங்கள்"
@@ -357,7 +357,7 @@ msgstr "ரத்து செய்"
 msgid "Change bus at {changeName}"
 msgstr "{changeName} இல் பேருந்து மாறவும்"
 
-#: src/App.tsx:786
+#: src/App.tsx:785
 msgid "Change this place"
 msgstr "இந்த இடத்தை மாற்று"
 
@@ -369,20 +369,20 @@ msgstr "{name} இருக்கும் இடத்தை மாற்று
 msgid "Check both stops and choose today or a later date."
 msgstr "இரு நிறுத்தங்களையும் சரிபார்த்து இன்று அல்லது பிந்தைய தேதியைத் தேர்ந்தெடுக்கவும்."
 
-#: src/App.tsx:464
+#: src/App.tsx:463
 msgid "Check stop"
 msgstr "நிறுத்தத்தைச் சரிபார்க்கவும்"
 
-#: src/components/TripForm.tsx:341
+#: src/components/TripForm.tsx:327
 msgid "Choose a different destination from your starting stop."
 msgstr "புறப்படும் நிறுத்தத்திலிருந்து வேறு இடத்தைத் தேர்ந்தெடுக்கவும்."
 
-#: src/App.tsx:784
-#: src/components/StopPicker.tsx:525
+#: src/App.tsx:783
+#: src/components/StopPicker.tsx:548
 msgid "Choose a point on the map"
 msgstr "வரைபடத்தில் ஓர் இடத்தைத் தேர்ந்தெடுக்கவும்"
 
-#: src/components/TripForm.tsx:265
+#: src/components/TripForm.tsx:259
 msgid "Choose a start stop"
 msgstr "தொடக்க நிறுத்தத்தைத் தேர்ந்தெடுக்கவும்"
 
@@ -394,13 +394,13 @@ msgstr "இறங்க வேண்டிய நிறுத்தத்தை�
 msgid "Choose your starting stop and destination to find a journey."
 msgstr "பயணத்தைக் கண்டறிய தொடக்க நிறுத்தத்தையும் சேருமிடத்தையும் தேர்ந்தெடுக்கவும்."
 
-#: src/App.tsx:1000
+#: src/App.tsx:999
 msgctxt "recent trips"
 msgid "Clear"
 msgstr "அழி"
 
-#: src/components/StopPicker.tsx:583
-#: src/components/StopPicker.tsx:659
+#: src/components/StopPicker.tsx:608
+#: src/components/StopPicker.tsx:684
 msgid "Clear {label}"
 msgstr "{label} நீக்கவும்"
 
@@ -408,9 +408,9 @@ msgstr "{label} நீக்கவும்"
 msgid "Clear saved places"
 msgstr "சேமித்த இடங்களை அழி"
 
-#: src/App.tsx:1372
+#: src/App.tsx:1351
 #: src/components/PlaceSheet.tsx:123
-#: src/components/StopPicker.tsx:620
+#: src/components/StopPicker.tsx:645
 msgid "Close"
 msgstr "மூடு"
 
@@ -483,7 +483,7 @@ msgstr "ஓட்டுநர் பார்வை"
 msgid "Duration unavailable"
 msgstr "பயண நேரம் கிடைக்கவில்லை"
 
-#: src/components/StopPicker.tsx:503
+#: src/components/StopPicker.tsx:508
 #: src/components/TripSummary.tsx:52
 msgid "Edit"
 msgstr "மாற்று"
@@ -502,7 +502,7 @@ msgstr "பயணத்தை முடி"
 msgid "Everything on this site is a replay of real buses recorded on {day}. The buses on the map are not where they are right now, and arrival times and crowding are from that day."
 msgstr "இந்தத் தளத்தில் உள்ள அனைத்தும் {day} அன்று பதிவுசெய்யப்பட்ட உண்மையான பேருந்துகளின் மறுஒளிபரப்பு. வரைபடத்தில் உள்ள பேருந்துகள் இப்போது அங்கு இல்லை; வருகை நேரங்களும் நெரிசலும் அந்த நாளுக்குரியவை."
 
-#: src/App.tsx:867
+#: src/App.tsx:866
 msgid "Explore Metro"
 msgstr "Metro பார்க்கவும்"
 
@@ -527,19 +527,19 @@ msgstr "பிப்."
 msgid "Filling up"
 msgstr "நிரம்பி வருகிறது"
 
-#: src/App.tsx:808
+#: src/App.tsx:807
 msgid "Find a place"
 msgstr "இடத்தைத் தேடு"
 
-#: src/App.tsx:1033
+#: src/App.tsx:1032
 msgid "Find buses for the way back, from {end} to {start}"
 msgstr "திரும்பும் பயணத்துக்கான பேருந்துகளைத் தேடு, {end} இலிருந்து {start} வரை"
 
-#: src/App.tsx:1019
+#: src/App.tsx:1018
 msgid "Find buses from {start} to {end}"
 msgstr "{start} இலிருந்து {end} வரை பேருந்துகளைத் தேடு"
 
-#: src/components/TripForm.tsx:361
+#: src/components/TripForm.tsx:347
 msgid "Find my bus"
 msgstr "என் பேருந்தைக் கண்டறியுங்கள்"
 
@@ -555,12 +555,13 @@ msgstr "திட்டமிட்ட பயணங்களைத் தேட�
 msgid "Finding this bus’s stops…"
 msgstr "இந்தப் பேருந்தின் நிறுத்தங்களைத் தேடுகிறது…"
 
-#: src/components/TripForm.tsx:361
+#: src/components/TripForm.tsx:347
 msgid "Finding your buses…"
 msgstr "பேருந்துகளைக் கண்டறிகிறது…"
 
 #: src/components/PlaceSheet.tsx:155
-#: src/components/TripForm.tsx:324
+#: src/components/StopPicker.tsx:534
+#: src/components/TripForm.tsx:316
 msgid "Finding your location…"
 msgstr "இருப்பிடத்தைக் கண்டறிகிறது…"
 
@@ -597,7 +598,7 @@ msgctxt "weekday"
 msgid "Fri"
 msgstr "வெள்."
 
-#: src/components/TripForm.tsx:263
+#: src/components/TripForm.tsx:257
 msgid "From"
 msgstr "இருந்து"
 
@@ -771,12 +772,12 @@ msgstr "எனது தற்போதைய தேர்வை வைத்த
 msgid "Language"
 msgstr "மொழி"
 
-#: src/App.tsx:1361
+#: src/App.tsx:1340
 msgid "Lanka Metro isn’t sending this route line right now."
 msgstr "Lanka Metro தற்போது இந்த வழித்தடக் கோட்டை அனுப்பவில்லை."
 
-#: src/App.tsx:915
-#: src/components/TripForm.tsx:126
+#: src/App.tsx:914
+#: src/components/TripForm.tsx:120
 msgid "Last buses"
 msgstr "கடைசிப் பேருந்துகள்"
 
@@ -848,11 +849,11 @@ msgstr "நேரலைக் கணிப்பு"
 msgid "Live position lost; showing schedule"
 msgstr "நேரலை இருப்பிடம் கிடைக்கவில்லை; கால அட்டவணை காட்டப்படுகிறது"
 
-#: src/App.tsx:1128
+#: src/App.tsx:1107
 msgid "Load missing stops"
 msgstr "மீதமுள்ள நிறுத்தங்களை ஏற்றுங்கள்"
 
-#: src/App.tsx:1075
+#: src/App.tsx:1054
 msgid "Loading bus routes…"
 msgstr "பேருந்து வழித்தடங்கள் ஏற்றப்படுகின்றன…"
 
@@ -860,12 +861,12 @@ msgstr "பேருந்து வழித்தடங்கள் ஏற்�
 msgid "Loading bus times…"
 msgstr "பேருந்து நேரங்கள் ஏற்றப்படுகின்றன…"
 
-#: src/App.tsx:1260
+#: src/App.tsx:1239
 #: src/components/MapView.tsx:1665
 msgid "Loading map…"
 msgstr "வரைபடம் ஏற்றப்படுகிறது…"
 
-#: src/components/StopPicker.tsx:328
+#: src/components/StopPicker.tsx:333
 msgid "Loading stops…"
 msgstr "நிறுத்தங்கள் ஏற்றப்படுகின்றன…"
 
@@ -927,7 +928,7 @@ msgstr "மே"
 msgid "Merry Christmas"
 msgstr "இனிய கிறிஸ்துமஸ் வாழ்த்துகள்"
 
-#: src/App.tsx:1202
+#: src/App.tsx:1181
 msgid "Metro home"
 msgstr "Metro முகப்பு"
 
@@ -964,7 +965,7 @@ msgstr "{name}-க்கான பெயர்"
 msgid "near {nearName}"
 msgstr "{nearName} அருகில்"
 
-#: src/App.tsx:509
+#: src/App.tsx:508
 msgid "Near you"
 msgstr "உங்கள் அருகில்"
 
@@ -972,7 +973,7 @@ msgstr "உங்கள் அருகில்"
 msgid "nearby, {distance} in a straight line"
 msgstr "அருகில், நேர்கோட்டில் {distance}"
 
-#: src/components/StopPicker.tsx:434
+#: src/components/StopPicker.tsx:439
 msgid "Nearest stop: {stopLabel} · {walk}"
 msgstr "அருகிலுள்ள நிறுத்தம்: {stopLabel} · {walk}"
 
@@ -989,7 +990,7 @@ msgstr "அடுத்தது"
 msgid "Next bus"
 msgstr "அடுத்த பேருந்து"
 
-#: src/components/TripForm.tsx:124
+#: src/components/TripForm.tsx:118
 msgid "Next buses"
 msgstr "அடுத்த பேருந்துகள்"
 
@@ -1021,7 +1022,7 @@ msgstr "நாங்கள் இன்னும் காட்டக்கூ�
 msgid "No buses reporting here right now."
 msgstr "இப்போது இங்கு பேருந்துகள் இல்லை."
 
-#: src/components/StopPicker.tsx:330
+#: src/components/StopPicker.tsx:335
 msgid "No matching stops. Try another stop name or a place."
 msgstr "பொருந்தும் நிறுத்தங்கள் இல்லை. வேறு நிறுத்தப் பெயர் அல்லது இடத்தை முயற்சிக்கவும்."
 
@@ -1053,7 +1054,7 @@ msgstr "காட்ட நேரங்கள் இல்லை."
 msgid "None heading this way right now · {elsewhere} on the other direction"
 msgstr "இப்போது இந்தத் திசையில் இல்லை · மற்ற திசையில் {elsewhere}"
 
-#: src/App.tsx:1139
+#: src/App.tsx:1118
 msgid "Not affiliated with <0>Lanka Metro Transit</0> or the official <1>LMT GO app</1>."
 msgstr "<0>Lanka Metro Transit</0> அல்லது அதிகாரப்பூர்வ <1>LMT GO பயன்பாட்டுடன்</1> தொடர்பில்லை."
 
@@ -1091,7 +1092,7 @@ msgstr "வந்துகொண்டிருக்கிறது"
 msgid "On your way to {alight}"
 msgstr "{alight} நோக்கிப் பயணிக்கிறீர்கள்"
 
-#: src/App.tsx:1072
+#: src/App.tsx:1051
 msgid "Open a route to see its stops and where its buses are now."
 msgstr "நிறுத்தங்களையும் பேருந்துகள் இப்போது இருக்கும் இடத்தையும் பார்க்க ஒரு வழித்தடத்தைத் திறக்கவும்."
 
@@ -1119,11 +1120,11 @@ msgstr "பலகம்: பாதி உயரம்"
 msgid "Panel: minimised"
 msgstr "பலகம்: சிறிதாக்கப்பட்டது"
 
-#: src/components/TripForm.tsx:63
+#: src/components/TripForm.tsx:57
 msgid "Pick a date"
 msgstr "தேதியைத் தேர்ந்தெடுக்கவும்"
 
-#: src/App.tsx:456
+#: src/App.tsx:455
 #: src/components/PlaceSheet.tsx:89
 #: src/components/SavedPlacesEditor.tsx:64
 msgid "Pinned place"
@@ -1133,15 +1134,15 @@ msgstr "குறித்த இடம்"
 msgid "Pins and names stay on this device."
 msgstr "குறிகளும் பெயர்களும் இந்தச் சாதனத்திலேயே இருக்கும்."
 
-#: src/components/StopPicker.tsx:217
+#: src/components/StopPicker.tsx:222
 msgid "Places · © OpenStreetMap contributors"
 msgstr "இடங்கள் · © OpenStreetMap பங்களிப்பாளர்கள்"
 
-#: src/App.tsx:874
+#: src/App.tsx:873
 msgid "Plan a trip"
 msgstr "பயணத் திட்டம்"
 
-#: src/App.tsx:731
+#: src/App.tsx:730
 msgid "Plan your bus trip"
 msgstr "உங்கள் பேருந்து பயணத்தைத் திட்டமிடுங்கள்"
 
@@ -1161,13 +1162,9 @@ msgstr "PM"
 msgid "Point north"
 msgstr "வடக்கு நோக்கித் திருப்பு"
 
-#: src/App.tsx:510
+#: src/App.tsx:509
 msgid "Popular"
 msgstr "பிரபலமானவை"
-
-#: src/App.tsx:1048
-msgid "Popular starting stops"
-msgstr "பிரபலமான புறப்படும் நிறுத்தங்கள்"
 
 #: src/components/HowToUse.tsx:19
 msgid "Press “Find my bus”. Select a departure for boarding instructions."
@@ -1193,11 +1190,11 @@ msgstr "பொது விடுமுறை நாட்கள்"
 msgid "Reach {toName} at {reachAt}"
 msgstr "{reachAt} மணிக்கு {toName} வந்து சேரும்"
 
-#: src/App.tsx:508
+#: src/App.tsx:507
 msgid "Recent"
 msgstr "சமீபத்தியவை"
 
-#: src/App.tsx:997
+#: src/App.tsx:996
 msgid "Recent trips"
 msgstr "சமீபத்திய பயணங்கள்"
 
@@ -1229,7 +1226,7 @@ msgstr "{spokenPlaces} நோக்கிச் செல்லும் வழ�
 msgid "Route and stop codes and how many days ahead you search."
 msgstr "வழித்தட மற்றும் நிறுத்தக் குறியீடுகள், மற்றும் எத்தனை நாட்கள் முன்கூட்டியே தேடுகிறீர்கள் என்பது."
 
-#: src/components/StopPicker.tsx:447
+#: src/components/StopPicker.tsx:452
 msgid "Routes"
 msgstr "வழித்தடங்கள்"
 
@@ -1246,7 +1243,7 @@ msgstr "சனி"
 msgid "Saturdays"
 msgstr "சனிக்கிழமைகள்"
 
-#: src/App.tsx:792
+#: src/App.tsx:791
 msgid "Save this place"
 msgstr "இந்த இடத்தைச் சேமி"
 
@@ -1254,7 +1251,7 @@ msgstr "இந்த இடத்தைச் சேமி"
 msgid "Save to starred places"
 msgstr "நட்சத்திர இடங்களில் சேமி"
 
-#: src/App.tsx:503
+#: src/App.tsx:502
 #: src/components/SavedPlacesEditor.tsx:82
 msgid "Saved places"
 msgstr "சேமித்த இடங்கள்"
@@ -1298,11 +1295,11 @@ msgstr "செப்."
 msgid "Served by"
 msgstr "இங்கு நிற்கும் வழிகள்"
 
-#: src/App.tsx:1172
+#: src/App.tsx:1151
 msgid "Service status"
 msgstr "சேவை நிலை"
 
-#: src/App.tsx:488
+#: src/App.tsx:487
 msgid "Set {name}"
 msgstr "{name} அமை"
 
@@ -1359,7 +1356,7 @@ msgstr "நாளைய பேருந்துகளைக் காட்ட�
 msgid "Some map content could not load. The map or network connection may be unavailable. You can still plan your journey."
 msgstr "சில வரைபடத் தகவல்களை ஏற்ற முடியவில்லை. வரைபடம் அல்லது இணைய இணைப்பு கிடைக்காமல் இருக்கலாம். பயணத்தைத் திட்டமிடலாம்."
 
-#: src/App.tsx:1132
+#: src/App.tsx:1111
 msgid "Some stops couldn’t be loaded. Search may be incomplete."
 msgstr "சில நிறுத்தங்களை ஏற்ற முடியவில்லை. தேடல் முழுமையடையாமல் இருக்கலாம்."
 
@@ -1417,7 +1414,7 @@ msgstr "ஞாயி."
 msgid "Sundays"
 msgstr "ஞாயிற்றுக்கிழமைகள்"
 
-#: src/components/TripForm.tsx:309
+#: src/components/TripForm.tsx:305
 msgid "Swap starting and destination stops"
 msgstr "புறப்படும் மற்றும் சேரும் இடங்களை மாற்றவும்"
 
@@ -1492,7 +1489,7 @@ msgstr "{to} வரை"
 msgid "To {toName}"
 msgstr "{toName} வரை"
 
-#: src/components/TripForm.tsx:55
+#: src/components/TripForm.tsx:49
 msgid "Today"
 msgstr "இன்று"
 
@@ -1500,7 +1497,7 @@ msgstr "இன்று"
 msgid "Today looks normal: the latest rides took {tookToday}."
 msgstr "இன்று வழக்கம்போல் உள்ளது: சமீபத்திய பயணங்களுக்கு {tookToday} ஆனது."
 
-#: src/components/TripForm.tsx:56
+#: src/components/TripForm.tsx:50
 msgid "Tomorrow"
 msgstr "நாளை"
 
@@ -1525,9 +1522,9 @@ msgstr "பேருந்து மாறும் நேரம் தெரி
 msgid "Transit map. Use arrow keys to move and plus or minus to zoom."
 msgstr "போக்குவரத்து வரைபடம். நகர அம்புக்குறி விசைகளையும் பெரிதாக்க அல்லது சிறிதாக்க + அல்லது − விசைகளையும் பயன்படுத்தவும்."
 
-#: src/components/TripForm.tsx:69
-#: src/components/TripForm.tsx:93
-#: src/components/TripForm.tsx:98
+#: src/components/TripForm.tsx:63
+#: src/components/TripForm.tsx:87
+#: src/components/TripForm.tsx:92
 msgid "Travel date"
 msgstr "பயண தேதி"
 
@@ -1539,8 +1536,8 @@ msgstr "{start} இலிருந்து இந்த நிறுத்த�
 msgid "Trip from this stop to {end}"
 msgstr "இந்த நிறுத்தத்திலிருந்து {end} வரை பயணம்"
 
-#: src/App.tsx:1114
-#: src/App.tsx:1367
+#: src/App.tsx:1093
+#: src/App.tsx:1346
 #: src/components/DepartureBoard.tsx:202
 #: src/components/JourneyResults.tsx:1030
 #: src/components/JourneyResults.tsx:1061
@@ -1567,8 +1564,8 @@ msgstr "செவ்."
 msgid "Turn off festive touches"
 msgstr "பண்டிகை அலங்காரங்களை அணை"
 
-#: src/App.tsx:809
-#: src/components/TripForm.tsx:286
+#: src/App.tsx:808
+#: src/components/TripForm.tsx:282
 msgid "Type a stop or a place"
 msgstr "நிறுத்தம் அல்லது இடம்"
 
@@ -1580,11 +1577,11 @@ msgstr "புறப்படும் நிறுத்தத்தை உள�
 msgid "Use my location"
 msgstr "என் இருப்பிடத்தைப் பயன்படுத்து"
 
-#: src/components/TripForm.tsx:325
+#: src/components/StopPicker.tsx:535
 msgid "Use my location for the nearest stop"
 msgstr "என் இருப்பிடத்தைக் கொண்டு அருகிலுள்ள நிறுத்தத்தைக் கண்டறி"
 
-#: src/App.tsx:792
+#: src/App.tsx:791
 msgid "Use this place"
 msgstr "இந்த இடத்தைப் பயன்படுத்து"
 
@@ -1609,7 +1606,7 @@ msgstr "{fromName}-இலிருந்து நடக்கும் நே�
 msgid "Walk to {toName} not included"
 msgstr "{toName} வரை நடக்கும் நேரம் சேர்க்கப்படவில்லை"
 
-#: src/App.tsx:1118
+#: src/App.tsx:1097
 msgid "We can’t connect to Metro right now."
 msgstr "இப்போது Metro-வை இணைக்க முடியவில்லை."
 
@@ -1647,7 +1644,7 @@ msgstr "வார நாட்கள்"
 msgid "What we collect"
 msgstr "நாங்கள் சேகரிப்பவை"
 
-#: src/App.tsx:785
+#: src/App.tsx:784
 msgid "Where is {slotName}?"
 msgstr "{slotName} எங்கே உள்ளது?"
 
@@ -1655,17 +1652,17 @@ msgstr "{slotName} எங்கே உள்ளது?"
 msgid "Where this comes from"
 msgstr "இந்தத் தகவல் எங்கிருந்து வருகிறது"
 
-#: src/App.tsx:852
-#: src/components/TripForm.tsx:285
+#: src/App.tsx:851
+#: src/components/TripForm.tsx:281
 msgid "Where to?"
 msgstr "எங்கே போக வேண்டும்?"
 
-#: src/App.tsx:945
+#: src/App.tsx:944
 #: src/components/JourneyResults.tsx:1043
 msgid "Where would you like to go?"
 msgstr "எங்கு செல்ல விரும்புகிறீர்கள்?"
 
-#: src/components/TripForm.tsx:131
+#: src/components/TripForm.tsx:125
 msgid "Which buses?"
 msgstr "எந்தப் பேருந்துகள்?"
 

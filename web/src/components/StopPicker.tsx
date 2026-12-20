@@ -4,6 +4,7 @@ import { createPortal } from "react-dom";
 import {
   ArrowLeft,
   Landmark,
+  LocateFixed,
   MapPin,
   MapPinned,
   Search,
@@ -104,6 +105,8 @@ interface StopPickerProps {
   /** The stop to use for a place until the trip is searched. */
   stopFor?: (spot: Spot) => CatalogStop | undefined;
   onPickOnMap?: () => void;
+  onLocate?: () => void;
+  locating?: boolean;
   onOpen?: () => void;
   action?: ReactNode;
   onChange: (stop: CatalogStop | null, spot?: Spot | null) => void;
@@ -125,6 +128,8 @@ export default function StopPicker({
   publicPlaces = NO_PUBLIC_PLACES,
   stopFor,
   onPickOnMap,
+  onLocate,
+  locating = false,
   onOpen,
   action,
   onChange,
@@ -512,18 +517,38 @@ export default function StopPicker({
     );
   };
 
-  const mapButton = onPickOnMap && (
-    <Button
-      variant="quiet"
-      className="w-full justify-start px-3"
-      onClick={() => {
-        closePicker();
-        onPickOnMap();
-      }}
-    >
-      <MapPinned size={18} aria-hidden="true" />
-      {t`Choose a point on the map`}
-    </Button>
+  const shortcuts = (onLocate || onPickOnMap) && (
+    <div className="border-b border-line py-1">
+      {onLocate && (
+        <Button
+          variant="quiet"
+          className="w-full justify-start px-3"
+          disabled={locating || !stops.length}
+          onClick={() => {
+            closePicker();
+            onLocate();
+          }}
+        >
+          <LocateFixed size={18} aria-hidden="true" />
+          {locating
+            ? t`Finding your location…`
+            : t`Use my location for the nearest stop`}
+        </Button>
+      )}
+      {onPickOnMap && (
+        <Button
+          variant="quiet"
+          className="w-full justify-start px-3"
+          onClick={() => {
+            closePicker();
+            onPickOnMap();
+          }}
+        >
+          <MapPinned size={18} aria-hidden="true" />
+          {t`Choose a point on the map`}
+        </Button>
+      )}
+    </div>
   );
 
   return (
@@ -599,7 +624,7 @@ export default function StopPicker({
           >
             {help}
           </p>
-          {mapButton}
+          {shortcuts}
           {list(false)}
         </div>
       )}
@@ -677,7 +702,7 @@ export default function StopPicker({
             >
               {help}
             </p>
-            {mapButton}
+            {shortcuts}
             <div className="min-h-0 flex-1 overflow-hidden px-2 pt-1 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
               {list(true)}
             </div>

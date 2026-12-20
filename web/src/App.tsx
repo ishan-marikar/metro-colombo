@@ -2,7 +2,6 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
 import {
   ArrowRight,
-  MapPin,
   Navigation,
   RotateCcw,
   Route as RouteIcon,
@@ -1040,26 +1039,6 @@ function Home() {
                     );
                   })}
                 </ul>
-              </div>
-            )}
-            {!request && popularStops.length > 0 && (
-              <div className="mt-7 max-md:mt-6">
-                <h2 className="mb-2.5 text-sm font-semibold text-muted">
-                  {t`Popular starting stops`}
-                </h2>
-                <div className="flex flex-wrap gap-2">
-                  {popularStops.map((stop) => (
-                    <Button
-                      variant="neutral"
-                      size="sm"
-                      key={stop.id}
-                      onClick={() => trip.changeFrom(stop)}
-                    >
-                      <MapPin size={14} />
-                      {stopName(stop, language)}
-                    </Button>
-                  ))}
-                </div>
               </div>
             )}
           </div>

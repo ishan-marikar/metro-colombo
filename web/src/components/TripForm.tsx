@@ -1,10 +1,4 @@
-import {
-  ArrowDownUp,
-  ArrowRight,
-  LocateFixed,
-  MapPin,
-  Search,
-} from "lucide-react";
+import { ArrowDownUp, ArrowRight, MapPin, Search } from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { dateLabel } from "../i18n";
@@ -274,6 +268,8 @@ export function TripForm({
             action={ends.from.action}
             stopFor={ends.from.stopFor}
             onPickOnMap={ends.from.onPickOnMap}
+            onLocate={onLocate}
+            locating={locationBusy}
             publicPlaces={publicPlaces}
             onOpen={onPickerOpen}
             onChange={onFromChange}
@@ -313,22 +309,12 @@ export function TripForm({
           <ArrowDownUp size={19} />
         </IconButton>
       </div>
-      <Button
-        variant="quiet"
-        className="my-1"
-        disabled={locationBusy || !stops.length}
-        onClick={onLocate}
+      <p
+        className={`min-h-4 text-sm leading-relaxed text-muted ${locationBusy || locationMessage ? "pt-2 pb-3" : ""}`}
+        role="status"
       >
-        <LocateFixed size={17} />
-        {locationBusy
-          ? t`Finding your location…`
-          : t`Use my location for the nearest stop`}
-      </Button>
-      {locationMessage && (
-        <p className={`${HELPER} text-muted`} role="status">
-          {locationMessage}
-        </p>
-      )}
+        {locationBusy ? t`Finding your location…` : locationMessage}
+      </p>
       <DateChips date={date} onDateChange={onDateChange} />
       <TimeChips
         mode={timeMode}
