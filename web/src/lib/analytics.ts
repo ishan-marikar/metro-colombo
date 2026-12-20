@@ -2,7 +2,7 @@
 
 type Events = {
   search_trip: {
-    /** "place" when the rider chose a place or pin, whose nearest stop would give it away. */
+    /** "place" for a stop that would give away a place, a pin or the rider's location. */
     from_stop: string;
     to_stop: string;
     days_ahead: number;
@@ -50,6 +50,7 @@ export function initAnalytics(id: string | undefined): boolean {
   // The search in the address names stops, so every event gets the bare page instead.
   window.gtag("set", {
     page_location: window.location.origin + window.location.pathname,
+    page_referrer: document.referrer.split(/[?#]/)[0],
   });
   window.gtag("config", id, { send_page_view: false });
   const script = document.createElement("script");

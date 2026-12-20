@@ -28,6 +28,7 @@ function browser(doNotTrack: string | null = null) {
   vi.stubGlobal("navigator", { doNotTrack });
   vi.stubGlobal("document", {
     title: "Lanka Metro",
+    referrer: "https://metro.example.com/?journey=from%3Dstop-near-home",
     head: { append: (node: { src: string }) => appended.push(node) },
     createElement: () => ({ async: false, src: "" }),
   });
@@ -69,7 +70,10 @@ test("loads gtag once and sends page views by hand", () => {
   const [, set, config] = pushed();
   assert.deepEqual(set, [
     "set",
-    { page_location: "https://metro.example.com/" },
+    {
+      page_location: "https://metro.example.com/",
+      page_referrer: "https://metro.example.com/",
+    },
   ]);
   assert.deepEqual(config, ["config", "G-TEST123", { send_page_view: false }]);
 });

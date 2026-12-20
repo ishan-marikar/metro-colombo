@@ -21,6 +21,12 @@ import {
   saveRecentTrips,
   type RecentTrip,
 } from "../lib/recentTrips";
+import {
+  hideStop,
+  isHiddenStop,
+  pickStopOpenly,
+  type HiddenStops,
+} from "../lib/hiddenStops";
 import { shiftClock, type Doors } from "../lib/journeyTimes";
 import {
   pickedStop,
@@ -194,19 +200,11 @@ export function useTrip(
     latest.current = { from, stops, request };
   });
 
-  // Stops that stand for a place or pin, or came from the address, where that isn't known.
-  const hiddenStops = useRef(
-    new Set<string>(request ? [request.from, request.to] : []),
+  const hiddenStops = useRef<HiddenStops>(
+    new Set(request ? [request.from, request.to] : []),
   );
-  const isHidden = (stop: CatalogStop) =>
-    stop.ids.some((id) => hiddenStops.current.has(id));
   const pickedOpenly = (stop: CatalogStop | null) => {
-    const wasHidden = recentTrips.some((trip) =>
-      [trip.from, trip.to].some(
-        (recent) => recent.hidden && findStop(stops, recent)?.id === stop?.id,
-      ),
-    );
-    if (!wasHidden) stop?.ids.forEach((id) => hiddenStops.current.delete(id));
+    if (stop) pickStopOpenly(hiddenStops.current, stop, recentTrips);
   };
 
   const showResults = tripOpen && request !== null;
@@ -323,9 +321,8 @@ export function useTrip(
           )
         : [];
     const place = (stop: CatalogStop, spot: Spot | null, id: string) => {
-      if (spot)
-        [id, ...stop.ids].forEach((hide) => hiddenStops.current.add(hide));
-      return isHidden(stop);
+      if (spot) hideStop(hiddenStops.current, stop, id);
+      return isHiddenStop(hiddenStops.current, stop);
     };
     const hideFrom = place(start, keepFrom, first.from);
     const hideTo = place(end, keepTo, first.to);
@@ -364,11 +361,7 @@ export function useTrip(
   const searchRecent = (trip: RecentTrip, reverse = false) => {
     const start = findStop(stops, reverse ? trip.to : trip.from);
     const end = findStop(stops, reverse ? trip.from : trip.to);
-    for (const recent of [trip.from, trip.to])
-      if (recent.hidden)
-        findStop(stops, recent)?.ids.forEach((id) =>
-          hiddenStops.current.add(id),
-        );
+    if (start && end) [start, end].forEach(pickedOpenly);
     search(start ?? null, end ?? null, reverse ? "return" : "recent");
   };
   const clearRecent = () => {
@@ -417,6 +410,7 @@ export function useTrip(
         const nearest = nearestTo(point, latest.current.stops);
         if (nearest) {
           changeFrom(nearest.stop);
+          hideStop(hiddenStops.current, nearest.stop);
           setLocationNote({ kind: "nearest", ...nearest });
         }
         setLocationBusy(false);
@@ -451,6 +445,7 @@ export function useTrip(
           const nearest = nearestTo(point, latest.current.stops);
           if (!nearest) return;
           setFrom(nearest.stop);
+          hideStop(hiddenStops.current, nearest.stop);
           setLocationNote({ kind: "nearest", ...nearest });
         },
         () => {},

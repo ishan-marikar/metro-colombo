@@ -27,6 +27,7 @@ import { MAP_STATUS } from "./classNames";
 import { AppHeader } from "./components/AppHeader";
 import { BusCard } from "./components/BusCard";
 import { PrivacyChoicesLink } from "./components/ConsentPrompt";
+import { DepartureBoard } from "./components/DepartureBoard";
 import { DemoBanner } from "./components/DemoBanner";
 import { DemoNotice } from "./components/DemoNotice";
 import { OutageBanner } from "./components/OutageBanner";
@@ -706,6 +707,18 @@ function Home() {
       focusHeading={stopFromKeyboard}
       starred={stopStar!.starred}
       onStar={stopStar!.toggle}
+      board={
+        selectedEntry && (
+          <DepartureBoard
+            stop={selectedEntry}
+            lines={catalog.lines}
+            buses={buses}
+            liveUnavailable={live.unavailable}
+            routeColors={routeColors}
+            onFollow={handleBusSelect}
+          />
+        )
+      }
       onClose={closeStop}
       onChoose={(target, search) => chooseStop(selectedStop, target, search)}
       onOpenRoute={openServedRoute}

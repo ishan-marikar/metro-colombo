@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { ArrowRight, ChevronRight, ExternalLink, X } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
 import { towards } from "../i18n";
@@ -23,7 +23,7 @@ import { Button } from "./ui/Button";
 import { cardClass } from "./ui/Card";
 import { IconButton } from "./ui/IconButton";
 
-const FLOATING = `absolute right-7.5 bottom-19 z-20 w-84 max-w-[calc(100%-60px)] p-5 shadow-card max-lg:right-5 max-lg:bottom-56 ${cardClass()}`;
+const FLOATING = `absolute right-7.5 bottom-19 z-20 max-h-[calc(100%-100px)] w-84 max-w-[calc(100%-60px)] overflow-y-auto p-5 max-lg:max-h-[calc(100%-250px)] shadow-card max-lg:right-5 max-lg:bottom-56 ${cardClass()}`;
 
 export function StopCard({
   stop,
@@ -36,6 +36,7 @@ export function StopCard({
   focusHeading = false,
   starred,
   onStar,
+  board,
   onClose,
   onChoose,
   onOpenRoute,
@@ -50,6 +51,7 @@ export function StopCard({
   focusHeading?: boolean;
   starred: boolean;
   onStar: () => void;
+  board: ReactNode;
   onClose: () => void;
   onChoose: (target: StopTarget, search: boolean) => void;
   onOpenRoute: (route: string, towards: readonly string[]) => void;
@@ -145,17 +147,24 @@ export function StopCard({
             {actions.current === "from" ? t`Your start` : t`Your destination`}
           </p>
         )}
-        <StarButton name={name} starred={starred} onToggle={onStar} labelled />
-        <a
-          className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-2"
-          href={googleMapsUrl(stop)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t`See on Google Maps`}
-          <ExternalLink size={14} aria-hidden="true" />
-          <span className="sr-only">{t`(opens in a new tab)`}</span>
-        </a>
+        <div className="mt-1 flex flex-wrap items-center">
+          <StarButton
+            name={name}
+            starred={starred}
+            onToggle={onStar}
+            labelled
+          />
+          <a
+            className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-ink underline underline-offset-2"
+            href={googleMapsUrl(stop)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t`See on Google Maps`}
+            <ExternalLink size={14} aria-hidden="true" />
+            <span className="sr-only">{t`(opens in a new tab)`}</span>
+          </a>
+        </div>
       </div>
 
       {completes && (
@@ -181,6 +190,8 @@ export function StopCard({
           {label[secondaryAction]}
         </Button>
       </div>
+
+      {board}
 
       {routes.length > 0 && (
         <div className="mt-5 border-t border-line pt-4">
