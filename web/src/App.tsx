@@ -59,7 +59,6 @@ import { TripForm, type EndOptions } from "./components/TripForm";
 import { TripSummary } from "./components/TripSummary";
 import { Button, buttonClass } from "./components/ui/Button";
 import { cardClass } from "./components/ui/Card";
-import { Eyebrow } from "./components/ui/Eyebrow";
 import { IconButton } from "./components/ui/IconButton";
 import { Notice } from "./components/ui/Notice";
 import { Tabs } from "./components/ui/Tabs";
@@ -805,6 +804,7 @@ function Home() {
       search={
         <StopPicker
           label={t`Find a place`}
+          hideLabel
           placeholder={t`Type a stop or a place`}
           value={placing.chosen?.stop ?? null}
           spot={placing.chosen?.spot}
@@ -819,6 +819,53 @@ function Home() {
         />
       }
     />
+  );
+  const footer = (
+    <footer className="flex min-h-11 flex-col items-center gap-0.5 border-t border-line px-4 pt-2.5 pb-[calc(8px+env(safe-area-inset-bottom))] text-center text-2xs leading-normal text-muted">
+      <p className="text-balance">
+        <Trans>
+          Not affiliated with{" "}
+          <a className={FOOTER_LINK} href="https://lankametro.lk">
+            Lanka Metro Transit
+          </a>{" "}
+          or the official{" "}
+          <a
+            className={FOOTER_LINK}
+            href="https://play.google.com/store/apps/details?id=com.lankametrotransit.lmtgo"
+          >
+            LMT GO app
+          </a>
+          .
+        </Trans>
+      </p>
+      <div className="flex flex-wrap justify-center gap-x-5 empty:hidden">
+        <Link
+          className={`${FOOTER_LINK} inline-flex min-h-9 items-center md:hidden`}
+          to="/docs"
+        >
+          API
+        </Link>
+        <Link
+          className={`${FOOTER_LINK} inline-flex min-h-9 items-center md:hidden`}
+          to="/data"
+        >
+          Data
+        </Link>
+        <PrivacyChoicesLink className="min-h-9 max-md:inline-flex max-md:items-center md:min-h-0" />
+        <a
+          className={`${FOOTER_LINK} min-h-9 max-md:inline-flex max-md:items-center md:min-h-0`}
+          href="https://stats.uptimerobot.com/uqLc9XQ7vz"
+        >
+          {t`Service status`}
+        </a>
+        <a
+          className={`${FOOTER_LINK} min-h-9 max-md:inline-flex max-md:items-center md:min-h-0`}
+          href="https://github.com/ishan-marikar/metro-colombo"
+        >
+          GitHub
+        </a>
+      </div>
+    </footer>
   );
   const panel = (
     <>
@@ -1112,52 +1159,9 @@ function Home() {
           </Notice>
         )}
         <HowToUse hidden={tab === "plan" && showResults} />
+        {phone && <div className="-mx-4 mt-6">{footer}</div>}
       </div>
-      <footer className="flex min-h-11 flex-col items-center gap-0.5 border-t border-line px-4 pt-2.5 pb-[calc(8px+env(safe-area-inset-bottom))] text-center text-2xs leading-normal text-muted">
-        <p className="text-balance">
-          <Trans>
-            Not affiliated with{" "}
-            <a className={FOOTER_LINK} href="https://lankametro.lk">
-              Lanka Metro Transit
-            </a>{" "}
-            or the official{" "}
-            <a
-              className={FOOTER_LINK}
-              href="https://play.google.com/store/apps/details?id=com.lankametrotransit.lmtgo"
-            >
-              LMT GO app
-            </a>
-            .
-          </Trans>
-        </p>
-        <div className="flex flex-wrap justify-center gap-x-5 empty:hidden">
-          <Link
-            className={`${FOOTER_LINK} inline-flex min-h-9 items-center md:hidden`}
-            to="/docs"
-          >
-            API
-          </Link>
-          <Link
-            className={`${FOOTER_LINK} inline-flex min-h-9 items-center md:hidden`}
-            to="/data"
-          >
-            Data
-          </Link>
-          <PrivacyChoicesLink className="min-h-9 max-md:inline-flex max-md:items-center md:min-h-0" />
-          <a
-            className={`${FOOTER_LINK} min-h-9 max-md:inline-flex max-md:items-center md:min-h-0`}
-            href="https://stats.uptimerobot.com/uqLc9XQ7vz"
-          >
-            {t`Service status`}
-          </a>
-          <a
-            className={`${FOOTER_LINK} min-h-9 max-md:inline-flex max-md:items-center md:min-h-0`}
-            href="https://github.com/ishan-marikar/metro-colombo"
-          >
-            GitHub
-          </a>
-        </div>
-      </footer>
+      {!phone && footer}
     </>
   );
 
@@ -1189,7 +1193,7 @@ function Home() {
                   variant: "neutral",
                   size: "xs",
                   pill: true,
-                })} max-[359px]:px-2`}
+                })} max-md:hidden`}
                 to="/docs"
               >
                 API
@@ -1199,7 +1203,7 @@ function Home() {
                   variant: "neutral",
                   size: "xs",
                   pill: true,
-                })} max-[359px]:px-2`}
+                })} max-md:hidden`}
                 to="/data"
               >
                 Data
@@ -1295,7 +1299,7 @@ function Home() {
                 bottomInset={phone ? mapInset : 0}
               />
             )}
-            {(festive.theme || activeRoute) && (
+            {festive.theme && (
               <div
                 className={`pointer-events-none absolute top-7.5 right-19 left-7.5 max-md:hidden ${
                   selectedBus ? "hidden" : ""
@@ -1304,22 +1308,11 @@ function Home() {
                 <div
                   className={`inline-flex max-w-full flex-col gap-1 px-4.5 py-3 shadow-float ${cardClass()}`}
                 >
-                  {festive.theme && !activeRoute ? (
-                    <OccasionGreeting
-                      theme={festive.theme}
-                      onTurnOff={festive.turnOff}
-                      variant="card"
-                    />
-                  ) : (
-                    <>
-                      {festive.theme && (
-                        <Eyebrow>{festive.theme.greeting(i18n)}</Eyebrow>
-                      )}
-                      <strong className="text-2xl font-semibold tracking-tight">
-                        {activeRoute?.name}
-                      </strong>
-                    </>
-                  )}
+                  <OccasionGreeting
+                    theme={festive.theme}
+                    onTurnOff={festive.turnOff}
+                    variant="card"
+                  />
                 </div>
               </div>
             )}

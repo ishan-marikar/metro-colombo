@@ -176,11 +176,10 @@ export function RouteDetail({
           <strong className="text-2xl leading-tight font-bold">
             {route.name}
           </strong>
-          {!liveUnavailable && (
+          {/* With no buses out, the line under the direction tabs says so. */}
+          {!liveUnavailable && live > 0 && (
             <span className="inline-flex w-fit items-center gap-2 text-xs font-semibold text-ink">
-              <span
-                className={`inline-block size-2 shrink-0 rounded-full ${live > 0 ? "bg-brand" : "bg-faint"}`}
-              />
+              <span className="inline-block size-2 shrink-0 rounded-full bg-brand" />
               {`${live} ${t`live`}`}
             </span>
           )}

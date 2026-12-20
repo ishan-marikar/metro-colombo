@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { Footprints } from "lucide-react";
 import { useLingui } from "@lingui/react/macro";
+import { towardsPlaces } from "../lib/towards";
 import { distanceLabel, minutesLabel, towards } from "../i18n";
 import { usePlaceName } from "../lib/placeNames";
 import { walkMinutesFor } from "../lib/journeyTimes";
@@ -40,9 +41,13 @@ export function SpotStop({
             <option value="">{t`Best of the closest stops`}</option>
           )}
           {options.map(({ stop, meters, towards: ends }) => {
+            const shown = towardsPlaces(
+              ends.map(place),
+              stopName(stop, language),
+            );
             const name = [
               stopName(stop, language),
-              ends.length && towards(i18n, ends.map(place).join(" / ")),
+              shown.length && towards(i18n, shown.join(" / ")),
             ]
               .filter(Boolean)
               .join(" · ");

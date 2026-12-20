@@ -1,4 +1,11 @@
-import { ArrowDownUp, ArrowRight, MapPin, Search } from "lucide-react";
+import {
+  ArrowDownUp,
+  ArrowRight,
+  ChevronDown,
+  Clock,
+  MapPin,
+  Search,
+} from "lucide-react";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { useLingui } from "@lingui/react/macro";
 import { dateLabel } from "../i18n";
@@ -84,18 +91,18 @@ function DateChips({
         ))}
       </div>
       {choice === "pick" && (
-        <Field layout="inline" className="mt-2" label={t`Travel date`}>
+        <div className="mt-2 flex min-h-13 items-center rounded-md border border-line bg-card px-3 py-2 text-md">
           <input
             ref={pickRef}
             type="date"
-            className="min-h-9 max-w-44 bg-transparent text-ink max-md:min-h-12 max-md:w-full max-md:max-w-none"
+            className="min-h-9 w-full bg-transparent text-ink max-md:min-h-12"
             aria-label={t`Travel date`}
             required
             min={today}
             value={date}
             onChange={(event) => onDateChange(event.target.value)}
           />
-        </Field>
+        </div>
       )}
     </div>
   );
@@ -231,6 +238,11 @@ export function TripForm({
   onPickerOpen: () => void;
 }) {
   const { t } = useLingui();
+  // Most trips are the next buses today, so the other choices wait behind one row.
+  const [whenOpen, setWhenOpen] = useState(
+    () => date !== colomboDate() || timeMode !== "next",
+  );
+  const whenRef = useRef<HTMLDivElement>(null);
   return (
     <form
       className="relative"
@@ -268,7 +280,8 @@ export function TripForm({
             action={ends.from.action}
             stopFor={ends.from.stopFor}
             onPickOnMap={ends.from.onPickOnMap}
-            onLocate={onLocate}
+            // A start that already came from the rider's location doesn't offer it again.
+            onLocate={fromIsNearest ? undefined : onLocate}
             locating={locationBusy}
             publicPlaces={publicPlaces}
             onOpen={onPickerOpen}
@@ -315,13 +328,33 @@ export function TripForm({
       >
         {locationBusy ? t`Finding your location…` : locationMessage}
       </p>
-      <DateChips date={date} onDateChange={onDateChange} />
-      <TimeChips
-        mode={timeMode}
-        arriveBy={arriveBy}
-        onModeChange={onTimeModeChange}
-        onArriveByChange={onArriveByChange}
-      />
+      {whenOpen ? (
+        <div ref={whenRef}>
+          <DateChips date={date} onDateChange={onDateChange} />
+          <TimeChips
+            mode={timeMode}
+            arriveBy={arriveBy}
+            onModeChange={onTimeModeChange}
+            onArriveByChange={onArriveByChange}
+          />
+        </div>
+      ) : (
+        <Button
+          variant="quiet"
+          className="mb-3 -ml-2"
+          aria-expanded={false}
+          onClick={() => {
+            setWhenOpen(true);
+            requestAnimationFrame(() =>
+              whenRef.current?.querySelector("button")?.focus(),
+            );
+          }}
+        >
+          <Clock size={17} aria-hidden="true" />
+          {t`Today`} · {t`Next buses`}
+          <ChevronDown size={16} className="text-muted" aria-hidden="true" />
+        </Button>
+      )}
       {invalidSameStop && (
         <p className={`${HELPER} text-danger`} role="alert">
           {t`Choose a different destination from your starting stop.`}

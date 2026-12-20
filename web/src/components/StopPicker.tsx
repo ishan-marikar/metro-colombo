@@ -22,6 +22,7 @@ import {
   type PublicPlace,
 } from "../lib/placeSearch";
 import { placeSpot, type Spot } from "../lib/spot";
+import { towardsPlaces } from "../lib/towards";
 import { RouteChip } from "./RouteChip";
 import { Button } from "./ui/Button";
 import { IconButton } from "./ui/IconButton";
@@ -86,6 +87,7 @@ function walkLabel(i18n: I18n, meters: number): string {
 }
 
 const NO_PUBLIC_PLACES: readonly PublicPlace[] = [];
+const MAX_ROUTE_CHIPS = 2;
 
 interface StopPickerProps {
   label: string;
@@ -98,6 +100,8 @@ interface StopPickerProps {
   places: ReadonlyArray<Place>;
   sections?: readonly StopSection[];
   labelNote?: string;
+  /** Keeps the label for screen readers when the surrounding text already says it. */
+  hideLabel?: boolean;
   prominent?: boolean;
   /** The place or pin the stop stands for. */
   spot?: Spot | null;
@@ -123,6 +127,7 @@ export default function StopPicker({
   places,
   sections = [],
   labelNote,
+  hideLabel = false,
   prominent = false,
   spot = null,
   publicPlaces = NO_PUBLIC_PLACES,
@@ -162,7 +167,12 @@ export default function StopPicker({
       )
       .map((stop) => ({ key: stop.id, stop }));
     if (!query) {
+      // A stop near you that is also popular is listed once, where it comes first.
+      const listed = new Set<string>();
+      const fresh = (stop: CatalogStop) =>
+        !listed.has(stop.id) && !!listed.add(stop.id);
       const shortcuts = sections
+        .map((section) => ({ ...section, stops: section.stops.filter(fresh) }))
         .filter((section) => section.stops.length || section.spots?.length)
         .map((section) => ({
           key: section.key,
@@ -380,6 +390,12 @@ export default function StopPicker({
     const { key, stop, place, title } = choice;
     const stopLabel = stop ? stopName(stop, language) : "";
     const walk = place ? walkLabel(i18n, place.walk_meters) : "";
+    const ends = towardsPlaces(
+      (stop?.towards ?? []).map(localPlace),
+      stopLabel,
+    );
+    const shownRoutes = stop?.routes.slice(0, MAX_ROUTE_CHIPS) ?? [];
+    const moreRoutes = stop?.routes.slice(MAX_ROUTE_CHIPS) ?? [];
     // A row that sets a place up sits quieter than the places you can go to.
     const setup = !!choice.onSelect && !choice.warning;
     // A landmark is only a shortcut to its stop, so it never shows as chosen.
@@ -439,19 +455,19 @@ export default function StopPicker({
                 {t`Nearest stop: ${stopLabel} · ${walk}`}
               </span>
             ) : (
-              !!stop?.towards?.length && (
+              ends.length > 0 && (
                 <span className="mt-0.5 line-clamp-2 text-xs text-muted">
-                  {towards(i18n, stop.towards.map(localPlace).join(" / "))}
+                  {towards(i18n, ends.join(" / "))}
                 </span>
               )
             )}
           </span>
           {stop && !title && (
             <span
-              className="mt-1 flex max-w-26 flex-wrap justify-end gap-1"
+              className="mt-1 flex shrink-0 items-center gap-1"
               aria-label={t`Routes`}
             >
-              {stop.routes.map((route) => (
+              {shownRoutes.map((route) => (
                 <RouteChip
                   key={route}
                   code={route}
@@ -459,6 +475,12 @@ export default function StopPicker({
                   size="xs"
                 />
               ))}
+              {moreRoutes.length > 0 && (
+                <span className="text-xs font-semibold text-muted">
+                  <span aria-hidden="true">+{moreRoutes.length}</span>
+                  <span className="sr-only">{moreRoutes.join(", ")}</span>
+                </span>
+              )}
             </span>
           )}
         </button>
@@ -563,7 +585,9 @@ export default function StopPicker({
       }}
     >
       <label
-        className="block text-md font-semibold text-muted"
+        className={
+          hideLabel ? "sr-only" : "block text-md font-semibold text-muted"
+        }
         htmlFor={inputId}
       >
         {label}
