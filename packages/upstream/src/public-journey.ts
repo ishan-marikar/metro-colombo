@@ -8,6 +8,11 @@ import {
   type PublicDirection,
   type PublicNetwork,
 } from "./public-network.js";
+import {
+  selectCandidates,
+  type Candidate,
+  type Search,
+} from "./journey-selection.js";
 
 const Trip = Schema.Struct({
   slot_id: Schema.String,
@@ -38,14 +43,35 @@ export type TimetableData = Schema.Schema.Type<typeof TimetableData>;
 
 const COLOMBO_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const DAY_MINUTES = 24 * 60;
+const MAX_DEPARTURES = 60;
 const TRANSFER_WALK_METERS = 800;
 const MIN_TRANSFER_MINUTES = 2;
 const WALK_METERS_PER_MINUTE = 80;
-const MAX_OPTIONS = 8;
 
 export const minutesOf = (value: string) => {
   const [hours, minutes] = value.split(":").map(Number);
   return (hours ?? 0) * 60 + (minutes ?? 0);
+};
+
+// A trip that runs past midnight may restart at 00:00, so its later times move to the next day.
+const acrossMidnight = (trip: Timetable["trips"][number]) => {
+  let latest = -1;
+  let shift = 0;
+  let wrapped = false;
+  const times = trip.times.map((time) => {
+    if (!time) return time;
+    let minute = minutesOf(time) + shift;
+    if (minute < latest - DAY_MINUTES / 2) {
+      shift += DAY_MINUTES;
+      minute += DAY_MINUTES;
+      wrapped = true;
+    }
+    latest = Math.max(latest, minute);
+    if (!shift) return time;
+    return `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+  });
+  return wrapped ? { ...trip, times } : trip;
 };
 
 export const isoAt = (date: string, minutes: number) =>
@@ -95,7 +121,7 @@ const runsFor = (
                 routeCode: route.code,
                 routeName: route.name,
                 direction,
-                trips: timetable.trips,
+                trips: timetable.trips.map(acrossMidnight),
               },
             ]
           : [];
@@ -188,41 +214,22 @@ const topStop = (network: PublicNetwork, index: number) =>
     status: "active",
   };
 
-type RideLeg = {
-  readonly ride: { readonly route: { readonly code: string } };
-};
-
-const isRideLeg = (leg: unknown): leg is RideLeg => {
-  if (typeof leg !== "object" || leg === null) return false;
-  if (!("ride" in leg)) return false;
-  const { ride } = leg;
-  if (typeof ride !== "object" || ride === null) return false;
-  if (!("route" in ride)) return false;
-  const route = ride.route;
-  return (
-    typeof route === "object" &&
-    route !== null &&
-    "code" in route &&
-    typeof route.code === "string"
-  );
-};
-
 const option = (input: {
   readonly date: string;
   readonly legs: ReadonlyArray<unknown>;
   readonly departure: number;
   readonly arrival: number;
   readonly fares: ReadonlyArray<number | undefined>;
+  readonly rides: number;
 }) => {
   const total = input.fares.reduce<number>((sum, fare) => sum + (fare ?? 0), 0);
   const complete = input.fares.every((fare) => fare !== undefined);
-  const rides = input.legs.filter(isRideLeg).length;
   return {
     departure_time: isoAt(input.date, input.departure),
     arrival_time: isoAt(input.date, input.arrival),
     total_minutes: input.arrival - input.departure,
-    rides,
-    transfers: Math.max(0, rides - 1),
+    rides: input.rides,
+    transfers: Math.max(0, input.rides - 1),
     total_fare: {
       full_amount: total,
       half_amount: total,
@@ -246,6 +253,14 @@ export type PlannedOption = {
   readonly legs: ReadonlyArray<unknown>;
 };
 
+type Planned = Candidate & { readonly build: () => PlannedOption | undefined };
+
+const tripKey = (run: Run, trip: Timetable["trips"][number]) =>
+  `${run.direction.id}|${trip.slot_id}|${trip.times.find(Boolean) ?? ""}`;
+
+const fareTotal = (fares: ReadonlyArray<number | undefined>) =>
+  fares.reduce<number>((sum, fare) => sum + (fare ?? 0), 0);
+
 export const planJourney = (
   input: {
     readonly network: PublicNetwork;
@@ -254,6 +269,9 @@ export const planJourney = (
     readonly toStopId: string;
     readonly date: string;
     readonly now: number;
+    readonly search?: Search;
+    /** Routes whose timetable couldn't be read, so the plan may miss journeys. */
+    readonly missingRoutes?: ReadonlyArray<string>;
   },
   depth = 0,
 ): S.JourneyPlan => {
@@ -264,7 +282,7 @@ export const planJourney = (
   const today = colomboDay(now);
   const earliest = date === today ? colomboMinutes(now) : 0;
   const runs = runsFor(network, timetables);
-  const options: PlannedOption[] = [];
+  const candidates: Planned[] = [];
   const fromCandidates =
     fromIndex >= 0 ? placeCandidates(network, fromIndex) : [];
   const toCandidates = toIndex >= 0 ? placeCandidates(network, toIndex) : [];
@@ -284,17 +302,31 @@ export const planJourney = (
             const departure = minutesOf(departureTime);
             if (departure < earliest) continue;
             const arrival = minutesOf(arrivalTime);
-            const leg = rideLeg(network, run, trip, from, to, date);
-            if (!leg) continue;
-            options.push(
-              option({
-                date,
-                legs: [leg],
-                departure,
-                arrival,
-                fares: [fareBetween(run.direction, category, from, to)],
-              }),
-            );
+            const fares = [fareBetween(run.direction, category, from, to)];
+            candidates.push({
+              departure,
+              arrival,
+              transfers: 0,
+              walkMinutes: 0,
+              fare: fareTotal(fares),
+              routes: [run.routeCode],
+              boardStop: candidate,
+              trips: [tripKey(run, trip)],
+              build: () => {
+                const leg = rideLeg(network, run, trip, from, to, date);
+                return (
+                  leg &&
+                  option({
+                    date,
+                    legs: [leg],
+                    departure,
+                    arrival,
+                    fares,
+                    rides: 1,
+                  })
+                );
+              },
+            });
           }
         }
       }
@@ -363,47 +395,62 @@ export const planJourney = (
                 )
                   continue;
                 const arrival = minutesOf(arrivalTime);
-                const firstLeg = rideLeg(
-                  network,
-                  first,
-                  firstTrip,
-                  from,
-                  alight,
-                  date,
-                );
-                const secondLeg = rideLeg(
-                  network,
-                  second,
-                  secondTrip,
-                  board,
-                  to,
-                  date,
-                );
-                if (!firstLeg || !secondLeg) continue;
-                const legs: unknown[] = [firstLeg];
-                if (!sameStop) {
-                  legs.push({
-                    kind: "move",
-                    move: {
-                      from_stop: firstLeg.ride.alight,
-                      to_stop: secondLeg.ride.board,
-                      estimated_minutes: walkMinutes,
-                      distance_meters: Math.round(walk),
-                      depart_time: isoAt(date, arriveAtChange),
-                      arrive_time: isoAt(date, leaveChange),
-                    },
-                  });
-                }
-                legs.push(secondLeg);
-                options.push(
-                  option({
-                    date,
-                    legs,
-                    departure,
-                    arrival,
-                    fares: [firstFare, secondFare],
-                  }),
-                );
+                const fares = [firstFare, secondFare];
+                candidates.push({
+                  departure,
+                  arrival,
+                  transfers: 1,
+                  walkMinutes,
+                  fare: fareTotal(fares),
+                  routes: [first.routeCode, second.routeCode],
+                  boardStop: fromIndex,
+                  trips: [
+                    tripKey(first, firstTrip),
+                    tripKey(second, secondTrip),
+                  ],
+                  build: () => {
+                    const firstLeg = rideLeg(
+                      network,
+                      first,
+                      firstTrip,
+                      from,
+                      alight,
+                      date,
+                    );
+                    const secondLeg = rideLeg(
+                      network,
+                      second,
+                      secondTrip,
+                      board,
+                      to,
+                      date,
+                    );
+                    if (!firstLeg || !secondLeg) return undefined;
+                    const legs: unknown[] = [firstLeg];
+                    if (!sameStop) {
+                      legs.push({
+                        kind: "move",
+                        move: {
+                          from_stop: firstLeg.ride.alight,
+                          to_stop: secondLeg.ride.board,
+                          estimated_minutes: walkMinutes,
+                          distance_meters: Math.round(walk),
+                          depart_time: isoAt(date, arriveAtChange),
+                          arrive_time: isoAt(date, leaveChange),
+                        },
+                      });
+                    }
+                    legs.push(secondLeg);
+                    return option({
+                      date,
+                      legs,
+                      departure,
+                      arrival,
+                      fares,
+                      rides: 2,
+                    });
+                  },
+                });
               }
             }
           }
@@ -412,7 +459,7 @@ export const planJourney = (
     }
   }
 
-  if (options.length === 0 && depth < 2) {
+  if (candidates.length === 0 && depth < 2) {
     for (const destination of toCandidates) {
       if (destination === toIndex) continue;
       const retry = planJourney(
@@ -441,27 +488,76 @@ export const planJourney = (
     }
   }
 
-  const unique = new Map<string, PlannedOption>();
-  for (const candidate of options) {
-    const key = `${candidate.departure_time}|${candidate.arrival_time}|${candidate.legs
-      .flatMap((leg) => (isRideLeg(leg) ? [leg.ride.route.code] : []))
-      .join("+")}`;
-    if (!unique.has(key)) unique.set(key, candidate);
-  }
-  const sorted = [...unique.values()]
-    .sort((a, b) => {
-      const arrival = Date.parse(a.arrival_time) - Date.parse(b.arrival_time);
-      if (arrival !== 0) return arrival;
-      return (a.total_fare.full_amount ?? 0) - (b.total_fare.full_amount ?? 0);
-    })
-    .slice(0, MAX_OPTIONS);
-
+  const selected = selectCandidates(
+    candidates,
+    input.search ?? { kind: "earliest" },
+  );
+  const build = (chosen: ReadonlyArray<Planned>) =>
+    chosen.flatMap((candidate) => candidate.build() ?? []);
   return {
     from_stop: topStop(network, fromIndex),
     to_stop: topStop(network, toIndex),
     date,
     queried_at: new Date(now).toISOString(),
     is_now: date === today,
-    options: sorted,
+    options: build(selected.options),
+    fallbacks: build(selected.fallbacks),
+    coverage: {
+      complete: selected.complete,
+      missing_routes: [...(input.missingRoutes ?? [])],
+    },
+  };
+};
+
+export const planDepartures = (input: {
+  readonly network: PublicNetwork;
+  readonly timetables: ReadonlyMap<string, Timetable>;
+  readonly stopIds: ReadonlyArray<string>;
+  readonly date: string;
+  readonly now: number;
+  readonly missingRoutes: ReadonlyArray<string>;
+}): S.StopDepartures => {
+  const { network, date, now } = input;
+  const earliest = date === colomboDay(now) ? colomboMinutes(now) : 0;
+  const departures = runsFor(network, input.timetables).flatMap((run) =>
+    run.direction.stops.flatMap((index, position) => {
+      const stop = network.stops[index];
+      const ends = position === run.direction.stops.length - 1;
+      if (ends || !stop || !input.stopIds.includes(stop.id)) return [];
+      return run.trips.flatMap((trip) => {
+        const time = trip.times[position];
+        if (!time || minutesOf(time) < earliest) return [];
+        const plate = trip.bus?.plate?.trim();
+        return [
+          {
+            stop_id: stop.id,
+            stop_position: position,
+            route_code: run.routeCode,
+            direction_id: run.direction.id,
+            end_location: run.direction.end,
+            slot_id: trip.slot_id,
+            scheduled_time: isoAt(date, minutesOf(time)),
+            ...(plate
+              ? {
+                  bus: {
+                    ...(trip.bus?.id ? { id: trip.bus.id } : {}),
+                    registration_number: plate,
+                  },
+                }
+              : {}),
+          },
+        ];
+      });
+    }),
+  );
+  return {
+    date,
+    queried_at: new Date(now).toISOString(),
+    missing_routes: [...input.missingRoutes],
+    departures: departures
+      .sort(
+        (a, b) => Date.parse(a.scheduled_time) - Date.parse(b.scheduled_time),
+      )
+      .slice(0, MAX_DEPARTURES),
   };
 };

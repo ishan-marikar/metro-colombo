@@ -52,6 +52,7 @@ export const harness = async (
     places: unused,
     occasions: unused,
     journey: () => unused,
+    departures: () => unused,
     ...options.upstream,
   };
   const client = FleetClient.of({

@@ -91,6 +91,36 @@ export const JourneyPlan = Schema.Struct({
   queried_at: Schema.String,
   is_now: Schema.Boolean,
   options: Schema.Array(OpenRecord),
+  fallbacks: Schema.optional(Schema.Array(OpenRecord)),
+  coverage: Schema.optional(
+    Schema.Struct({
+      complete: Schema.Boolean,
+      missing_routes: Schema.Array(Schema.String),
+    }),
+  ),
+});
+
+export const StopDeparture = Schema.Struct({
+  stop_id: Schema.String,
+  stop_position: Schema.Number,
+  route_code: Schema.String,
+  direction_id: Schema.String,
+  end_location: Schema.String,
+  slot_id: Schema.String,
+  scheduled_time: Schema.String,
+  bus: Schema.optional(
+    Schema.Struct({
+      id: Schema.optional(Schema.String),
+      registration_number: Schema.String,
+    }),
+  ),
+});
+
+export const StopDepartures = Schema.Struct({
+  date: Schema.String,
+  queried_at: Schema.String,
+  missing_routes: Schema.Array(Schema.String),
+  departures: Schema.Array(StopDeparture),
 });
 
 export type Direction = Schema.Schema.Type<typeof Direction>;
@@ -101,3 +131,4 @@ export type Place = Schema.Schema.Type<typeof Place>;
 export type LiveBus = Schema.Schema.Type<typeof LiveBus>;
 export type LiveFeed = Schema.Schema.Type<typeof LiveFeed>;
 export type JourneyPlan = Schema.Schema.Type<typeof JourneyPlan>;
+export type StopDepartures = Schema.Schema.Type<typeof StopDepartures>;

@@ -7,6 +7,7 @@ export * from "./reference.js";
 export * from "./http-json.js";
 export * from "./proxy.js";
 export * from "./public-network.js";
+export * from "./journey-selection.js";
 export * from "./public-journey.js";
 export * from "./public-reference.js";
 export * from "./fleet-wire.js";

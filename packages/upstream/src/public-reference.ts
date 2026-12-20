@@ -8,7 +8,11 @@ import {
   relayRequestHeaders,
 } from "./config.js";
 import { decodeWith, fetchJson, fetchText } from "./http-json.js";
-import { ReferenceUpstream, UpstreamError } from "./reference.js";
+import {
+  type JourneySearch,
+  ReferenceUpstream,
+  UpstreamError,
+} from "./reference.js";
 import {
   directionById,
   fetchPublicNetwork,
@@ -19,6 +23,8 @@ import {
   type PublicNetwork,
 } from "./public-network.js";
 import {
+  minutesOf,
+  planDepartures,
   planJourney,
   TimetableResponse,
   type Timetable,
@@ -48,7 +54,8 @@ export const PublicReference = Layer.effect(
       { readonly at: number; readonly value: TimetableData }
     >();
     let network:
-      { readonly at: number; readonly value: PublicNetwork } | undefined;
+      | { readonly at: number; readonly value: PublicNetwork }
+      | undefined;
 
     const loadNetwork = Effect.suspend(() => {
       const now = clock.currentTimeMillisUnsafe();
@@ -103,39 +110,95 @@ export const PublicReference = Layer.effect(
       return toOccasions(events, Math.min(...years), Math.max(...years) + 1);
     });
 
-    const journey = (fromStopId: string, toStopId: string, date: string) =>
-      Effect.gen(function* () {
-        const current = yield* loadNetwork;
-        const codes = [...new Set(current.routes.map((route) => route.code))];
-        const loaded = yield* Effect.forEach(
-          codes,
-          (code) =>
-            loadTimetable(code, date).pipe(
-              Effect.map((value) => [code, value] as const),
-              Effect.catch((error) =>
-                Effect.as(
-                  Effect.logWarning(
-                    "timetable unavailable",
-                    code,
-                    error.message,
-                  ),
-                  undefined,
-                ),
+    const loadTimetables = (codes: ReadonlyArray<string>, date: string) =>
+      Effect.forEach(
+        codes,
+        (code) =>
+          loadTimetable(code, date).pipe(
+            Effect.map((value) => ({ code, value })),
+            Effect.catch((error) =>
+              Effect.as(
+                Effect.logWarning("timetable unavailable", code, error.message),
+                { code, value: undefined },
               ),
             ),
-          { concurrency: 4 },
+          ),
+        { concurrency: 4 },
+      ).pipe(
+        Effect.map((loaded) => ({
+          byDirection: new Map<string, Timetable>(
+            loaded.flatMap(({ value }) =>
+              (value?.directions ?? []).map(
+                (direction) => [direction.direction_id, direction] as const,
+              ),
+            ),
+          ),
+          missingRoutes: loaded.flatMap(({ code, value }) =>
+            value ? [] : [code],
+          ),
+        })),
+      );
+
+    const journey = (
+      fromStopId: string,
+      toStopId: string,
+      date: string,
+      search?: JourneySearch,
+    ) =>
+      Effect.gen(function* () {
+        const current = yield* loadNetwork;
+        const { byDirection, missingRoutes } = yield* loadTimetables(
+          [...new Set(current.routes.map((route) => route.code))],
+          date,
         );
-        const byDirection = new Map<string, Timetable>();
-        for (const entry of loaded) {
-          if (!entry) continue;
-          for (const direction of entry[1].directions)
-            byDirection.set(direction.direction_id, direction);
-        }
         return planJourney({
           network: current,
           timetables: byDirection,
+          missingRoutes,
           fromStopId,
           toStopId,
+          date,
+          now: clock.currentTimeMillisUnsafe(),
+          ...(search
+            ? {
+                search:
+                  search.kind === "arriveBy"
+                    ? {
+                        kind: "arriveBy" as const,
+                        deadline: minutesOf(search.time),
+                      }
+                    : search,
+              }
+            : {}),
+        });
+      });
+
+    const departures = (stopIds: ReadonlyArray<string>, date: string) =>
+      Effect.gen(function* () {
+        const current = yield* loadNetwork;
+        const wanted = new Set(
+          current.stops.flatMap((stop, index) =>
+            stopIds.includes(stop.id) ? [index] : [],
+          ),
+        );
+        const codes = current.directions.flatMap((direction) =>
+          direction.stops.some((index) => wanted.has(index))
+            ? [direction.route_code]
+            : [],
+        );
+        const { byDirection, missingRoutes } = yield* loadTimetables(
+          [...new Set(codes)],
+          date,
+        );
+        if (codes.length > 0 && byDirection.size === 0 && missingRoutes.length)
+          return yield* new UpstreamError({
+            message: "no timetable for any route at this stop",
+          });
+        return planDepartures({
+          network: current,
+          timetables: byDirection,
+          missingRoutes,
+          stopIds,
           date,
           now: clock.currentTimeMillisUnsafe(),
         });
@@ -170,8 +233,8 @@ export const PublicReference = Layer.effect(
         }),
       places: Effect.map(loadNetwork, publicPlaces),
       occasions,
-      journey: (fromStopId, toStopId, date) =>
-        journey(fromStopId, toStopId, date),
+      journey,
+      departures,
     });
   }),
 );

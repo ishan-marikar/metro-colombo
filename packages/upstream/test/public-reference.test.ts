@@ -224,3 +224,78 @@ test("an unpriced stop pair leaves the fare incomplete and the rest readable", a
   assert.equal(plan.options.length, 1);
   assert.equal(plan.options[0]?.total_fare.complete, false);
 });
+
+const trip = (slot: string, times: string[]) => ({
+  slot_id: slot,
+  schedule_code: "R1",
+  slot_number: 1,
+  times,
+  bus: null,
+});
+const timetableOf = (trips: ReturnType<typeof trip>[]) => ({
+  [TIMETABLE]: {
+    status: 200,
+    json: {
+      data: { date: "2026-12-10", directions: [{ direction_id: "d1", trips }] },
+    },
+  },
+});
+const TIMETABLE =
+  "https://metrobusapiprod.eimsky.com/fare-service/api/v1/public/timetable";
+
+test("a search by arrival time or for the last bus reads past the first eight journeys", async () => {
+  const trips = Array.from({ length: 14 }, (_, index) => {
+    const hour = String(6 + index).padStart(2, "0");
+    return trip(`t${index}`, [`${hour}:00`, `${hour}:10`, `${hour}:20`]);
+  });
+  const { run } = setup(timetableOf(trips));
+  const starts = (plan: { options: ReadonlyArray<Record<string, unknown>> }) =>
+    plan.options.map((option) => option.departure_time);
+  const byFive = await run((u) =>
+    u.journey("s0", "s2", "2026-12-10", { kind: "arriveBy", time: "17:20" }),
+  );
+  assert.equal(starts(byFive)[0], "2026-12-10T11:30:00.000Z");
+  assert.equal(byFive.coverage?.complete, false);
+  const last = await run((u) =>
+    u.journey("s0", "s2", "2026-12-10", { kind: "last" }),
+  );
+  assert.equal(starts(last)[0], "2026-12-10T13:30:00.000Z");
+  const plain = await run((u) => u.journey("s0", "s2", "2026-12-10"));
+  assert.equal(starts(plain)[0], "2026-12-10T00:30:00.000Z");
+  assert.equal(plain.fallbacks?.length, 1);
+});
+
+test("a trip past midnight arrives the next day", async () => {
+  const { run } = setup(
+    timetableOf([trip("night", ["23:50", "00:05", "00:15"])]),
+  );
+  const plan = await run((u) => u.journey("s0", "s2", "2026-12-10"));
+  assert.equal(plan.options[0]?.arrival_time, "2026-12-10T18:45:00.000Z");
+  assert.equal(plan.options[0]?.total_minutes, 25);
+});
+
+test("a route without a timetable is named in the plan", async () => {
+  const { run } = setup({ [TIMETABLE]: { status: 503 } });
+  const plan = await run((u) => u.journey("s0", "s2", "2026-12-10"));
+  assert.deepEqual(plan.options, []);
+  assert.deepEqual(plan.coverage?.missing_routes, ["R1"]);
+});
+
+test("a stop's departures leave out buses that end there and fail without any timetable", async () => {
+  const { run } = setup();
+  const board = await run((u) => u.departures(["s1", "s2"], "2026-12-10"));
+  assert.deepEqual(
+    board.departures.map((item) => [
+      item.stop_id,
+      item.scheduled_time,
+      item.end_location,
+      item.bus?.registration_number,
+    ]),
+    [["s1", "2026-12-10T02:40:00.000Z", "C", "WP-NE-1"]],
+  );
+  const down = setup({ [TIMETABLE]: { status: 503 } });
+  await assert.rejects(
+    down.run((u) => u.departures(["s1"], "2026-12-10")),
+    /no timetable/,
+  );
+});

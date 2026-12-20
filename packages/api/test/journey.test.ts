@@ -231,3 +231,50 @@ test("an upstream 400 with a message is never answered from a stale plan", async
     '{"error":"No journeys found"}',
   );
 });
+
+test("arrive_by and last reach the search, are kept apart, and a bad time is 400", async () => {
+  const searches: unknown[] = [];
+  const h = await harness(JourneyRoutes, {
+    upstream: {
+      journey: (_from, _to, _date, search) =>
+        Effect.sync(() => {
+          searches.push(search);
+          return PLAN;
+        }),
+    },
+  });
+  const base = q("KCR100", "KCR101", "2026-10-14");
+  for (const extra of ["", "&arrive_by=08:30", "&last=1", "&arrive_by=08:30"])
+    assert.equal((await h.get(base + extra)).status, 200);
+  assert.deepEqual(searches, [
+    undefined,
+    { kind: "arriveBy", time: "08:30" },
+    { kind: "last" },
+  ]);
+  await expectError(
+    await h.get(`${base}&arrive_by=8.30`),
+    400,
+    '{"error":"`arrive_by` must be HH:MM"}',
+  );
+});
+
+test("departures take several stops, in any order, as one board", async () => {
+  const calls: unknown[] = [];
+  const h = await harness(JourneyRoutes, {
+    upstream: {
+      departures: (stops, date) =>
+        Effect.sync(() => {
+          calls.push([stops, date]);
+          return { date, queried_at: "", missing_routes: [], departures: [] };
+        }),
+    },
+  });
+  assert.equal(
+    (await h.get("/api/departures?stops=KCR101,KCR100")).status,
+    200,
+  );
+  await h.get("/api/departures?stops=KCR100,KCR101");
+  assert.deepEqual(calls, [[["s1", "s2"], "2026-10-13"]]);
+  assert.equal((await h.get("/api/departures")).status, 400);
+  assert.equal((await h.get("/api/departures?stops=NOPE")).status, 400);
+});

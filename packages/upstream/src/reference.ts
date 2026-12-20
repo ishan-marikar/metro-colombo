@@ -7,6 +7,11 @@ export class UpstreamError extends Data.TaggedError("UpstreamError")<{
   readonly detail?: string;
 }> {}
 
+/** Colombo `HH:MM`, or the day's last journeys. */
+export type JourneySearch =
+  | { readonly kind: "arriveBy"; readonly time: string }
+  | { readonly kind: "last" };
+
 export type ReferenceUpstreamShape = {
   readonly routes: Effect.Effect<ReadonlyArray<S.Route>, UpstreamError>;
   readonly stops: (
@@ -23,7 +28,12 @@ export type ReferenceUpstreamShape = {
     fromStopId: string,
     toStopId: string,
     date: string,
+    search?: JourneySearch,
   ) => Effect.Effect<S.JourneyPlan, UpstreamError>;
+  readonly departures: (
+    stopIds: ReadonlyArray<string>,
+    date: string,
+  ) => Effect.Effect<S.StopDepartures, UpstreamError>;
 };
 
 export class ReferenceUpstream extends Context.Service<

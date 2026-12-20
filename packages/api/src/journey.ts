@@ -9,7 +9,11 @@ import {
   ReferenceName,
   StopIdsFile,
 } from "@metro/core";
-import { ReferenceUpstream } from "@metro/upstream";
+import {
+  type JourneySearch,
+  ReferenceUpstream,
+  type UpstreamError,
+} from "@metro/upstream";
 import { type ReferenceMissing, ReferenceReader } from "./reader.js";
 import { BadRequest, CACHE, respond } from "./responses.js";
 
@@ -20,7 +24,17 @@ const JourneyQuery = Schema.Struct({
   from: Schema.NonEmptyString,
   to: Schema.NonEmptyString,
   date: Schema.optional(Schema.String),
+  arrive_by: Schema.optional(Schema.String),
+  last: Schema.optional(Schema.String),
 });
+
+const DeparturesQuery = Schema.Struct({
+  stops: Schema.NonEmptyString,
+  date: Schema.optional(Schema.String),
+});
+// A named stop has at most a few platforms.
+const MAX_BOARD_STOPS = 12;
+const CLOCK_TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export const JourneyRoutes = Layer.unwrap(
   Effect.gen(function* () {
@@ -45,6 +59,49 @@ export const JourneyRoutes = Layer.unwrap(
                 ),
           );
 
+    const kept = (at: string) =>
+      Effect.map(cache.get(at), (body) =>
+        Option.flatMap(body, (bytes) => parseJson(decoder.decode(bytes))),
+      );
+
+    const dateOf = (date: string | undefined) => {
+      const day = date ?? colomboDay(clock.currentTimeMillisUnsafe());
+      return isIsoDate(day)
+        ? Effect.succeed(day)
+        : Effect.fail(new BadRequest({ message: "`date` must be YYYY-MM-DD" }));
+    };
+
+    // Kept briefly, and a little longer to cover a failed search.
+    const cachedSearch = <A>(
+      key: string,
+      search: Effect.Effect<A, UpstreamError>,
+    ) =>
+      Effect.gen(function* () {
+        const staleKey = `${key}|stale`;
+        const cached = yield* kept(key);
+        if (Option.isSome(cached)) return cached.value;
+        const searched = yield* search.pipe(
+          Effect.map((plan) => ({ plan: plan as unknown, fresh: true })),
+          Effect.catchIf(
+            (error) => error.status === 400 && error.detail !== undefined,
+            (error) => Effect.fail(new BadRequest({ message: error.detail! })),
+          ),
+          Effect.catchTag("UpstreamError", (error) =>
+            Effect.flatMap(kept(staleKey), (stale) =>
+              Option.isSome(stale)
+                ? Effect.succeed({ plan: stale.value, fresh: false })
+                : Effect.fail(error),
+            ),
+          ),
+        );
+        if (searched.fresh) {
+          const body = utf8.encode(JSON.stringify(searched.plan));
+          yield* cache.put(key, body, JOURNEY_TTL_SECONDS);
+          yield* cache.put(staleKey, body, JOURNEY_STALE_TTL_SECONDS);
+        }
+        return searched.plan;
+      });
+
     const journey = Effect.gen(function* () {
       const query = yield* HttpServerRequest.schemaSearchParams(
         JourneyQuery,
@@ -56,47 +113,68 @@ export const JourneyRoutes = Layer.unwrap(
             }),
         ),
       );
-      const date = query.date ?? colomboDay(clock.currentTimeMillisUnsafe());
-      if (!isIsoDate(date))
-        return yield* new BadRequest({ message: "`date` must be YYYY-MM-DD" });
+      const date = yield* dateOf(query.date);
+      if (query.arrive_by !== undefined && !CLOCK_TIME.test(query.arrive_by))
+        return yield* new BadRequest({ message: "`arrive_by` must be HH:MM" });
+      const search: JourneySearch | undefined =
+        query.arrive_by !== undefined
+          ? { kind: "arriveBy", time: query.arrive_by }
+          : query.last === "1"
+            ? { kind: "last" }
+            : undefined;
       const ids = yield* Effect.cached(
         reader.typed(ReferenceName.stopIds, StopIdsFile),
       );
       const from = yield* resolve(query.from, ids);
       const to = yield* resolve(query.to, ids);
-      const key = `journey/${from}|${to}|${date}`;
-      const staleKey = `${key}|stale`;
-      const kept = (at: string) =>
-        Effect.map(cache.get(at), (body) =>
-          Option.flatMap(body, (bytes) => parseJson(decoder.decode(bytes))),
-        );
-      const cached = yield* kept(key);
-      if (Option.isSome(cached)) return cached.value;
-      const searched = yield* upstream.journey(from, to, date).pipe(
-        Effect.map((plan) => ({ plan, fresh: true })),
-        Effect.catchIf(
-          (error) => error.status === 400 && error.detail !== undefined,
-          (error) => Effect.fail(new BadRequest({ message: error.detail! })),
-        ),
-        Effect.catchTag("UpstreamError", (error) =>
-          Effect.flatMap(kept(staleKey), (stale) =>
-            Option.isSome(stale)
-              ? Effect.succeed({ plan: stale.value, fresh: false })
-              : Effect.fail(error),
-          ),
+      const mode =
+        search === undefined
+          ? ""
+          : search.kind === "arriveBy"
+            ? `|by-${search.time}`
+            : "|last";
+      return yield* cachedSearch(
+        `journey/${from}|${to}|${date}${mode}`,
+        upstream.journey(from, to, date, search),
+      );
+    });
+
+    const departures = Effect.gen(function* () {
+      const query = yield* HttpServerRequest.schemaSearchParams(
+        DeparturesQuery,
+      ).pipe(
+        Effect.mapError(
+          () =>
+            new BadRequest({
+              message:
+                "`stops` (comma-separated stop_code or stop uuid) is required",
+            }),
         ),
       );
-      if (searched.fresh) {
-        const body = utf8.encode(JSON.stringify(searched.plan));
-        yield* cache.put(key, body, JOURNEY_TTL_SECONDS);
-        yield* cache.put(staleKey, body, JOURNEY_STALE_TTL_SECONDS);
-      }
-      return searched.plan;
+      const date = yield* dateOf(query.date);
+      const refs = [...new Set(query.stops.split(",").filter(Boolean))];
+      if (refs.length === 0 || refs.length > MAX_BOARD_STOPS)
+        return yield* new BadRequest({
+          message: `\`stops\` takes 1 to ${MAX_BOARD_STOPS} stops`,
+        });
+      const ids = yield* Effect.cached(
+        reader.typed(ReferenceName.stopIds, StopIdsFile),
+      );
+      const stops = (yield* Effect.forEach(refs, (ref) =>
+        resolve(ref, ids),
+      )).sort();
+      return yield* cachedSearch(
+        `departures/${stops.join(",")}|${date}`,
+        upstream.departures(stops, date),
+      );
     });
 
     // The default date is today, and today's plans carry live estimates, so browsers don't keep them.
     return HttpRouter.addAll(
-      [HttpRouter.route("GET", "/journey", respond(journey, CACHE.none))],
+      [
+        HttpRouter.route("GET", "/journey", respond(journey, CACHE.none)),
+        HttpRouter.route("GET", "/departures", respond(departures, CACHE.none)),
+      ],
       { prefix: "/api" },
     );
   }),

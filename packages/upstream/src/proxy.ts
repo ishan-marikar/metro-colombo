@@ -47,10 +47,20 @@ export const ProxyUpstream = Layer.effect(
         Effect.flatMap(checkedAs(OccasionsBody)),
         Effect.map((body) => body.occasions),
       ),
-      journey: (from, to, date) =>
-        get(`/api/journey?${new URLSearchParams({ from, to, date })}`).pipe(
-          Effect.flatMap(checkedAs(S.JourneyPlan)),
-        ),
+      journey: (from, to, date, search) =>
+        get(
+          `/api/journey?${new URLSearchParams({
+            from,
+            to,
+            date,
+            ...(search?.kind === "arriveBy" ? { arrive_by: search.time } : {}),
+            ...(search?.kind === "last" ? { last: "1" } : {}),
+          })}`,
+        ).pipe(Effect.flatMap(checkedAs(S.JourneyPlan))),
+      departures: (stopIds, date) =>
+        get(
+          `/api/departures?${new URLSearchParams({ stops: stopIds.join(","), date })}`,
+        ).pipe(Effect.flatMap(checkedAs(S.StopDepartures))),
     });
   }),
 );

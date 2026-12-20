@@ -157,6 +157,7 @@ const fakeUpstream = () => {
     places: answer("places", () => [PLACE]),
     occasions: answer("occasions", () => OCCASIONS),
     journey: () => Effect.die("journeys aren't published"),
+    departures: () => Effect.die("departures aren't published"),
   };
   return Object.assign(fake, { upstream });
 };
