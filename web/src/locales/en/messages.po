@@ -50,8 +50,8 @@ msgstr "{0, plural, one {# place. Choose it, or keep typing.} other {# places. C
 
 #. placeholder {0}: today.rides
 #: src/components/UsualRideNote.tsx:80
-msgid "{0, plural, one {# ride, finished {ago} ago.} other {# rides, the last finished {ago} ago.}}"
-msgstr "{0, plural, one {# ride, finished {ago} ago.} other {# rides, the last finished {ago} ago.}}"
+msgid "{0, plural, one {# ride} other {# rides}}, the last finished {ago} ago."
+msgstr "{0, plural, one {# ride} other {# rides}}, the last finished {ago} ago."
 
 #. placeholder {0}: approach.stopsAway
 #: src/components/DepartureBoard.tsx:43
@@ -92,7 +92,7 @@ msgstr "{count, plural, one {# stop} other {# stops}}"
 msgid "{current} of {total} places taken"
 msgstr "{current} of {total} places taken"
 
-#: src/components/UsualRideNote.tsx:98
+#: src/components/UsualRideNote.tsx:93
 msgid "{daysCounted}, leaving between {start} and {end}, {since} to {through}."
 msgstr "{daysCounted}, leaving between {start} and {end}, {since} to {through}."
 
@@ -149,11 +149,11 @@ msgstr "{plate} is at {board}"
 msgid "{plate} is on its way to {board}"
 msgstr "{plate} is on its way to {board}"
 
-#: src/components/UsualRideNote.tsx:95
+#: src/components/UsualRideNote.tsx:90
 msgid "{rides} rides on {dates} days, worked out from bus positions."
 msgstr "{rides} rides on {dates} days, worked out from bus positions."
 
-#: src/components/UsualRideNote.tsx:100
+#: src/components/UsualRideNote.tsx:95
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "{steady} of {rides} were within 10 min of the usual time."
 
@@ -188,7 +188,7 @@ msgstr "<0>Get off at</0> {alightName}"
 msgid "<0>Get on at</0> {boardName}"
 msgstr "<0>Get on at</0> {boardName}"
 
-#: src/components/UsualRideNote.tsx:103
+#: src/components/UsualRideNote.tsx:98
 msgid "A bus came about every {gap}. One wait in ten was over {longGap}."
 msgstr "A bus came about every {gap}. One wait in ten was over {longGap}."
 
@@ -1451,7 +1451,7 @@ msgstr "This is a demo, not live buses"
 msgid "This is its next stop"
 msgstr "This is its next stop"
 
-#: src/components/UsualRideNote.tsx:106
+#: src/components/UsualRideNote.tsx:101
 msgid "This is time on the bus only, without waiting or walking."
 msgstr "This is time on the bus only, without waiting or walking."
 
@@ -1647,7 +1647,7 @@ msgstr "What we collect"
 msgid "Where is {slotName}?"
 msgstr "Where is {slotName}?"
 
-#: src/components/UsualRideNote.tsx:91
+#: src/components/UsualRideNote.tsx:86
 msgid "Where this comes from"
 msgstr "Where this comes from"
 

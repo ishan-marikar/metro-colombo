@@ -46,17 +46,17 @@ msgstr "{0, plural, one {# Option} other {# Optionen}}"
 #. placeholder {0}: choices.length
 #: src/components/StopPicker.tsx:300
 msgid "{0, plural, one {# place. Choose it, or keep typing.} other {# places. Choose one, or keep typing.}}"
-msgstr ""
+msgstr "{0, plural, one {# Ort. Wähle ihn aus oder tippe weiter.} other {# Orte. Wähle einen aus oder tippe weiter.}}"
 
 #. placeholder {0}: today.rides
 #: src/components/UsualRideNote.tsx:80
-msgid "{0, plural, one {# ride, finished {ago} ago.} other {# rides, the last finished {ago} ago.}}"
-msgstr ""
+msgid "{0, plural, one {# ride} other {# rides}}, the last finished {ago} ago."
+msgstr "{0, plural, one {# Fahrt} other {# Fahrten}}, die letzte vor {ago} beendet."
 
 #. placeholder {0}: approach.stopsAway
 #: src/components/DepartureBoard.tsx:43
 msgid "{0, plural, one {# stop away} other {# stops away}}"
-msgstr ""
+msgstr "{0, plural, one {noch # Haltestelle} other {noch # Haltestellen}}"
 
 #. placeholder {0}: value.minutes
 #: src/i18n.ts:113
@@ -78,11 +78,11 @@ msgstr "{away, plural, one {# Haltestelle entfernt} other {# Haltestellen entfer
 
 #: src/components/JourneyResults.tsx:229
 msgid "{between} between buses, with {margin} to board"
-msgstr ""
+msgstr "{between} zwischen den Bussen, {margin} Puffer zum Einsteigen"
 
 #: src/components/JourneyResults.tsx:228
 msgid "{between} between buses, with {walking} to walk and {margin} to board"
-msgstr ""
+msgstr "{between} zwischen den Bussen, davon {walking} Fußweg und {margin} Puffer zum Einsteigen"
 
 #: src/components/RoutesPanel.tsx:75
 msgid "{count, plural, one {# stop} other {# stops}}"
@@ -92,9 +92,9 @@ msgstr "{count, plural, one {# Haltestelle} other {# Haltestellen}}"
 msgid "{current} of {total} places taken"
 msgstr "{current} von {total} Plätzen belegt"
 
-#: src/components/UsualRideNote.tsx:98
+#: src/components/UsualRideNote.tsx:93
 msgid "{daysCounted}, leaving between {start} and {end}, {since} to {through}."
-msgstr ""
+msgstr "{daysCounted}, Abfahrt zwischen {start} und {end}, {since} bis {through}."
 
 #: src/components/StopPicker.tsx:72
 msgid "{distance} walk"
@@ -102,7 +102,7 @@ msgstr "{distance} zu Fuß"
 
 #: src/components/UsualRideNote.tsx:52
 msgid "{from} to {to} usually takes {typical}"
-msgstr ""
+msgstr "{from} bis {to} dauert meist {typical}"
 
 #. Clock time; period is AM or PM
 #: src/i18n.ts:79
@@ -135,11 +135,11 @@ msgstr "{minutes} Min."
 
 #: src/components/SpotStop.tsx:54
 msgid "{name} · {walk} walk"
-msgstr ""
+msgstr "{name} · {walk} zu Fuß"
 
 #: src/components/SpotStop.tsx:55
 msgid "{name} · nearby, {distance} in a straight line"
-msgstr ""
+msgstr "{name} · in der Nähe, {distance} Luftlinie"
 
 #: src/components/TrackingPanel.tsx:201
 msgid "{plate} is at {board}"
@@ -149,13 +149,13 @@ msgstr "{plate} ist bei {board}"
 msgid "{plate} is on its way to {board}"
 msgstr "{plate} ist auf dem Weg zu {board}"
 
-#: src/components/UsualRideNote.tsx:95
+#: src/components/UsualRideNote.tsx:90
 msgid "{rides} rides on {dates} days, worked out from bus positions."
-msgstr ""
+msgstr "{rides} Fahrten an {dates} Tagen, aus Busstandorten berechnet."
 
-#: src/components/UsualRideNote.tsx:100
+#: src/components/UsualRideNote.tsx:95
 msgid "{steady} of {rides} were within 10 min of the usual time."
-msgstr ""
+msgstr "{steady} von {rides} lagen höchstens 10 Min. neben der üblichen Zeit."
 
 #: src/components/StopPicker.tsx:307
 msgid "{stopCount, plural, one {# stop. Tap one to select.} other {# stops. Tap one to select.}}"
@@ -173,7 +173,7 @@ msgstr "{toBoard, plural, one {# Haltestelle bis {0}} other {# Haltestellen bis 
 
 #: src/components/PlaceSheet.tsx:171
 msgid "{walk} walk"
-msgstr ""
+msgstr "{walk} zu Fuß"
 
 #. Short travel date, e.g. Sat, 10 Oct
 #: src/i18n.ts:67
@@ -188,9 +188,9 @@ msgstr "<0>Aussteigen:</0> {alightName}"
 msgid "<0>Get on at</0> {boardName}"
 msgstr "<0>Einsteigen:</0> {boardName}"
 
-#: src/components/UsualRideNote.tsx:103
+#: src/components/UsualRideNote.tsx:98
 msgid "A bus came about every {gap}. One wait in ten was over {longGap}."
-msgstr ""
+msgstr "Etwa alle {gap} kam ein Bus. Jede zehnte Wartezeit war länger als {longGap}."
 
 #: src/occasions/themes/greetings.ts:8
 msgid "A peaceful Poya day"
@@ -228,7 +228,7 @@ msgstr "Erlauben"
 
 #: src/components/DepartureBoard.tsx:135
 msgid "Also on the way, not in the timetable"
-msgstr ""
+msgstr "Auch unterwegs, aber nicht im Fahrplan"
 
 #: src/i18n.ts:78
 msgid "AM"
@@ -241,23 +241,23 @@ msgstr "Apr"
 
 #: src/components/TripForm.tsx:125
 msgid "Arrive by"
-msgstr ""
+msgstr "Ankunft bis"
 
 #: src/components/TripForm.tsx:158
 msgid "Arrive by (Sri Lanka time)"
-msgstr ""
+msgstr "Ankunft bis (Zeit in Sri Lanka)"
 
 #: src/App.tsx:883
 msgid "Arrive by {arrivalClock}"
-msgstr ""
+msgstr "Ankunft bis {arrivalClock}"
 
 #: src/components/JourneyResults.tsx:1081
 msgid "Arrive by {deadlineLabel}"
-msgstr ""
+msgstr "Ankunft bis {deadlineLabel}"
 
 #: src/components/JourneyResults.tsx:1115
 msgid "Arriving after {deadlineLabel}"
-msgstr ""
+msgstr "Ankunft nach {deadlineLabel}"
 
 #: src/components/JourneyResults.tsx:471
 msgid "Assigned bus"
@@ -286,7 +286,7 @@ msgstr "Zurück zum Fahrtformular"
 
 #: src/components/SpotStop.tsx:40
 msgid "Best of the closest stops"
-msgstr ""
+msgstr "Beste der nächsten Haltestellen"
 
 #: src/occasions/themes/greetings.ts:16
 msgid "Blessed Maha Shivaratri"
@@ -331,19 +331,19 @@ msgstr "Bushaltestelle"
 #: src/components/PlaceSheet.tsx:148
 #: src/components/SpotStop.tsx:32
 msgid "Bus stop for this place"
-msgstr ""
+msgstr "Bushaltestelle für diesen Ort"
 
 #: src/components/DepartureBoard.tsx:200
 msgid "Bus times aren’t available right now."
-msgstr ""
+msgstr "Abfahrtszeiten sind gerade nicht verfügbar."
 
 #: src/components/UsualRideNote.tsx:77
 msgid "Buses are quicker today: the latest rides took {tookToday}, {off} less than usual."
-msgstr ""
+msgstr "Heute geht es schneller: Die letzten Fahrten dauerten {tookToday}, {off} weniger als üblich."
 
 #: src/components/UsualRideNote.tsx:75
 msgid "Buses are slower today: the latest rides took {tookToday}, {off} more than usual."
-msgstr ""
+msgstr "Heute geht es langsamer: Die letzten Fahrten dauerten {tookToday}, {off} mehr als üblich."
 
 #: src/components/JourneyResults.tsx:1084
 msgid "Buses for your trip"
@@ -351,7 +351,7 @@ msgstr "Busse für deine Fahrt"
 
 #: src/components/SavedShortcuts.tsx:232
 msgid "Cancel"
-msgstr ""
+msgstr "Abbrechen"
 
 #: src/components/JourneyResults.tsx:256
 msgid "Change bus at {changeName}"
@@ -359,11 +359,11 @@ msgstr "Umsteigen bei {changeName}"
 
 #: src/App.tsx:756
 msgid "Change this place"
-msgstr ""
+msgstr "Diesen Ort ändern"
 
 #: src/components/SavedShortcuts.tsx:182
 msgid "Change where {name} is"
-msgstr ""
+msgstr "Standort von {name} ändern"
 
 #: src/components/JourneyResults.tsx:1009
 msgid "Check both stops and choose today or a later date."
@@ -371,7 +371,7 @@ msgstr "Prüfe beide Haltestellen und wähle heute oder ein späteres Datum."
 
 #: src/components/SavedShortcuts.tsx:89
 msgid "Check stop"
-msgstr ""
+msgstr "Haltestelle prüfen"
 
 #: src/components/TripForm.tsx:341
 msgid "Choose a different destination from your starting stop."
@@ -380,7 +380,7 @@ msgstr "Wähle ein anderes Ziel als deine Starthaltestelle."
 #: src/App.tsx:754
 #: src/components/StopPicker.tsx:461
 msgid "Choose a point on the map"
-msgstr ""
+msgstr "Punkt auf der Karte wählen"
 
 #: src/components/TripForm.tsx:265
 msgid "Choose a start stop"
@@ -406,7 +406,7 @@ msgstr "{label} löschen"
 
 #: src/components/SavedShortcuts.tsx:251
 msgid "Clear saved places"
-msgstr ""
+msgstr "Gespeicherte Orte löschen"
 
 #: src/App.tsx:1342
 #: src/components/PlaceSheet.tsx:106
@@ -425,7 +425,7 @@ msgstr "Nächste Haltestelle: {nearestName} · {nearestDistance} Luftlinie. Prü
 #: src/components/JourneyResults.tsx:222
 #: src/components/JourneyResults.tsx:588
 msgid "Connection may be missed"
-msgstr ""
+msgstr "Anschluss vielleicht nicht erreichbar"
 
 #: src/components/JourneyResults.tsx:1020
 msgid "Could not load journeys"
@@ -446,11 +446,11 @@ msgstr "Dekoration"
 
 #: src/components/SavedShortcuts.tsx:226
 msgid "Delete"
-msgstr ""
+msgstr "Löschen"
 
 #: src/components/SavedShortcuts.tsx:189
 msgid "Delete {name}"
-msgstr ""
+msgstr "{name} löschen"
 
 #: src/components/MapView.tsx:1620
 msgid "Destination: {stopLabel}"
@@ -528,7 +528,7 @@ msgstr "Füllt sich"
 
 #: src/App.tsx:778
 msgid "Find a place"
-msgstr ""
+msgstr "Ort suchen"
 
 #: src/App.tsx:1003
 msgid "Find buses for the way back, from {end} to {start}"
@@ -580,7 +580,7 @@ msgstr "Auf der Karte folgen"
 
 #: src/components/DepartureBoard.tsx:70
 msgid "Follow this {route} bus on the map"
-msgstr ""
+msgstr "Diesem Bus der Linie {route} auf der Karte folgen"
 
 #: src/lib/followLabels.ts:8
 msgid "Following"
@@ -602,7 +602,7 @@ msgstr "Von"
 
 #: src/components/JourneyResults.tsx:284
 msgid "From {from}"
-msgstr ""
+msgstr "Ab {from}"
 
 #: src/components/JourneyResults.tsx:323
 msgid "From {fromName}"
@@ -707,7 +707,7 @@ msgstr "Haltestellen ausblenden"
 #: src/components/SavedShortcuts.tsx:39
 msgctxt "saved place"
 msgid "Home"
-msgstr ""
+msgstr "Zuhause"
 
 #: src/components/HowToUse.tsx:13
 msgid "How do I use this?"
@@ -723,15 +723,15 @@ msgstr "Es tut mir wirklich leid, und danke, dass ihr dabeibleibt. — Ishan"
 
 #: src/components/JourneyResults.tsx:659
 msgid "If you miss it: next at {leaves}, {wait} more to wait. It overtakes, so you arrive {gap} sooner."
-msgstr ""
+msgstr "Falls du ihn verpasst: nächster um {leaves}, {wait} länger warten. Er überholt, du kommst also {gap} früher an."
 
 #: src/components/JourneyResults.tsx:657
 msgid "If you miss it: next at {leaves}, {wait} more to wait. You arrive {gap} later."
-msgstr ""
+msgstr "Falls du ihn verpasst: nächster um {leaves}, {wait} länger warten. Du kommst {gap} später an."
 
 #: src/components/JourneyResults.tsx:660
 msgid "If you miss it: next at {leaves}, {wait} more to wait. You arrive at the same time."
-msgstr ""
+msgstr "Falls du ihn verpasst: nächster um {leaves}, {wait} länger warten. Du kommst zur gleichen Zeit an."
 
 #: src/components/ConsentPrompt.tsx:59
 msgid "It's handled by Google Analytics."
@@ -777,19 +777,19 @@ msgstr "Lanka Metro sendet diese Linienführung gerade nicht."
 #: src/App.tsx:885
 #: src/components/TripForm.tsx:126
 msgid "Last buses"
-msgstr ""
+msgstr "Letzte Busse"
 
 #: src/components/JourneyResults.tsx:1083
 msgid "Last buses of the day"
-msgstr ""
+msgstr "Letzte Busse des Tages"
 
 #: src/components/JourneyResults.tsx:1072
 msgid "Last option shown"
-msgstr ""
+msgstr "Letzte angezeigte Möglichkeit"
 
 #: src/components/JourneyResults.tsx:621
 msgid "Leave {fromName} by {leaveAt}"
-msgstr ""
+msgstr "{fromName} bis {leaveAt} verlassen"
 
 #: src/components/MapView.tsx:615
 msgid "Leave driver view"
@@ -797,7 +797,7 @@ msgstr "Fahreransicht verlassen"
 
 #: src/components/JourneyResults.tsx:1073
 msgid "Leaves latest"
-msgstr ""
+msgstr "Fährt am spätesten"
 
 #: src/i18n.ts:111
 msgid "Leaves now"
@@ -829,7 +829,7 @@ msgstr "Live-Bus; antippen zum Auswählen und Folgen"
 
 #: src/components/DepartureBoard.tsx:228
 msgid "Live buses aren’t showing right now, so a bus may be early or late."
-msgstr ""
+msgstr "Live-Busse werden gerade nicht angezeigt. Ein Bus kann also früher oder später kommen."
 
 #: src/components/JourneyResults.tsx:494
 msgid "Live departure estimate"
@@ -856,7 +856,7 @@ msgstr "Buslinien werden geladen…"
 
 #: src/components/DepartureBoard.tsx:196
 msgid "Loading bus times…"
-msgstr ""
+msgstr "Abfahrtszeiten werden geladen…"
 
 #: src/App.tsx:1230
 #: src/components/MapView.tsx:1665
@@ -885,7 +885,7 @@ msgstr "Standort nicht verfügbar"
 
 #: src/components/PlaceSheet.tsx:142
 msgid "Location was not available. You can still search or move the map."
-msgstr ""
+msgstr "Der Standort war nicht verfügbar. Du kannst trotzdem suchen oder die Karte verschieben."
 
 #: src/state/useTrip.ts:486
 msgid "Location was not available. You can still type your starting stop."
@@ -940,23 +940,23 @@ msgstr "Mo"
 
 #: src/components/UsualRideNote.tsx:68
 msgid "Most rides take between {quick} and {slow}."
-msgstr ""
+msgstr "Die meisten Fahrten dauern zwischen {quick} und {slow}."
 
 #: src/components/SavedShortcuts.tsx:172
 msgid "Move {name} down"
-msgstr ""
+msgstr "{name} nach unten"
 
 #: src/components/SavedShortcuts.tsx:164
 msgid "Move {name} up"
-msgstr ""
+msgstr "{name} nach oben"
 
 #: src/components/PlaceSheet.tsx:191
 msgid "Name (optional)"
-msgstr ""
+msgstr "Name (optional)"
 
 #: src/components/SavedShortcuts.tsx:152
 msgid "Name for {name}"
-msgstr ""
+msgstr "Name für {name}"
 
 #: src/components/RoutesPanel.tsx:338
 msgid "near {nearName}"
@@ -968,7 +968,7 @@ msgstr "In deiner Nähe"
 
 #: src/components/PlaceSheet.tsx:172
 msgid "nearby, {distance} in a straight line"
-msgstr ""
+msgstr "in der Nähe, {distance} Luftlinie"
 
 #: src/components/StopPicker.tsx:384
 msgid "Nearest stop: {stopLabel} · {walk}"
@@ -989,11 +989,11 @@ msgstr "Nächster Bus"
 
 #: src/components/TripForm.tsx:124
 msgid "Next buses"
-msgstr ""
+msgstr "Nächste Busse"
 
 #: src/components/DepartureBoard.tsx:193
 msgid "Next buses, scheduled times"
-msgstr ""
+msgstr "Nächste Busse, Zeiten laut Fahrplan"
 
 #: src/components/TrackingPanel.tsx:234
 msgid "Next stop: {alight}"
@@ -1013,7 +1013,7 @@ msgstr "Noch kein Bus zugewiesen, daher ist kein Live-Folgen möglich."
 
 #: src/components/JourneyResults.tsx:1102
 msgid "No bus we can still show gets there by {deadlineLabel}. These arrive soonest after."
-msgstr ""
+msgstr "Kein Bus, den wir noch zeigen können, ist bis {deadlineLabel} dort. Diese kommen danach am frühesten an."
 
 #: src/components/LiveBusNotice.tsx:58
 msgid "No buses reporting here right now."
@@ -1025,11 +1025,11 @@ msgstr "Keine passenden Haltestellen. Versuche einen anderen Haltestellennamen o
 
 #: src/components/PlaceSheet.tsx:187
 msgid "No Metro stop near this point. Move the map closer to a route."
-msgstr ""
+msgstr "Keine Metro-Haltestelle in der Nähe. Verschiebe die Karte näher an eine Linie."
 
 #: src/components/DepartureBoard.tsx:220
 msgid "No more buses in today’s timetable."
-msgstr ""
+msgstr "Heute fahren laut Fahrplan keine Busse mehr."
 
 #: src/components/JourneyResults.tsx:1051
 msgid "No more scheduled departures today"
@@ -1045,7 +1045,7 @@ msgstr "Nein, danke"
 
 #: src/components/DepartureBoard.tsx:219
 msgid "No times to show."
-msgstr ""
+msgstr "Keine Zeiten vorhanden."
 
 #: src/components/LiveBusNotice.tsx:48
 msgid "None heading this way right now · {elsewhere} on the other direction"
@@ -1083,7 +1083,7 @@ msgstr "Auf Karte"
 
 #: src/components/DepartureBoard.tsx:135
 msgid "On the way"
-msgstr ""
+msgstr "Unterwegs"
 
 #: src/components/TrackingPanel.tsx:225
 msgid "On your way to {alight}"
@@ -1125,15 +1125,15 @@ msgstr "Datum wählen"
 #: src/components/PlaceSheet.tsx:72
 #: src/components/SavedShortcuts.tsx:69
 msgid "Pinned place"
-msgstr ""
+msgstr "Markierter Ort"
 
 #: src/components/PlaceSheet.tsx:214
 msgid "Pins and names stay on this device."
-msgstr ""
+msgstr "Markierungen und Namen bleiben auf diesem Gerät."
 
 #: src/components/StopPicker.tsx:191
 msgid "Places · © OpenStreetMap contributors"
-msgstr ""
+msgstr "Orte · © OpenStreetMap-Mitwirkende"
 
 #: src/App.tsx:844
 msgid "Plan a trip"
@@ -1185,11 +1185,11 @@ msgstr "Feiertag: Busse fahren eventuell nach Feiertagsfahrplan."
 
 #: src/components/UsualRideNote.tsx:41
 msgid "Public holidays"
-msgstr ""
+msgstr "Feiertage"
 
 #: src/components/JourneyResults.tsx:628
 msgid "Reach {toName} at {reachAt}"
-msgstr ""
+msgstr "An {toName} um {reachAt}"
 
 #: src/App.tsx:468
 msgid "Recent"
@@ -1201,11 +1201,11 @@ msgstr "Letzte Fahrten"
 
 #: src/components/StarButton.tsx:19
 msgid "Remove {name} from starred places"
-msgstr ""
+msgstr "{name} aus den Favoriten entfernen"
 
 #: src/components/SavedShortcuts.tsx:209
 msgid "Remove from {slotName}"
-msgstr ""
+msgstr "Aus {slotName} entfernen"
 
 #: src/components/DemoBanner.tsx:47
 msgid "Replay of {shortDay}, not live"
@@ -1242,24 +1242,24 @@ msgstr "Sa"
 
 #: src/components/UsualRideNote.tsx:39
 msgid "Saturdays"
-msgstr ""
+msgstr "Samstage"
 
 #: src/App.tsx:762
 msgid "Save this place"
-msgstr ""
+msgstr "Diesen Ort speichern"
 
 #: src/components/PlaceSheet.tsx:209
 msgid "Save to starred places"
-msgstr ""
+msgstr "Zu den Favoriten hinzufügen"
 
 #: src/App.tsx:464
 #: src/components/SavedShortcuts.tsx:98
 msgid "Saved places"
-msgstr ""
+msgstr "Gespeicherte Orte"
 
 #: src/components/SavedShortcuts.tsx:242
 msgid "Saved places stay on this device. Clearing your browser’s storage removes them."
-msgstr ""
+msgstr "Gespeicherte Orte bleiben auf diesem Gerät. Wenn du den Browserspeicher leerst, sind sie weg."
 
 #: src/components/JourneyResults.tsx:758
 msgid "Scheduled"
@@ -1277,7 +1277,7 @@ msgstr "Planmäßige Abfahrt"
 
 #: src/components/PlaceSheet.tsx:120
 msgid "Search, or move the map until the pin is on the entrance."
-msgstr ""
+msgstr "Suche oder verschiebe die Karte, bis die Markierung auf dem Eingang sitzt."
 
 #: src/components/BusCard.tsx:268
 msgid "See all stops"
@@ -1302,7 +1302,7 @@ msgstr "Betriebsstatus"
 
 #: src/components/SavedShortcuts.tsx:123
 msgid "Set {name}"
-msgstr ""
+msgstr "{name} festlegen"
 
 #: src/components/JourneyResults.tsx:1133
 msgid "Show"
@@ -1314,7 +1314,7 @@ msgstr "3D-Karte anzeigen"
 
 #: src/components/DepartureBoard.tsx:129
 msgid "Show fewer"
-msgstr ""
+msgstr "Weniger anzeigen"
 
 #: src/components/MapView.tsx:619
 msgid "Show flat map"
@@ -1338,7 +1338,7 @@ msgstr "Diese Richtung anzeigen"
 
 #: src/components/JourneyResults.tsx:1184
 msgid "Show the last buses of the day"
-msgstr ""
+msgstr "Die letzten Busse des Tages anzeigen"
 
 #: src/components/JourneyResults.tsx:1057
 #: src/components/JourneyResults.tsx:1184
@@ -1347,7 +1347,7 @@ msgstr "Nächsten Tag anzeigen"
 
 #: src/components/DepartureBoard.tsx:129
 msgid "Show the rest of today"
-msgstr ""
+msgstr "Restlichen Tag anzeigen"
 
 #: src/components/JourneyResults.tsx:1057
 msgid "Show tomorrow’s buses"
@@ -1367,15 +1367,15 @@ msgstr "Entschuldigung, die Live-Busse sind gerade nicht verfügbar"
 
 #: src/components/StarButton.tsx:36
 msgid "Star"
-msgstr ""
+msgstr "Merken"
 
 #: src/components/StarButton.tsx:20
 msgid "Star {name}"
-msgstr ""
+msgstr "{name} merken"
 
 #: src/components/StarButton.tsx:36
 msgid "Starred"
-msgstr ""
+msgstr "Gemerkt"
 
 #: src/components/StopCard.tsx:71
 msgid "Start here"
@@ -1413,7 +1413,7 @@ msgstr "So"
 
 #: src/components/UsualRideNote.tsx:40
 msgid "Sundays"
-msgstr ""
+msgstr "Sonntage"
 
 #: src/components/TripForm.tsx:309
 msgid "Swap starting and destination stops"
@@ -1421,11 +1421,11 @@ msgstr "Start- und Zielhaltestelle tauschen"
 
 #: src/components/JourneyResults.tsx:664
 msgid "That’s {lateBy} past your arrival time."
-msgstr ""
+msgstr "Das ist {lateBy} nach deiner Ankunftszeit."
 
 #: src/components/JourneyResults.tsx:1092
 msgid "The latest buses on the timetable often don’t run. Take an earlier one if you can, and have another way home."
-msgstr ""
+msgstr "Die spätesten Busse im Fahrplan fahren oft nicht. Nimm wenn möglich einen früheren und plane einen anderen Heimweg ein."
 
 #: src/components/MapView.tsx:1678
 msgid "The map needs an internet connection and browser WebGL support. You can still choose stops and plan your journey."
@@ -1437,7 +1437,7 @@ msgstr "Die Haltestellen konnten nicht geladen werden."
 
 #: src/components/SavedShortcuts.tsx:217
 msgid "This also clears {used}."
-msgstr ""
+msgstr "Damit wird auch {used} gelöscht."
 
 #: src/components/DemoBanner.tsx:25
 msgid "This demo replays real bus movements recorded on {day}, matched to the current time of day and repeating every 24 hours. Bus positions, arrival times and crowding are from that day, not now, so please don't use them to catch a bus."
@@ -1449,11 +1449,11 @@ msgstr "Das ist eine Demo, keine Live-Busse"
 
 #: src/components/DepartureBoard.tsx:42
 msgid "This is its next stop"
-msgstr ""
+msgstr "Das ist seine nächste Haltestelle"
 
-#: src/components/UsualRideNote.tsx:106
+#: src/components/UsualRideNote.tsx:101
 msgid "This is time on the bus only, without waiting or walking."
-msgstr ""
+msgstr "Das ist nur die Zeit im Bus, ohne Warten und Fußweg."
 
 #: src/components/JourneyResults.tsx:1007
 msgid "This trip can’t be planned"
@@ -1467,7 +1467,7 @@ msgstr "Do"
 #: src/components/JourneyResults.tsx:223
 #: src/components/JourneyResults.tsx:589
 msgid "Tight connection"
-msgstr ""
+msgstr "Knapper Anschluss"
 
 #: src/components/JourneyResults.tsx:126
 #: src/components/TrackingPanel.tsx:251
@@ -1480,11 +1480,11 @@ msgstr "Alle Zeiten in Sri-Lanka-Zeit. Live-Schätzungen sind getrennt von planm
 
 #: src/components/DepartureBoard.tsx:224
 msgid "Times for {missing} are missing right now."
-msgstr ""
+msgstr "Zeiten für {missing} fehlen gerade."
 
 #: src/components/JourneyResults.tsx:287
 msgid "To {to}"
-msgstr ""
+msgstr "Nach {to}"
 
 #: src/components/JourneyResults.tsx:326
 msgid "To {toName}"
@@ -1496,7 +1496,7 @@ msgstr "Heute"
 
 #: src/components/UsualRideNote.tsx:78
 msgid "Today looks normal: the latest rides took {tookToday}."
-msgstr ""
+msgstr "Heute sieht es normal aus: Die letzten Fahrten dauerten {tookToday}."
 
 #: src/components/TripForm.tsx:56
 msgid "Tomorrow"
@@ -1517,7 +1517,7 @@ msgstr "Verfolgter Bus"
 #: src/components/JourneyResults.tsx:215
 #: src/components/JourneyResults.tsx:590
 msgid "Transfer time unknown"
-msgstr ""
+msgstr "Umsteigezeit unbekannt"
 
 #: src/components/MapView.tsx:491
 msgid "Transit map. Use arrow keys to move and plus or minus to zoom."
@@ -1575,7 +1575,7 @@ msgstr "Gib deine Starthaltestelle ein und wähle ein Ergebnis."
 
 #: src/components/PlaceSheet.tsx:138
 msgid "Use my location"
-msgstr ""
+msgstr "Meinen Standort verwenden"
 
 #: src/components/TripForm.tsx:325
 msgid "Use my location for the nearest stop"
@@ -1583,7 +1583,7 @@ msgstr "Meinen Standort für die nächste Haltestelle nutzen"
 
 #: src/App.tsx:762
 msgid "Use this place"
-msgstr ""
+msgstr "Diesen Ort verwenden"
 
 #: src/components/JourneyResults.tsx:258
 msgid "Wait about {waitLabel}"
@@ -1600,11 +1600,11 @@ msgstr "Zu Fuß"
 
 #: src/components/JourneyResults.tsx:620
 msgid "Walk from {fromName} not included"
-msgstr ""
+msgstr "Fußweg ab {fromName} nicht enthalten"
 
 #: src/components/JourneyResults.tsx:627
 msgid "Walk to {toName} not included"
-msgstr ""
+msgstr "Fußweg bis {toName} nicht enthalten"
 
 #: src/App.tsx:1088
 msgid "We can’t connect to Metro right now."
@@ -1620,15 +1620,15 @@ msgstr "Wir wissen nicht, wohin dieser Bus fährt"
 
 #: src/components/SpotStop.tsx:63
 msgid "We couldn’t confirm a walking path. Check the map before you set off."
-msgstr ""
+msgstr "Wir konnten keinen Fußweg bestätigen. Sieh auf die Karte, bevor du losgehst."
 
 #: src/components/JourneyResults.tsx:1097
 msgid "We couldn’t load the timetable for {missingRoutes}, so some journeys may be missing."
-msgstr ""
+msgstr "Der Fahrplan für {missingRoutes} konnte nicht geladen werden. Es können Verbindungen fehlen."
 
 #: src/components/JourneyResults.tsx:291
 msgid "We don’t know how long this walk takes."
-msgstr ""
+msgstr "Wir wissen nicht, wie lange dieser Fußweg dauert."
 
 #: src/i18n.ts:42
 msgctxt "weekday"
@@ -1637,7 +1637,7 @@ msgstr "Mi"
 
 #: src/components/UsualRideNote.tsx:38
 msgid "Weekdays"
-msgstr ""
+msgstr "Werktage"
 
 #: src/components/ConsentPrompt.tsx:44
 msgid "What we collect"
@@ -1645,11 +1645,11 @@ msgstr "Was wir erfassen"
 
 #: src/App.tsx:755
 msgid "Where is {slotName}?"
-msgstr ""
+msgstr "Wo ist {slotName}?"
 
-#: src/components/UsualRideNote.tsx:91
+#: src/components/UsualRideNote.tsx:86
 msgid "Where this comes from"
-msgstr ""
+msgstr "Woher das kommt"
 
 #: src/App.tsx:822
 #: src/components/TripForm.tsx:285
@@ -1663,7 +1663,7 @@ msgstr "Wohin möchtest du?"
 
 #: src/components/TripForm.tsx:131
 msgid "Which buses?"
-msgstr ""
+msgstr "Welche Busse?"
 
 #: src/components/ConsentPrompt.tsx:32
 msgid "With your OK, we count how the app is used, like which trips people search and which features they use, so we know what to improve next."
@@ -1672,7 +1672,7 @@ msgstr "Mit deinem Einverständnis zählen wir, wie die App genutzt wird, etwa w
 #: src/components/SavedShortcuts.tsx:40
 msgctxt "saved place"
 msgid "Work"
-msgstr ""
+msgstr "Arbeit"
 
 #: src/components/ConsentPrompt.tsx:70
 msgid "You can change this any time from “Privacy choices” at the bottom of the page."
@@ -1697,7 +1697,7 @@ msgstr "Dein Browser kann deinen Standort nicht finden. Bitte wähle eine Haltes
 
 #: src/components/SavedShortcuts.tsx:137
 msgid "Your browser won’t keep these. They last until you close this page."
-msgstr ""
+msgstr "Dein Browser speichert diese Orte nicht. Sie bleiben, bis du die Seite schließt."
 
 #: src/components/TrackingPanel.tsx:64
 #: src/components/TrackingPanel.tsx:176

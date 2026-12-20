@@ -77,12 +77,7 @@ export function UsualRideNote({
               ? t`Buses are quicker today: the latest rides took ${tookToday}, ${off} less than usual.`
               : t`Today looks normal: the latest rides took ${tookToday}.`}{" "}
           <span className="font-normal text-muted">
-            {t({
-              message: plural(today.rides, {
-                one: `# ride, finished ${ago} ago.`,
-                other: `# rides, the last finished ${ago} ago.`,
-              }),
-            })}
+            {t`${plural(today.rides, { one: "# ride", other: "# rides" })}, the last finished ${ago} ago.`}
           </span>
         </p>
       )}
