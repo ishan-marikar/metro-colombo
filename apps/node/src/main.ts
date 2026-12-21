@@ -55,6 +55,7 @@ const Client = Layer.effect(
     return FleetClient.of({
       status: fleet.status,
       live: fleet.live,
+      eta: fleet.eta,
       restart: Effect.succeed(false),
     });
   }),

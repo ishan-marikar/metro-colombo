@@ -21,6 +21,7 @@ const handlerWith = (env: Record<string, string>) => {
   const client = FleetClient.of({
     status: Effect.succeed(STATUS),
     live: Effect.die("not used by this test"),
+    eta: () => Effect.die("not used by this test"),
     restart: Effect.succeed(true),
   });
   const { handler } = HttpRouter.toWebHandler(

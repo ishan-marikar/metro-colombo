@@ -1,12 +1,14 @@
 import { Context, Effect, Layer, Option, Redacted } from "effect";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 import { FleetConfig } from "./config.js";
+import type { EtaForecast } from "./eta/index.js";
 import type { FleetStatus } from "./fleet.js";
 import type { LiveDocument } from "./snapshot.js";
 
 export type FleetClientShape = {
   readonly status: Effect.Effect<FleetStatus>;
   readonly live: Effect.Effect<LiveDocument>;
+  readonly eta: (busId: string) => Effect.Effect<EtaForecast | null>;
   readonly restart: Effect.Effect<boolean>;
 };
 

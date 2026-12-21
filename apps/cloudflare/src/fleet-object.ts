@@ -3,6 +3,7 @@ import { ConfigProvider, Effect, Layer, ManagedRuntime, Option } from "effect";
 import { FetchHttpClient } from "effect/http";
 import { ObjectStore, Scheduler, StateStore } from "@metro/core";
 import {
+  type EtaForecast,
   Fleet,
   type FleetShape,
   type FleetStatus,
@@ -141,6 +142,10 @@ export class FleetObject extends DurableObject<Env> {
 
   async live(): Promise<LiveDocument> {
     return this.use((fleet) => fleet.live);
+  }
+
+  async eta(busId: string): Promise<EtaForecast | null> {
+    return this.use((fleet) => fleet.eta(busId));
   }
 
   // A deploy doesn't replace a running instance, so this is how new code and settings take effect.

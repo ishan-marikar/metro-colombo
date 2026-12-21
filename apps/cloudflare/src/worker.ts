@@ -2,7 +2,12 @@ import { ConfigProvider, Effect, Layer } from "effect";
 import { FetchHttpClient, HttpRouter, HttpServerResponse } from "effect/http";
 import { SiteRoutes, UiIndex } from "@metro/api";
 import { EdgeCache, ObjectStore } from "@metro/core";
-import { FleetClient, type FleetStatus, type LiveDocument } from "@metro/fleet";
+import {
+  type EtaForecast,
+  FleetClient,
+  type FleetStatus,
+  type LiveDocument,
+} from "@metro/fleet";
 import { ReferenceUpstreamFromConfig } from "@metro/upstream";
 import type { Env } from "./env.js";
 import { FLEET_NAME, stringVars } from "./fleet-object.js";
@@ -21,6 +26,10 @@ const fleetClient = (env: Env) =>
     live: Effect.promise(
       async () => (await fleetStub(env).live()) as LiveDocument,
     ),
+    eta: (busId) =>
+      Effect.promise(
+        async () => (await fleetStub(env).eta(busId)) as EtaForecast | null,
+      ),
     restart: Effect.promise(
       async () => (await fleetStub(env).restart()) as boolean,
     ),

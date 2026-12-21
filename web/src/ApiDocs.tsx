@@ -316,6 +316,34 @@ curl '${api}/routes/CM01/stops?direction=DIRECTION_ID'`}</pre>
           </p>
         </Endpoint>
 
+        <Endpoint path="/api/eta">
+          <p>
+            When one live bus should reach each of its next stops, from a model
+            trained on the fleet archive. It learns from the usual time between
+            stops at that hour and from how this bus and the buses ahead of it
+            are running now.
+          </p>
+          <pre tabIndex={0}>{`curl '${api}/eta?bus=<id>'`}</pre>
+          <pre tabIndex={0}>{`{
+  "eta": {
+    "bus_id": "…",
+    "route_code": "CM01",
+    "direction_id": "…",
+    "from_order": 4,
+    "reached_at": 1797845100000,
+    "stops": [
+      { "stop_id": "…", "stop_order": 5, "early": 1797845160000, "expected": 1797845280000, "late": 1797845400000 }
+    ]
+  }
+}`}</pre>
+          <p>
+            Times are epoch milliseconds. <code>early</code> and{" "}
+            <code>late</code> bound about 80% of arrivals. <code>eta</code> is{" "}
+            <code>null</code> until the bus has reached a stop since its last
+            silence or turn.
+          </p>
+        </Endpoint>
+
         <Endpoint path="/api/live">
           <p>
             Live bus positions, polled from Metro's public fleet snapshot with a

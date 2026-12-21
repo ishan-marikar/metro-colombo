@@ -245,3 +245,44 @@ test("a Fleet that doesn't answer within a second leaves /api/live on the publis
   assert.equal(served.timestamp, T0 - 4_000);
   assert.equal(served.age_ms, 4_000 + LIVE_FLEET_TIMEOUT_MS);
 });
+
+test("/api/eta passes on the Fleet's estimate for one bus, or null", async () => {
+  const forecast = {
+    bus_id: "bus-1",
+    route_code: "CM06",
+    direction_id: "d1",
+    from_order: 2,
+    reached_at: T0 - 30_000,
+    stops: [
+      {
+        stop_id: "s3",
+        stop_order: 3,
+        early: T0 + 60_000,
+        expected: T0 + 90_000,
+        late: T0 + 150_000,
+      },
+    ],
+  };
+  const asked: string[] = [];
+  const h = await site(
+    {},
+    {
+      client: {
+        eta: (bus) =>
+          Effect.sync(() => {
+            asked.push(bus);
+            return bus === "bus-1" ? forecast : null;
+          }),
+      },
+    },
+  );
+  const found = await h.get("/api/eta?bus=bus-1");
+  assert.equal(found.status, 200);
+  assert.equal(found.headers.get("cache-control"), "no-store");
+  assert.deepEqual(JSON.parse(await body(found)), { eta: forecast });
+  assert.deepEqual(JSON.parse(await body(await h.get("/api/eta?bus=bus-2"))), {
+    eta: null,
+  });
+  assert.equal((await h.get("/api/eta")).status, 400);
+  assert.deepEqual(asked, ["bus-1", "bus-2"]);
+});

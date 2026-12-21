@@ -1,5 +1,5 @@
 import { Cause, Clock, Effect, Exit, Layer, Option, Schema } from "effect";
-import { HttpMiddleware, HttpRouter } from "effect/http";
+import { HttpMiddleware, HttpRouter, HttpServerRequest } from "effect/http";
 import {
   ReferenceName,
   ReferenceStatus,
@@ -9,12 +9,19 @@ import {
 } from "@metro/core";
 import { FleetClient, LIVE_JSON_KEY } from "@metro/fleet";
 import { ReferenceReader } from "./reader.js";
-import { json, noStore, unavailable } from "./responses.js";
+import {
+  BadRequest,
+  json,
+  noStore,
+  respond,
+  unavailable,
+} from "./responses.js";
 
 export const LIVE_TTL_SECONDS = 5;
 export const LIVE_FLEET_TIMEOUT_MS = 1_000;
 export const STATUS_TTL_SECONDS = 60;
 export const REACHABLE_WITHIN_MS = 2 * 3_600_000;
+const EtaQuery = Schema.Struct({ bus: Schema.NonEmptyString });
 
 // Health checks and live map polls would drown out everything else in traces and request logs.
 const untraced = <A, E, R>(handler: Effect.Effect<A, E, R>) =>
@@ -130,10 +137,27 @@ export const StatusRoutes = Layer.unwrap(
       ),
     );
 
+    // Model estimates for the bus's next stops; null when it hasn't reached a stop the model knows.
+    const eta = Effect.gen(function* () {
+      const { bus } = yield* HttpServerRequest.schemaSearchParams(
+        EtaQuery,
+      ).pipe(
+        Effect.mapError(() => new BadRequest({ message: "`bus` is required" })),
+      );
+      const forecast = yield* client
+        .eta(bus)
+        .pipe(
+          Effect.timeoutOption(LIVE_FLEET_TIMEOUT_MS),
+          Effect.provideService(Clock.Clock, clock),
+        );
+      return { eta: Option.getOrNull(forecast) };
+    });
+
     return HttpRouter.addAll(
       [
         HttpRouter.route("GET", "/health", untraced(health)),
         HttpRouter.route("GET", "/live", untraced(snapshot)),
+        HttpRouter.route("GET", "/eta", untraced(respond(eta))),
       ],
       { prefix: "/api" },
     );

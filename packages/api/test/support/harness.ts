@@ -59,6 +59,7 @@ export const harness = async (
   const client = FleetClient.of({
     status: unused,
     live: unused,
+    eta: () => unused,
     restart: unused,
     ...options.client,
   });

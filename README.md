@@ -258,6 +258,7 @@ Stop references accept a `stop_code` (e.g. `MMC-1`) or a stop UUID. Errors are
 | `/api/departures?stops=&date=` | 60 s → 10 min         | a day's scheduled departures from up to 12 comma-separated stops                |
 | `/api/trips?direction=&slot=`  | 60 s → 10 min         | one bus's trips today in one direction, with a time per stop; optional `date`   |
 | `/api/live`                    | live snapshot         | latest bus positions, and `age_ms` since the last update                        |
+| `/api/eta?bus=`                | live                  | the arrival-time model's estimate for one bus's next stops, or `null`           |
 | `/api/places`                  | 24 h → 7 d            | landmarks with their nearest stop (`stop_code`, `stop_id`) and walking distance |
 
 `/api/journey` takes one of two extra parameters. `arrive_by=HH:MM` (Colombo

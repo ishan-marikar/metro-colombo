@@ -3,6 +3,7 @@ import { type Fix, ObjectStore, Scheduler, toFix } from "@metro/core";
 import { LiveFeed, type RouteCode } from "@metro/upstream";
 import { AlertBook, isQuietHour } from "./alerts.js";
 import { FleetConfig } from "./config.js";
+import { ETA_MODEL, type EtaForecast, makeEtaTracker } from "./eta/index.js";
 import { makeLivePublisher } from "./publisher.js";
 import { makeRecorder } from "./recorder.js";
 import {
@@ -41,6 +42,7 @@ export type FleetShape = {
   readonly tick: Effect.Effect<void>;
   readonly status: Effect.Effect<FleetStatus>;
   readonly live: Effect.Effect<LiveDocument>;
+  readonly eta: (busId: string) => Effect.Effect<EtaForecast | null>;
   readonly shutdown: Effect.Effect<void>;
 };
 
@@ -56,6 +58,7 @@ const makeFleet = Effect.gen(function* () {
   const publisher = yield* makeLivePublisher(store);
 
   const fixes = new Map<string, Fix>();
+  const arrivals = makeEtaTracker(ETA_MODEL);
   let routes: ReadonlyArray<RouteCode> = [];
   let routesDueAt = 0;
   let running = false;
@@ -85,6 +88,7 @@ const makeFleet = Effect.gen(function* () {
         const fix = toFix(value, receivedAt);
         if (!fix) continue;
         fixes.set(fix.id, fix);
+        arrivals.observe(fix);
         recorder.record(fix);
       }
     },
@@ -149,6 +153,7 @@ const makeFleet = Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
     for (const [id, fix] of fixes)
       if (now - fix.receivedAt > FRESH_FIX_MS) fixes.delete(id);
+    arrivals.forget(now);
     yield* publisher.publish(snapshotInput(now));
   });
 
@@ -157,6 +162,11 @@ const makeFleet = Effect.gen(function* () {
       publisher.current(snapshotInput(clock.currentTimeMillisUnsafe())),
     ),
   );
+
+  const eta = (busId: string) =>
+    Effect.sync(() =>
+      arrivals.forecast(busId, clock.currentTimeMillisUnsafe()),
+    );
 
   const checkAlerts = Effect.gen(function* () {
     const now = yield* Clock.currentTimeMillis;
@@ -265,6 +275,7 @@ const makeFleet = Effect.gen(function* () {
     tick,
     status,
     live,
+    eta,
     shutdown,
   } satisfies FleetShape;
 });
