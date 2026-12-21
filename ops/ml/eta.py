@@ -1,7 +1,7 @@
 """Predicts when a bus will pass each of its next stops, and checks that against what buses did.
 
-Every time a bus passes a stop (see ops/archive/segments.py), one example is made for each of
-the next MAX_AHEAD stops it went on to pass on the same run. The baseline is the sum of the
+Every time a bus reaches a stop (see ops/archive/segments.py), one example is made for each of
+the next MAX_AHEAD stops it went on to reach on the same run. The baseline is the sum of the
 usual (median) segment times for that hour and kind of day, learned from the training days only.
 LightGBM learns a correction to the baseline from live signals: how this bus has been running
 against usual, and how other buses fared on the road ahead in the last few minutes.
@@ -33,10 +33,10 @@ NEAR_SEGMENTS = 5
 QUANTILES = (0.1, 0.5, 0.9)
 FEATURES = [
     "route", "direction", "from_order", "ahead", "hour", "days", "baseline_s", "straight_m",
-    "own_ratio", "own_runs", "route_ratio", "route_runs", "near_ratio", "near_runs", "load",
+    "own_ratio", "own_runs", "route_ratio", "route_runs", "near_ratio", "near_runs",
 ]
 CATEGORICAL = ["route", "direction", "days"]
-LIVE = ["own_ratio", "own_runs", "route_ratio", "route_runs", "near_ratio", "near_runs", "load"]
+LIVE = ["own_ratio", "own_runs", "route_ratio", "route_runs", "near_ratio", "near_runs"]
 FULL = {"learning_rate": 0.05, "num_leaves": 63, "rounds": 400}
 SMALL = {"learning_rate": 0.1, "num_leaves": 15, "rounds": 120}
 
@@ -50,7 +50,7 @@ def load(con, files):
     listed = ", ".join(segments.text(path) for path in files)
     con.execute(
         f"""CREATE OR REPLACE TABLE fixes AS
-            SELECT bus_id, direction_id, last_stop, passengers, capacity,
+            SELECT bus_id, direction_id, last_stop,
                    coalesce(reported_at, received_at) AS at_ms
             FROM read_parquet([{listed}], union_by_name = true)
             WHERE last_stop IS NOT NULL AND direction_id IS NOT NULL"""
@@ -204,16 +204,13 @@ def build_examples(con):
                AND h.from_order BETWEEN s.from_order AND s.from_order + {NEAR_SEGMENTS - 1}
                AND h.next_ms BETWEEN s.t0 - {RECENT_MS * 3 // 2} AND s.t0
               GROUP BY ALL
-            ), load AS (
-              SELECT DISTINCT s.bus_id, s.t0, f.passengers::DOUBLE / nullif(f.capacity, 0) AS load
-              FROM starts s ASOF JOIN fixes f ON f.bus_id = s.bus_id AND f.at_ms <= s.t0
             )
             SELECT s.bus_id, s.t0, own_ratio, coalesce(own_runs, 0) AS own_runs,
                    route_ratio, coalesce(route_runs, 0) AS route_runs,
-                   near_ratio, coalesce(near_runs, 0) AS near_runs, load
+                   near_ratio, coalesce(near_runs, 0) AS near_runs
             FROM starts s
             LEFT JOIN own USING (bus_id, t0) LEFT JOIN route USING (bus_id, t0)
-            LEFT JOIN near USING (bus_id, t0) LEFT JOIN load USING (bus_id, t0)"""
+            LEFT JOIN near USING (bus_id, t0)"""
     )
     return con.execute(
         """SELECT e.route_code AS route, e.direction_id AS direction, e.from_order, e.to_order, e.ahead,

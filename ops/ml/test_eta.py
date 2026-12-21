@@ -16,15 +16,15 @@ def trace(bus, direction, stops_and_steps, start=T0):
     fixes, at = [], start
     for stop, count in stops_and_steps:
         for _ in range(count):
-            fixes.append((bus, direction, stop, 20, 70, at))
+            fixes.append((bus, direction, stop, at))
             at += STEP
     return fixes
 
 
 def examples_for(fixes):
     con = duckdb.connect()
-    con.execute("CREATE TABLE fixes (bus_id VARCHAR, direction_id VARCHAR, last_stop INT, passengers INT, capacity INT, at_ms BIGINT)")
-    con.executemany("INSERT INTO fixes VALUES (?, ?, ?, ?, ?, ?)", fixes)
+    con.execute("CREATE TABLE fixes (bus_id VARCHAR, direction_id VARCHAR, last_stop INT, at_ms BIGINT)")
+    con.executemany("INSERT INTO fixes VALUES (?, ?, ?, ?)", fixes)
     con.execute(
         """CREATE TABLE stops AS
            SELECT 'CM01' AS route_code, d AS direction_id, n AS stop_order, d || n AS stop_id, 'C' || n AS stop_code,

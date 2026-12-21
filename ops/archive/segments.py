@@ -1,9 +1,9 @@
-"""Stop-to-stop travel times, from the stops the feed says each bus has passed.
+"""Stop-to-stop travel times, from the stops the feed says each bus has reached.
 
-Since 9 December 2026 every fix carries `last_stop`, how many stops of its direction the bus has
-passed, and `stop_id`, the stop it is heading for (stop_order = last_stop + 2). When `last_stop`
-goes up by one the bus has just passed a stop, so the time between two such moments on
-neighbouring stops is one segment's travel time, dwell at the first stop included.
+Since 9 December 2026 every fix carries `last_stop` and `stop_id`, the stop the bus is heading
+for (stop_order = last_stop + 2). `last_stop` goes up by one as the bus comes within about 90 m
+of the next stop, so the time between two such moments on neighbouring stops is one segment's
+travel time, measured zone to zone, with dwell at the first stop included.
 
 Run: python segments.py OUT_DIR [ROOT] [FIRST_DAY] [LAST_DAY]
 ROOT defaults to the public archive; days default to 2026-12-09 through yesterday in Colombo.
