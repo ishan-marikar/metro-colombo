@@ -3,6 +3,7 @@ import { test } from "vitest";
 import {
   arrivalMinutes,
   currentTrip,
+  modelBands,
   predictedArrivals,
   withModelArrivals,
 } from "../src/lib/arrivals";
@@ -172,4 +173,13 @@ test("the stop the bus is pulling into keeps its timetable estimate", () => {
     withModelArrivals(stops, eta("d1", ["b", "c"]), "d1", timetable),
     [at("08:01"), at("08:07"), at("08:07") + 1],
   );
+});
+
+test("the model's range sits on the stops it covers", () => {
+  assert.deepEqual(modelBands(stops, eta("d1", ["b"]), "d1"), [
+    null,
+    { early: at("08:05"), late: at("08:12") },
+    null,
+  ]);
+  assert.equal(modelBands(stops, eta("d2", ["b"]), "d1"), null);
 });

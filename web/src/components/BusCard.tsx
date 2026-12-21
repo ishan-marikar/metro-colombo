@@ -2,8 +2,9 @@ import { plural } from "@lingui/core/macro";
 import { Plural, useLingui } from "@lingui/react/macro";
 import { ArrowRight, BusFront, ChevronDown, Clock, X } from "lucide-react";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
-import { timeLabel, towards } from "../i18n";
+import { timeLabel, timeRangeLabel, towards } from "../i18n";
 import { track } from "../lib/analytics";
+import type { ArrivalBand } from "../lib/arrivals";
 import {
   journeyStrip,
   type BusJourney,
@@ -98,6 +99,7 @@ export function BusCard({
   }, [inline, onFloatingBottom]);
   const journey = result?.status === "ready" ? result.journey : null;
   const arrivals = result?.status === "ready" ? result.arrivals : null;
+  const bands = result?.status === "ready" ? result.bands : null;
   const board = journey?.board;
   const toBoard = journey?.stopsToBoard;
   const kmh = speedKmh(bus);
@@ -269,6 +271,7 @@ export function BusCard({
           <JourneyTimeline
             journey={journey}
             arrivals={arrivals}
+            bands={bands}
             language={language}
           />
           <Button
@@ -325,6 +328,7 @@ function useMarkLabels(): Record<NonNullable<JourneyStop["mark"]>, string> {
 }
 
 type Arrivals = readonly (number | null)[] | null | undefined;
+type Bands = readonly (ArrivalBand | null)[] | null | undefined;
 
 function ArrivalTime({
   at,
@@ -340,6 +344,16 @@ function ArrivalTime({
     <time dateTime={value} className={`tabular-nums ${className}`}>
       {timeLabel(i18n, value)}
     </time>
+  );
+}
+
+function ArrivalRange({ band }: { band: ArrivalBand | null | undefined }) {
+  const { i18n } = useLingui();
+  if (!band) return null;
+  return (
+    <span className="text-2xs whitespace-nowrap text-muted tabular-nums">
+      {timeRangeLabel(i18n, band.early, band.late)}
+    </span>
   );
 }
 
@@ -473,10 +487,12 @@ type TimelineRow =
 function JourneyTimeline({
   journey,
   arrivals,
+  bands,
   language,
 }: {
   journey: BusJourney;
   arrivals: Arrivals;
+  bands: Bands;
   language: Language;
 }) {
   const { t } = useLingui();
@@ -539,10 +555,13 @@ function JourneyTimeline({
             {mark && (
               <span className="shrink-0 text-xs font-semibold">{mark}</span>
             )}
-            <ArrivalTime
-              at={arrivals?.[stop.index]}
-              className={`shrink-0 text-sm ${mark || end ? "font-semibold" : "text-muted"}`}
-            />
+            <span className="flex shrink-0 flex-col items-end leading-tight">
+              <ArrivalTime
+                at={arrivals?.[stop.index]}
+                className={`text-sm ${mark || end ? "font-semibold" : "text-muted"}`}
+              />
+              <ArrivalRange band={passed ? null : bands?.[stop.index]} />
+            </span>
           </li>
         );
       })}

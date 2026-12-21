@@ -82,6 +82,19 @@ export function timeLabel(i18n: I18n, value: string): string {
   });
 }
 
+export function timeRangeLabel(
+  i18n: I18n,
+  early: number,
+  late: number,
+): string {
+  const start = timeLabel(i18n, new Date(early).toISOString());
+  const end = timeLabel(i18n, new Date(late).toISOString());
+  return t(i18n)({
+    message: `${start}–${end}`,
+    comment: "Range of two clock times a bus is likely to arrive between",
+  });
+}
+
 export type Countdown =
   | { kind: "now" }
   | { kind: "in"; minutes: number }

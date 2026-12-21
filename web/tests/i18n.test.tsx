@@ -10,6 +10,7 @@ import {
   i18n,
   preferredLanguage,
   timeLabel,
+  timeRangeLabel,
 } from "../src/i18n";
 import { LanguageProvider } from "../src/lib/language";
 import {
@@ -47,6 +48,15 @@ test("dates use catalog month and weekday names in every browser", () => {
   assert.equal(
     inLanguage("ta", () => dateLabel(i18n, "2026-10-10")),
     "சனி, 10 அக்.",
+  );
+});
+
+test("a range joins two Colombo clock times", () => {
+  const early = Date.parse("2026-10-09T09:35:00Z");
+  const late = Date.parse("2026-10-09T09:41:00Z");
+  assert.equal(
+    inLanguage("en", () => timeRangeLabel(i18n, early, late)),
+    "3:05 PM–3:11 PM",
   );
 });
 

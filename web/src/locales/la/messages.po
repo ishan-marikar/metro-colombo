@@ -33,7 +33,7 @@ msgstr "{0, plural, one {# profectio adhuc sine omnibo} other {# profectiones ad
 
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
-#: src/components/BusCard.tsx:410
+#: src/components/BusCard.tsx:424
 #: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, one {# statio amplius} other {# stationes amplius}}"
@@ -59,12 +59,12 @@ msgid "{0, plural, one {# stop away} other {# stops away}}"
 msgstr "{0, plural, one {# statione abest} other {# stationibus abest}}"
 
 #. placeholder {0}: value.minutes
-#: src/i18n.ts:113
+#: src/i18n.ts:126
 msgid "{0, plural, one {Leaves in # min} other {Leaves in # min}}"
 msgstr "{0, plural, one {Proficiscitur intra # min.} other {Proficiscitur intra # min.}}"
 
 #. placeholder {0}: value.minutes
-#: src/i18n.ts:120
+#: src/i18n.ts:133
 msgid "{0, plural, one {Left # min ago} other {Left # min ago}}"
 msgstr "{0, plural, one {Profectum est ante # min.} other {Profectum est ante # min.}}"
 
@@ -113,7 +113,7 @@ msgstr "{hour}:{minute} {period}"
 msgid "{km} km"
 msgstr "{km} km"
 
-#: src/components/BusCard.tsx:167
+#: src/components/BusCard.tsx:169
 msgid "{kmh} km/h"
 msgstr "{kmh} km/h"
 
@@ -153,6 +153,11 @@ msgstr "{plate} ad {board} iter facit"
 msgid "{rides} rides on {dates} days, worked out from bus positions."
 msgstr "{rides} itinera per {dates} dies, ex locis omnibuum computata."
 
+#. Range of two clock times a bus is likely to arrive between
+#: src/i18n.ts:92
+msgid "{start}–{end}"
+msgstr "{start}–{end}"
+
 #: src/components/UsualRideNote.tsx:92
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "{steady} ex {rides} intra 10 min. a tempore solito fuerunt."
@@ -167,7 +172,7 @@ msgstr "{stopCount, plural, one {# statio. Clavibus sagittarum elige, deinde Ent
 
 #. placeholder {0}: stopName(board.stop, language)
 #. placeholder {1}: stopName(board.stop, language)
-#: src/components/BusCard.tsx:261
+#: src/components/BusCard.tsx:263
 msgid "{toBoard, plural, one {# stop to {0}} other {# stops to {1}}}"
 msgstr "{toBoard, plural, one {# statio ad {0}} other {# stationes ad {1}}}"
 
@@ -226,7 +231,7 @@ msgstr "Omnes horae Taprobanae (Sri Lanka) sunt."
 msgid "Allow"
 msgstr "Permitte"
 
-#: src/components/DepartureBoard.tsx:135
+#: src/components/DepartureBoard.tsx:133
 msgid "Also on the way, not in the timetable"
 msgstr "Etiam in via, sed non in horario"
 
@@ -263,7 +268,7 @@ msgstr "Adventus post {deadlineLabel}"
 msgid "Assigned bus"
 msgstr "Omnibus assignatum"
 
-#: src/components/BusCard.tsx:164
+#: src/components/BusCard.tsx:166
 msgid "At stop"
 msgstr "In statione"
 
@@ -296,13 +301,13 @@ msgstr "Felix Maha Shivaratri"
 msgid "Blessed Milad-un-Nabi"
 msgstr "Felix Milad-un-Nabi"
 
-#: src/components/BusCard.tsx:407
-#: src/components/BusCard.tsx:503
+#: src/components/BusCard.tsx:421
+#: src/components/BusCard.tsx:519
 #: src/components/RoutesPanel.tsx:335
 msgid "Bus"
 msgstr "Omnibus"
 
-#: src/components/BusCard.tsx:536
+#: src/components/BusCard.tsx:552
 #: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "Omnibus adest"
@@ -333,7 +338,7 @@ msgstr "Statio omnibus"
 msgid "Bus stop for this place"
 msgstr "Statio huius loci"
 
-#: src/components/DepartureBoard.tsx:200
+#: src/components/DepartureBoard.tsx:198
 msgid "Bus times aren’t available right now."
 msgstr "Horae omnibuum nunc praesto non sunt."
 
@@ -551,7 +556,7 @@ msgstr "Ubi sum?"
 msgid "Finding scheduled journeys…"
 msgstr "Itinera statuta quaeruntur…"
 
-#: src/components/BusCard.tsx:210
+#: src/components/BusCard.tsx:212
 msgid "Finding this bus’s stops…"
 msgstr "Stationes huius omnibus quaeruntur…"
 
@@ -569,8 +574,8 @@ msgstr "Locus tuus quaeritur…"
 msgid "Finish with a ride"
 msgstr "Vectura perfice"
 
-#: src/components/BusCard.tsx:182
-#: src/components/DepartureBoard.tsx:73
+#: src/components/BusCard.tsx:184
+#: src/components/DepartureBoard.tsx:70
 #: src/components/RoutesPanel.tsx:341
 #: src/components/TrackingPanel.tsx:288
 msgid "Follow"
@@ -580,7 +585,7 @@ msgstr "Sequere"
 msgid "Follow on map"
 msgstr "In tabula sequere"
 
-#: src/components/DepartureBoard.tsx:70
+#: src/components/DepartureBoard.tsx:67
 msgid "Follow this {route} bus on the map"
 msgstr "Hunc omnibum {route} in tabula sequere"
 
@@ -627,7 +632,7 @@ msgstr "ab {startName}"
 msgid "Get off at the next stop"
 msgstr "Ad stationem proximam descende"
 
-#: src/components/BusCard.tsx:324
+#: src/components/BusCard.tsx:327
 #: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "Hic descende"
@@ -702,7 +707,7 @@ msgstr "Cela"
 msgid "Hide live buses"
 msgstr "Omnibus in vivo cela"
 
-#: src/components/BusCard.tsx:239
+#: src/components/BusCard.tsx:241
 msgid "Hide stops"
 msgstr "Stationes cela"
 
@@ -801,7 +806,7 @@ msgstr "Aurigae prospectum relinque"
 msgid "Leaves latest"
 msgstr "Serissime proficiscitur"
 
-#: src/i18n.ts:111
+#: src/i18n.ts:124
 msgid "Leaves now"
 msgstr "Nunc proficiscitur"
 
@@ -829,7 +834,7 @@ msgstr "Loca omnibus in vivo nunc desunt. Horaria tamen valent."
 msgid "Live bus; tap to select and follow"
 msgstr "Omnibus in vivo; tange ut eligas et sequaris"
 
-#: src/components/DepartureBoard.tsx:228
+#: src/components/DepartureBoard.tsx:226
 msgid "Live buses aren’t showing right now, so a bus may be early or late."
 msgstr "Omnibus vivi nunc non monstrantur, itaque omnibus maturius aut serius venire potest."
 
@@ -837,7 +842,7 @@ msgstr "Omnibus vivi nunc non monstrantur, itaque omnibus maturius aut serius ve
 msgid "Live departure estimate"
 msgstr "Profectio in vivo aestimata"
 
-#: src/components/BusCard.tsx:226
+#: src/components/BusCard.tsx:228
 #: src/components/JourneyResults.tsx:759
 #: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
@@ -857,7 +862,7 @@ msgstr "Stationes deficientes onera"
 msgid "Loading bus routes…"
 msgstr "Lineae omnibus onerantur…"
 
-#: src/components/DepartureBoard.tsx:196
+#: src/components/DepartureBoard.tsx:194
 msgid "Loading bus times…"
 msgstr "Horae omnibuum onerantur…"
 
@@ -874,7 +879,7 @@ msgstr "Stationes onerantur…"
 msgid "Loading the stops…"
 msgstr "Stationes onerantur…"
 
-#: src/components/BusCard.tsx:173
+#: src/components/BusCard.tsx:175
 msgid "Location may be out of date"
 msgstr "Locus fortasse obsoletus"
 
@@ -981,7 +986,7 @@ msgstr "Statio proxima: {stopLabel} · {walk}"
 msgid "Never your name, your location or anything you type."
 msgstr "Numquam nomen tuum, locum tuum, nec quidquam quod scribis."
 
-#: src/components/BusCard.tsx:531
+#: src/components/BusCard.tsx:547
 msgctxt "stop"
 msgid "Next"
 msgstr "Proxima"
@@ -995,7 +1000,7 @@ msgstr "Omnibus proximum"
 msgid "Next buses"
 msgstr "Proximi omnibus"
 
-#: src/components/DepartureBoard.tsx:193
+#: src/components/DepartureBoard.tsx:191
 msgid "Next buses, scheduled times"
 msgstr "Proximi omnibus, horae statutae"
 
@@ -1003,7 +1008,7 @@ msgstr "Proximi omnibus, horae statutae"
 msgid "Next stop: {alight}"
 msgstr "Statio proxima: {alight}"
 
-#: src/components/BusCard.tsx:304
+#: src/components/BusCard.tsx:307
 msgid "Next: {name}"
 msgstr "Proxima: {name}"
 
@@ -1031,7 +1036,7 @@ msgstr "Nullae stationes congruunt. Aliud nomen stationis aut locum tempta."
 msgid "No Metro stop near this point. Move the map closer to a route."
 msgstr "Nulla statio Metro prope hoc punctum est. Tabulam propius ad lineam move."
 
-#: src/components/DepartureBoard.tsx:220
+#: src/components/DepartureBoard.tsx:218
 msgid "No more buses in today’s timetable."
 msgstr "Nulli iam omnibus in horario hodierno sunt."
 
@@ -1047,7 +1052,7 @@ msgstr "Nulla itinera statuta inventa"
 msgid "No thanks"
 msgstr "Minime, gratias"
 
-#: src/components/DepartureBoard.tsx:219
+#: src/components/DepartureBoard.tsx:217
 msgid "No times to show."
 msgstr "Nullae horae monstrandae."
 
@@ -1085,7 +1090,7 @@ msgstr "In alio itinere · in tabula sequere"
 msgid "On map"
 msgstr "In tabula"
 
-#: src/components/DepartureBoard.tsx:135
+#: src/components/DepartureBoard.tsx:133
 msgid "On the way"
 msgstr "In via"
 
@@ -1279,7 +1284,7 @@ msgstr "Profectio statuta"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "Quaere, aut tabulam move donec nota in introitu sit."
 
-#: src/components/BusCard.tsx:281
+#: src/components/BusCard.tsx:284
 msgid "See all stops"
 msgstr "Omnes stationes vide"
 
@@ -1312,7 +1317,7 @@ msgstr "Monstra"
 msgid "Show 3D map"
 msgstr "Tabulam 3D monstra"
 
-#: src/components/DepartureBoard.tsx:129
+#: src/components/DepartureBoard.tsx:127
 msgid "Show fewer"
 msgstr "Pauciora monstra"
 
@@ -1328,7 +1333,7 @@ msgstr "Omnibus in vivo monstra"
 msgid "Show more journeys ({remaining} more)"
 msgstr "Plura itinera monstra ({remaining} amplius)"
 
-#: src/components/BusCard.tsx:239
+#: src/components/BusCard.tsx:241
 msgid "Show stops"
 msgstr "Stationes monstra"
 
@@ -1345,7 +1350,7 @@ msgstr "Ultimos omnibus diei monstra"
 msgid "Show the next day"
 msgstr "Diem sequentem monstra"
 
-#: src/components/DepartureBoard.tsx:129
+#: src/components/DepartureBoard.tsx:127
 msgid "Show the rest of today"
 msgstr "Reliquos hodiernos monstra"
 
@@ -1389,16 +1394,16 @@ msgstr "Initium: {stopLabel}"
 msgid "Stop"
 msgstr "Statio"
 
-#: src/components/BusCard.tsx:306
+#: src/components/BusCard.tsx:309
 msgid "Stop {position} of {total}"
 msgstr "Statio {position} ex {total}"
 
-#: src/components/BusCard.tsx:188
+#: src/components/BusCard.tsx:190
 msgid "Stop following"
 msgstr "Sequi desine"
 
-#: src/components/BusCard.tsx:360
-#: src/components/BusCard.tsx:495
+#: src/components/BusCard.tsx:374
+#: src/components/BusCard.tsx:511
 msgid "Stops ahead"
 msgstr "Stationes futurae"
 
@@ -1478,7 +1483,7 @@ msgstr "Tempus ignotum"
 msgid "Times are in Sri Lanka time. Live estimates are marked separately from scheduled times. Not affiliated with Lanka Metro Transit, Smart Metro, or the official LMT GO app. For trip planning only, not tickets or official service information."
 msgstr "Horae Taprobanae (Sri Lanka) sunt. Aestimationes in vivo separatim ab horis statutis notantur. Non coniunctum cum Lanka Metro Transit, Smart Metro, neque cum applicatione LMT GO officiali. Ad itinera paranda tantum, non tesserae neque nuntii officiales."
 
-#: src/components/DepartureBoard.tsx:224
+#: src/components/DepartureBoard.tsx:222
 msgid "Times for {missing} are missing right now."
 msgstr "Horae lineae {missing} nunc desunt."
 
@@ -1511,7 +1516,7 @@ msgstr "Versus {place}"
 msgid "Track my trip"
 msgstr "Iter meum observa"
 
-#: src/components/BusCard.tsx:114
+#: src/components/BusCard.tsx:116
 msgid "Tracked bus"
 msgstr "Omnibus observatum"
 
@@ -1539,7 +1544,7 @@ msgstr "Iter ab hac statione ad {end}"
 
 #: src/App.tsx:1140
 #: src/App.tsx:1339
-#: src/components/DepartureBoard.tsx:202
+#: src/components/DepartureBoard.tsx:200
 #: src/components/JourneyResults.tsx:1030
 #: src/components/JourneyResults.tsx:1061
 #: src/components/RoutesPanel.tsx:233
@@ -1615,7 +1620,7 @@ msgstr "Cum Metro nunc conecti non possumus."
 msgid "We can't reach the Lanka Metro service right now. We're working on it, so please try again in a little while."
 msgstr "Officium Lanka Metro nunc attingere non possumus. In eo laboramus; mox iterum conare."
 
-#: src/components/BusCard.tsx:211
+#: src/components/BusCard.tsx:213
 msgid "We can’t tell where this bus is heading"
 msgstr "Quo vadit hoc omnibus nescimus"
 
@@ -1726,7 +1731,7 @@ msgstr "Locus tuus inveniri non potuit. Stationes potius elige."
 msgid "Your start"
 msgstr "Initium tuum"
 
-#: src/components/BusCard.tsx:324
+#: src/components/BusCard.tsx:327
 #: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "Statio tua"

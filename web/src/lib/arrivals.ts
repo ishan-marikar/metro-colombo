@@ -109,3 +109,20 @@ export function withModelArrivals(
     return index > last && shift !== null ? scheduled + shift : scheduled;
   });
 }
+
+export type ArrivalBand = { readonly early: number; readonly late: number };
+
+/** The range the model expects about 80% of arrivals to fall in, by stop index. */
+export function modelBands(
+  stops: readonly Stop[],
+  eta: Pick<BusEta, "direction_id" | "stops"> | null | undefined,
+  directionId: string | undefined,
+): (ArrivalBand | null)[] | null {
+  if (!eta || eta.direction_id !== directionId || eta.stops.length === 0)
+    return null;
+  const found = new Map(eta.stops.map((stop) => [stop.stop_id, stop]));
+  return stops.map((stop) => {
+    const band = found.get(stop.id);
+    return band ? { early: band.early, late: band.late } : null;
+  });
+}

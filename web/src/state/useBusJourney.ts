@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { distanceMeters, useBusEta, useRouteStops, useSlotTrips } from "../api";
 import {
+  type ArrivalBand,
   currentTrip,
+  modelBands,
   predictedArrivals,
   withModelArrivals,
 } from "../lib/arrivals";
@@ -23,6 +25,8 @@ export type BusJourneyResult = (
       journey: BusJourney;
       /** When the bus should reach each stop, by stop index. */
       arrivals?: readonly (number | null)[] | null;
+      /** The model's likely range for each stop it covers, by stop index. */
+      bands?: readonly (ArrivalBand | null)[] | null;
     }
   | { status: "loading" }
   | { status: "unknown"; reason: "noRoute" | "noDirection" | "offRoute" }
@@ -69,6 +73,10 @@ export function useBusJourney(
       : null;
     return withModelArrivals(stops, eta, directionId, timetable);
   }, [bus, position, stops, trips, eta, directionId]);
+  const bands = useMemo(
+    () => (arrivals ? modelBands(stops, eta, directionId) : null),
+    [arrivals, stops, eta, directionId],
+  );
   const present = bus !== null;
   const hasRoute = Boolean(bus?.route_code || bus?.route_id);
   const boardId = marks?.boardId;
@@ -86,7 +94,7 @@ export function useBusJourney(
       alightId,
     });
     return journey
-      ? { status: "ready", journey, arrivals, line }
+      ? { status: "ready", journey, arrivals, bands, line }
       : { status: "unknown", reason: "offRoute", line };
   }, [
     present,
@@ -98,6 +106,7 @@ export function useBusJourney(
     stops,
     position,
     arrivals,
+    bands,
     boardId,
     alightId,
   ]);
