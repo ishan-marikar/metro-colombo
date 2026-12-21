@@ -1,6 +1,10 @@
 import { useMemo } from "react";
-import { distanceMeters, useRouteStops, useSlotTrips } from "../api";
-import { currentTrip, predictedArrivals } from "../lib/arrivals";
+import { distanceMeters, useBusEta, useRouteStops, useSlotTrips } from "../api";
+import {
+  currentTrip,
+  predictedArrivals,
+  withModelArrivals,
+} from "../lib/arrivals";
 import { busJourney, type BusJourney, type JourneyMarks } from "../lib/busCard";
 import { gpsStale } from "../lib/liveStatus";
 import { colomboDate } from "../lib/occasions";
@@ -50,17 +54,21 @@ export function useBusJourney(
   }, [lat, lng, stops]);
   const trips = useSlotTrips(directionId, bus?.slot_id, colomboDate(new Date()))
     .data?.trips;
+  const eta = useBusEta(bus?.id).data?.eta;
   const arrivals = useMemo(() => {
-    if (!bus || position === null || !trips || gpsStale(bus)) return null;
+    if (!bus || position === null || gpsStale(bus)) return null;
     const now = Date.now();
-    return predictedArrivals({
-      bus,
-      stops,
-      position,
-      tripTimes: currentTrip(trips, bus, stops, position, now),
-      now,
-    });
-  }, [bus, position, stops, trips]);
+    const timetable = trips
+      ? predictedArrivals({
+          bus,
+          stops,
+          position,
+          tripTimes: currentTrip(trips, bus, stops, position, now),
+          now,
+        })
+      : null;
+    return withModelArrivals(stops, eta, directionId, timetable);
+  }, [bus, position, stops, trips, eta, directionId]);
   const present = bus !== null;
   const hasRoute = Boolean(bus?.route_code || bus?.route_id);
   const boardId = marks?.boardId;

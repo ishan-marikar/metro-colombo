@@ -4,6 +4,7 @@ import {
   arrivalMinutes,
   currentTrip,
   predictedArrivals,
+  withModelArrivals,
 } from "../src/lib/arrivals";
 import type { Stop } from "../src/types";
 
@@ -121,5 +122,46 @@ test("a bus is on whichever of its trips is nearest in time", () => {
   assert.equal(
     currentTrip([{ times: [null] }], bus(6.91), stops, 1, at("08:14")),
     undefined,
+  );
+});
+
+const eta = (direction_id: string, ids: string[]) => ({
+  direction_id,
+  stops: ids.map((stop_id, index) => ({
+    stop_id,
+    stop_order: index + 2,
+    early: at("08:05") + index,
+    expected: at("08:07") + index,
+    late: at("08:12") + index,
+  })),
+});
+
+test("the model's times replace the timetable's where it has them", () => {
+  const timetable = [null, at("08:06"), at("08:20")];
+  assert.deepEqual(
+    withModelArrivals(stops, eta("d1", ["b"]), "d1", timetable),
+    [null, at("08:07"), at("08:21")],
+  );
+  assert.deepEqual(
+    withModelArrivals(stops, eta("d1", ["b", "c"]), "d1", null),
+    [null, at("08:07"), at("08:07") + 1],
+  );
+});
+
+test("the timetable stands when the model is silent or about another direction", () => {
+  const timetable = [null, at("08:06"), at("08:20")];
+  assert.deepEqual(withModelArrivals(stops, null, "d1", timetable), timetable);
+  assert.deepEqual(
+    withModelArrivals(stops, eta("d2", ["b"]), "d1", timetable),
+    timetable,
+  );
+  assert.equal(withModelArrivals(stops, null, "d1", null), null);
+});
+
+test("past the model's last stop, the timetable carries on from the model's time", () => {
+  const timetable = [null, at("08:06"), at("08:20")];
+  assert.deepEqual(
+    withModelArrivals(stops, eta("d1", ["b"]), "d1", timetable)?.at(-1),
+    at("08:21"),
   );
 });

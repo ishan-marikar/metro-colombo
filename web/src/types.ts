@@ -86,6 +86,20 @@ export interface RouteStops {
   direction_label: string;
   stops: Stop[];
 }
+/** The arrival-time model's estimate for a bus's next stops; times are epoch ms. */
+export interface BusEta {
+  bus_id: string;
+  direction_id: string;
+  from_order: number;
+  reached_at: number;
+  stops: {
+    stop_id: string;
+    stop_order: number;
+    early: number;
+    expected: number;
+    late: number;
+  }[];
+}
 export interface LiveBus {
   id?: string;
   lat: number;

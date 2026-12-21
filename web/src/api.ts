@@ -6,6 +6,7 @@ import {
 import { useCallback, useMemo } from "react";
 import { normalizeBuses } from "./live";
 import type {
+  BusEta,
   CatalogStop,
   JourneyPlan,
   LiveFeed,
@@ -368,6 +369,22 @@ export function useSlotTrips(
       ),
     enabled: !!direction && !!slot,
     staleTime: 5 * MINUTE_MS,
+    retry: 1,
+  });
+}
+
+const ETA_REFRESH_MS = 15_000;
+
+export function useBusEta(busId: string | undefined) {
+  return useQuery({
+    queryKey: ["eta", busId],
+    queryFn: ({ signal }) =>
+      get<{ eta: BusEta | null }>(
+        `/eta?${new URLSearchParams({ bus: busId! })}`,
+        signal,
+      ),
+    enabled: !!busId,
+    refetchInterval: ETA_REFRESH_MS,
     retry: 1,
   });
 }

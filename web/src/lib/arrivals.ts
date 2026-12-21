@@ -1,5 +1,5 @@
 import { distanceMeters } from "../api";
-import type { LiveBus, Stop } from "../types";
+import type { BusEta, LiveBus, Stop } from "../types";
 
 const time = (value: string | null | undefined) =>
   value ? Date.parse(value) : NaN;
@@ -77,4 +77,35 @@ export function arrivalMinutes(
   if (arrival === null || arrival === undefined) return null;
   const minutes = Math.round((arrival - now) / 60_000);
   return minutes >= 1 ? minutes : null;
+}
+
+/** The model's expected times where it has them, then the shifted timetable carried on from the model's last stop. */
+export function withModelArrivals(
+  stops: readonly Stop[],
+  eta: Pick<BusEta, "direction_id" | "stops"> | null | undefined,
+  directionId: string | undefined,
+  fallback: readonly (number | null)[] | null,
+): (number | null)[] | null {
+  if (!eta || eta.direction_id !== directionId || eta.stops.length === 0)
+    return fallback ? [...fallback] : null;
+  const expected = new Map(eta.stops.map((stop) => [stop.stop_id, stop]));
+  const first = stops.findIndex((stop) => expected.has(stop.id));
+  const last = stops.reduce(
+    (found, stop, index) => (expected.has(stop.id) ? index : found),
+    -1,
+  );
+  const lastTimetable = fallback?.[last];
+  const shift =
+    lastTimetable === null || lastTimetable === undefined
+      ? null
+      : expected.get(stops[last].id)!.expected - lastTimetable;
+  return stops.map((stop, index) => {
+    const found = expected.get(stop.id);
+    if (found) return found.expected;
+    // Stops before the model's first one are behind the bus.
+    if (index < first) return null;
+    const scheduled = fallback?.[index];
+    if (scheduled === null || scheduled === undefined) return null;
+    return index > last && shift !== null ? scheduled + shift : scheduled;
+  });
 }
