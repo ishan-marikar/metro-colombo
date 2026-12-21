@@ -300,6 +300,60 @@ test("the files hold what production serves", async () => {
   assert.deepEqual([...archive.subarray(0, 4)], [0x50, 0x4b, 0x03, 0x04]);
 });
 
+test("each run keeps a snapshot of the day's timetables", async () => {
+  const h = setup();
+  const timetable = {
+    route_code: "CM06",
+    date: "2099-10-13",
+    directions: [{ direction_id: "d1", trips: [] }],
+  };
+  h.fake.upstream = {
+    ...h.fake.upstream,
+    timetables: (date) =>
+      Effect.succeed(date === "2099-10-13" ? [timetable] : []),
+  };
+  const publisher = Effect.runSync(
+    makeReferencePublisher({
+      store: h.objects.store,
+      upstream: h.fake.upstream,
+      book: {
+        raise: () => Effect.void,
+        resolve: () => Effect.void,
+        open: Effect.succeed([]),
+      },
+    }),
+  );
+  const report = await h.at(T0, publisher.run);
+  assert.equal(report.ok, true);
+  assert.deepEqual(await h.json("raw/timetables/2099-10-13/0900.json"), [
+    timetable,
+  ]);
+});
+
+test("a failed timetable snapshot doesn't fail the run", async () => {
+  const h = setup();
+  h.fake.upstream = {
+    ...h.fake.upstream,
+    timetables: () => Effect.fail(new UpstreamError({ message: "down" })),
+  };
+  const publisher = Effect.runSync(
+    makeReferencePublisher({
+      store: h.objects.store,
+      upstream: h.fake.upstream,
+      book: {
+        raise: () => Effect.void,
+        resolve: () => Effect.void,
+        open: Effect.succeed([]),
+      },
+    }),
+  );
+  const report = await h.at(T0, publisher.run);
+  assert.equal(report.ok, true);
+  assert.ok(
+    !h.objects.puts.some((put) => put.key.startsWith("raw/timetables/")),
+  );
+});
+
 test("an unchanged run rewrites only the raw reference files and the status", async () => {
   const h = setup();
   await h.at(T0, h.publisher.run);

@@ -9,6 +9,8 @@ import {
 } from "effect";
 import {
   buildStaticGtfs,
+  COLOMBO_UTC_OFFSET_MS,
+  colomboDay,
   FALLBACK_OCCASIONS,
   type GtfsPath,
   Manifest,
@@ -41,6 +43,11 @@ export const ALERT_AFTER_FAILURES = 3;
 const FETCH_CONCURRENCY = 4;
 const RAW_ROUTES = "raw/reference/routes.json";
 const RAW_STOPS = "raw/reference/stops.json";
+
+export const timetableSnapshotKey = (ms: number) => {
+  const time = new Date(ms + COLOMBO_UTC_OFFSET_MS).toISOString();
+  return `raw/timetables/${colomboDay(ms)}/${time.slice(11, 13)}${time.slice(14, 16)}.json`;
+};
 
 export type PublishReport = {
   readonly ok: boolean;
@@ -379,6 +386,30 @@ export const makeReferencePublisher = ({
                 Effect.logWarning("raw reference not written", error.message),
               ),
             );
+
+      // Kept so measured arrivals can later be compared with what riders were shown.
+      if (upstream.timetables) {
+        const snapshot = yield* upstream
+          .timetables(colomboDay(now))
+          .pipe(
+            Effect.catch((error) =>
+              Effect.as(
+                Effect.logWarning("timetables not fetched", error.message),
+                [],
+              ),
+            ),
+          );
+        if (snapshot.length > 0)
+          yield* store
+            .put(timetableSnapshotKey(now), encode(snapshot), {
+              contentType: "application/json",
+            })
+            .pipe(
+              Effect.catch((error) =>
+                Effect.logWarning("timetables not written", error.message),
+              ),
+            );
+      }
 
       const next = byName(files);
       if (JSON.stringify(next) !== JSON.stringify(byName(before))) {

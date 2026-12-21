@@ -12,6 +12,13 @@ export type JourneySearch =
   | { readonly kind: "arriveBy"; readonly time: string }
   | { readonly kind: "last" };
 
+/** One route's timetable for a day as upstream sent it, bus assignments included. */
+export type RouteTimetable = {
+  readonly route_code: string;
+  readonly date: string;
+  readonly directions: ReadonlyArray<unknown>;
+};
+
 export type ReferenceUpstreamShape = {
   readonly routes: Effect.Effect<ReadonlyArray<S.Route>, UpstreamError>;
   readonly stops: (
@@ -39,6 +46,9 @@ export type ReferenceUpstreamShape = {
     slotId: string,
     date: string,
   ) => Effect.Effect<S.SlotTrips, UpstreamError>;
+  readonly timetables?: (
+    date: string,
+  ) => Effect.Effect<ReadonlyArray<RouteTimetable>, UpstreamError>;
 };
 
 export class ReferenceUpstream extends Context.Service<

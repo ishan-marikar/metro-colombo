@@ -11,6 +11,7 @@ import { decodeWith, fetchJson, fetchText } from "./http-json.js";
 import {
   type JourneySearch,
   ReferenceUpstream,
+  type RouteTimetable,
   UpstreamError,
 } from "./reference.js";
 import {
@@ -236,7 +237,36 @@ export const PublicReference = Layer.effect(
         );
       });
 
+    const timetablesFor = (date: string) =>
+      Effect.gen(function* () {
+        const codes = [
+          ...new Set((yield* loadNetwork).routes.map((route) => route.code)),
+        ];
+        const loaded = yield* Effect.forEach(
+          codes,
+          (code) =>
+            loadTimetable(code, date).pipe(
+              Effect.map((value): RouteTimetable[] => [
+                { route_code: code, ...value },
+              ]),
+              Effect.catch((error) =>
+                Effect.as(
+                  Effect.logWarning(
+                    "timetable unavailable",
+                    code,
+                    error.message,
+                  ),
+                  [],
+                ),
+              ),
+            ),
+          { concurrency: 4 },
+        );
+        return loaded.flat();
+      });
+
     return ReferenceUpstream.of({
+      timetables: timetablesFor,
       routes: Effect.map(loadNetwork, publicRoutes),
       stops: (_route, direction) =>
         Effect.gen(function* () {

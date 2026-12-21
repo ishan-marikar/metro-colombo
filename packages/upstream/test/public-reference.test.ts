@@ -343,3 +343,14 @@ test("a slot's trips give a time per stop, past midnight too", async () => {
     /no timetable/,
   );
 });
+
+test("the day's timetables are given per route, as upstream sent them", async () => {
+  const { run } = setup();
+  const timetables = await run((u) => u.timetables!("2026-12-09"));
+  assert.deepEqual(timetables, [{ route_code: "R1", ...timetable.data }]);
+});
+
+test("a route whose timetable fails is left out of the day's timetables", async () => {
+  const { run } = setup({ [TIMETABLE]: { status: 503 } });
+  assert.deepEqual(await run((u) => u.timetables!("2026-12-09")), []);
+});
