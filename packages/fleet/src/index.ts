@@ -5,3 +5,4 @@ export * from "./snapshot.js";
 export * from "./recorder.js";
 export * from "./fleet.js";
 export * from "./routes.js";
+export * from "./eta/index.js";

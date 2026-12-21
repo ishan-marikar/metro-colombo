@@ -13,8 +13,16 @@
     "skipLibCheck": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "resolveJsonModule": true
   },
-  "include": ["src"],
-  "references": [{ "path": "../core" }, { "path": "../upstream" }]
+  "include": ["src", "src/**/*.json"],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../upstream"
+    }
+  ]
 }
