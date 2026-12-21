@@ -5,6 +5,7 @@ import {
   decodeArchiveChunk,
   isIsoDate,
   ObjectStore,
+  optional,
   parseJson,
 } from "@metro/core";
 import { ReplayConfig } from "./config.js";
@@ -48,6 +49,15 @@ export const toUpstreamFix = (row: ArchiveRow, shiftMs: number) => ({
   ...(row.reported_at === undefined
     ? {}
     : { timestamp: row.reported_at + shiftMs }),
+  ...optional("speed", row.speed),
+  ...optional("trip_id", row.trip_id),
+  ...optional("gps_age_s", row.gps_age_s),
+  ...optional("accuracy", row.accuracy),
+  ...optional("speed_accuracy", row.speed_accuracy),
+  ...optional("slot_id", row.slot_id),
+  ...optional("last_stop", row.last_stop),
+  ...optional("stop_id", row.stop_id),
+  ...optional("at_stop", row.at_stop),
 });
 
 const RoutesFile = Schema.Array(

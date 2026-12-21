@@ -86,3 +86,32 @@ test("rows without an id, position or receive time are dropped", () => {
     },
   );
 });
+
+test("a December row keeps the stop the bus is heading for", () => {
+  assert.deepEqual(
+    fromParquetRow({
+      bus_id: "bus-a",
+      lat: 6.9,
+      lng: 79.9,
+      received_at: 1n,
+      direction_id: "d1",
+      last_stop: 4,
+      stop_id: "s6",
+      at_stop: false,
+      slot_id: "slot-1",
+      speed: 3,
+    }),
+    {
+      bus_id: "bus-a",
+      direction_id: "d1",
+      lat: 6.9,
+      lng: 79.9,
+      received_at: 1,
+      speed: 3,
+      slot_id: "slot-1",
+      last_stop: 4,
+      stop_id: "s6",
+      at_stop: false,
+    },
+  );
+});

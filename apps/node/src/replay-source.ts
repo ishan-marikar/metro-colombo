@@ -52,6 +52,18 @@ export function fromParquetRow(
     ...optional("capacity", number(row.capacity)),
     ...optional("reported_at", number(row.reported_at)),
     received_at,
+    ...optional("speed", number(row.speed)),
+    ...optional("trip_id", text(row.trip_id)),
+    ...optional("gps_age_s", number(row.gps_age_s)),
+    ...optional("accuracy", number(row.accuracy)),
+    ...optional("speed_accuracy", number(row.speed_accuracy)),
+    ...optional("slot_id", text(row.slot_id)),
+    ...optional("last_stop", number(row.last_stop)),
+    ...optional("stop_id", text(row.stop_id)),
+    ...optional(
+      "at_stop",
+      typeof row.at_stop === "boolean" ? row.at_stop : undefined,
+    ),
   };
 }
 
