@@ -102,9 +102,9 @@ export function withModelArrivals(
   return stops.map((stop, index) => {
     const found = expected.get(stop.id);
     if (found) return found.expected;
-    // Stops before the model's first one are behind the bus.
-    if (index < first) return null;
     const scheduled = fallback?.[index];
+    // The model starts after the stop the bus is pulling into, which the timetable still covers.
+    if (index < first) return scheduled ?? null;
     if (scheduled === null || scheduled === undefined) return null;
     return index > last && shift !== null ? scheduled + shift : scheduled;
   });

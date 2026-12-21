@@ -165,3 +165,11 @@ test("past the model's last stop, the timetable carries on from the model's time
     at("08:21"),
   );
 });
+
+test("the stop the bus is pulling into keeps its timetable estimate", () => {
+  const timetable = [at("08:01"), at("08:06"), at("08:20")];
+  assert.deepEqual(
+    withModelArrivals(stops, eta("d1", ["b", "c"]), "d1", timetable),
+    [at("08:01"), at("08:07"), at("08:07") + 1],
+  );
+});
