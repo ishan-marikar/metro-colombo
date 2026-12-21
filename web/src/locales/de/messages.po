@@ -33,7 +33,7 @@ msgstr "{0, plural, one {# Abfahrt noch ohne Bus} other {# Abfahrten noch ohne B
 
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
-#: src/components/BusCard.tsx:424
+#: src/components/BusCard.tsx:439
 #: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, one {# weitere Haltestelle} other {# weitere Haltestellen}}"
@@ -59,12 +59,12 @@ msgid "{0, plural, one {# stop away} other {# stops away}}"
 msgstr "{0, plural, one {noch # Haltestelle} other {noch # Haltestellen}}"
 
 #. placeholder {0}: value.minutes
-#: src/i18n.ts:126
+#: src/i18n.ts:153
 msgid "{0, plural, one {Leaves in # min} other {Leaves in # min}}"
 msgstr "{0, plural, one {Abfahrt in # Min.} other {Abfahrt in # Min.}}"
 
 #. placeholder {0}: value.minutes
-#: src/i18n.ts:133
+#: src/i18n.ts:160
 msgid "{0, plural, one {Left # min ago} other {Left # min ago}}"
 msgstr "{0, plural, one {Abgefahren vor # Min.} other {Abgefahren vor # Min.}}"
 
@@ -100,6 +100,11 @@ msgstr "{daysCounted}, Abfahrt zwischen {start} und {end}, {since} bis {through}
 msgid "{distance} walk"
 msgstr "{distance} zu Fuß"
 
+#. Range of two clock times a bus is likely to arrive between
+#: src/i18n.ts:110
+msgid "{first}–{last}"
+msgstr "{first}–{last}"
+
 #: src/components/UsualRideNote.tsx:49
 msgid "{from} to {to} usually takes {typical}"
 msgstr "{from} bis {to} dauert meist {typical}"
@@ -108,6 +113,11 @@ msgstr "{from} bis {to} dauert meist {typical}"
 #: src/i18n.ts:79
 msgid "{hour}:{minute} {period}"
 msgstr "{hour}:{minute} {period}"
+
+#. Range of two clock times in the same half of the day; period is AM or PM
+#: src/i18n.ts:118
+msgid "{hour}:{minute}–{endHour}:{endMinute} {period}"
+msgstr "{hour}:{minute}–{endHour}:{endMinute} {period}"
 
 #: src/i18n.ts:29
 msgid "{km} km"
@@ -153,11 +163,6 @@ msgstr "{plate} ist auf dem Weg zu {board}"
 msgid "{rides} rides on {dates} days, worked out from bus positions."
 msgstr "{rides} Fahrten an {dates} Tagen, aus Busstandorten berechnet."
 
-#. Range of two clock times a bus is likely to arrive between
-#: src/i18n.ts:92
-msgid "{start}–{end}"
-msgstr "{start}–{end}"
-
 #: src/components/UsualRideNote.tsx:92
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "{steady} von {rides} lagen höchstens 10 Min. neben der üblichen Zeit."
@@ -172,7 +177,7 @@ msgstr "{stopCount, plural, one {# Haltestelle. Mit den Pfeiltasten wählen, dan
 
 #. placeholder {0}: stopName(board.stop, language)
 #. placeholder {1}: stopName(board.stop, language)
-#: src/components/BusCard.tsx:263
+#: src/components/BusCard.tsx:266
 msgid "{toBoard, plural, one {# stop to {0}} other {# stops to {1}}}"
 msgstr "{toBoard, plural, one {# Haltestelle bis {0}} other {# Haltestellen bis {1}}}"
 
@@ -236,6 +241,7 @@ msgid "Also on the way, not in the timetable"
 msgstr "Auch unterwegs, aber nicht im Fahrplan"
 
 #: src/i18n.ts:78
+#: src/i18n.ts:91
 msgid "AM"
 msgstr "AM"
 
@@ -301,13 +307,13 @@ msgstr "Gesegnete Maha Shivaratri"
 msgid "Blessed Milad-un-Nabi"
 msgstr "Gesegnetes Milad-un-Nabi"
 
-#: src/components/BusCard.tsx:421
-#: src/components/BusCard.tsx:519
+#: src/components/BusCard.tsx:436
+#: src/components/BusCard.tsx:534
 #: src/components/RoutesPanel.tsx:335
 msgid "Bus"
 msgstr "Bus"
 
-#: src/components/BusCard.tsx:552
+#: src/components/BusCard.tsx:567
 #: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "Bus ist da"
@@ -632,7 +638,7 @@ msgstr "ab {startName}"
 msgid "Get off at the next stop"
 msgstr "An der nächsten Haltestelle aussteigen"
 
-#: src/components/BusCard.tsx:327
+#: src/components/BusCard.tsx:330
 #: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "Hier aussteigen"
@@ -707,7 +713,7 @@ msgstr "Ausblenden"
 msgid "Hide live buses"
 msgstr "Live-Busse ausblenden"
 
-#: src/components/BusCard.tsx:241
+#: src/components/BusCard.tsx:240
 msgid "Hide stops"
 msgstr "Haltestellen ausblenden"
 
@@ -806,7 +812,7 @@ msgstr "Fahreransicht verlassen"
 msgid "Leaves latest"
 msgstr "Fährt am spätesten"
 
-#: src/i18n.ts:124
+#: src/i18n.ts:151
 msgid "Leaves now"
 msgstr "Fährt jetzt ab"
 
@@ -842,7 +848,7 @@ msgstr "Live-Busse werden gerade nicht angezeigt. Ein Bus kann also früher oder
 msgid "Live departure estimate"
 msgstr "Live-Schätzung der Abfahrt"
 
-#: src/components/BusCard.tsx:228
+#: src/components/BusCard.tsx:250
 #: src/components/JourneyResults.tsx:759
 #: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
@@ -986,7 +992,7 @@ msgstr "Nächste Haltestelle: {stopLabel} · {walk}"
 msgid "Never your name, your location or anything you type."
 msgstr "Niemals deinen Namen, deinen Standort oder etwas, das du eingibst."
 
-#: src/components/BusCard.tsx:547
+#: src/components/BusCard.tsx:562
 msgctxt "stop"
 msgid "Next"
 msgstr "Nächste"
@@ -1008,7 +1014,7 @@ msgstr "Nächste Busse, Zeiten laut Fahrplan"
 msgid "Next stop: {alight}"
 msgstr "Nächster Halt: {alight}"
 
-#: src/components/BusCard.tsx:307
+#: src/components/BusCard.tsx:310
 msgid "Next: {name}"
 msgstr "Nächste: {name}"
 
@@ -1161,6 +1167,7 @@ msgid "Plenty of room"
 msgstr "Viel Platz"
 
 #: src/i18n.ts:78
+#: src/i18n.ts:91
 msgid "PM"
 msgstr "PM"
 
@@ -1284,7 +1291,7 @@ msgstr "Planmäßige Abfahrt"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "Suche oder verschiebe die Karte, bis die Markierung auf dem Eingang sitzt."
 
-#: src/components/BusCard.tsx:284
+#: src/components/BusCard.tsx:287
 msgid "See all stops"
 msgstr "Alle Haltestellen anzeigen"
 
@@ -1333,7 +1340,7 @@ msgstr "Live-Busse anzeigen"
 msgid "Show more journeys ({remaining} more)"
 msgstr "Mehr Verbindungen anzeigen ({remaining} weitere)"
 
-#: src/components/BusCard.tsx:241
+#: src/components/BusCard.tsx:240
 msgid "Show stops"
 msgstr "Haltestellen anzeigen"
 
@@ -1394,7 +1401,7 @@ msgstr "Start: {stopLabel}"
 msgid "Stop"
 msgstr "Haltestelle"
 
-#: src/components/BusCard.tsx:309
+#: src/components/BusCard.tsx:312
 msgid "Stop {position} of {total}"
 msgstr "Haltestelle {position} von {total}"
 
@@ -1402,8 +1409,8 @@ msgstr "Haltestelle {position} von {total}"
 msgid "Stop following"
 msgstr "Nicht mehr folgen"
 
-#: src/components/BusCard.tsx:374
-#: src/components/BusCard.tsx:511
+#: src/components/BusCard.tsx:389
+#: src/components/BusCard.tsx:526
 msgid "Stops ahead"
 msgstr "Haltestellen voraus"
 
@@ -1731,7 +1738,7 @@ msgstr "Dein Standort konnte nicht gefunden werden. Wähle stattdessen deine Hal
 msgid "Your start"
 msgstr "Dein Start"
 
-#: src/components/BusCard.tsx:327
+#: src/components/BusCard.tsx:330
 #: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "Deine Haltestelle"

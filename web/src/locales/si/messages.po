@@ -33,7 +33,7 @@ msgstr "{0, plural, one {තවම බස් රථයක් නැති පි
 
 #. placeholder {0}: item.count
 #. placeholder {0}: row.count
-#: src/components/BusCard.tsx:424
+#: src/components/BusCard.tsx:439
 #: src/components/TrackingPanel.tsx:77
 msgid "{0, plural, one {# more stop} other {# more stops}}"
 msgstr "{0, plural, one {තවත් නැවතුම් #ක්} other {තවත් නැවතුම් #ක්}}"
@@ -59,12 +59,12 @@ msgid "{0, plural, one {# stop away} other {# stops away}}"
 msgstr "{0, plural, one {නැවතුම් #ක් දුරින්} other {නැවතුම් #ක් දුරින්}}"
 
 #. placeholder {0}: value.minutes
-#: src/i18n.ts:126
+#: src/i18n.ts:153
 msgid "{0, plural, one {Leaves in # min} other {Leaves in # min}}"
 msgstr "{0, plural, one {මිනිත්තු #කින් පිටත් වේ} other {මිනිත්තු #කින් පිටත් වේ}}"
 
 #. placeholder {0}: value.minutes
-#: src/i18n.ts:133
+#: src/i18n.ts:160
 msgid "{0, plural, one {Left # min ago} other {Left # min ago}}"
 msgstr "{0, plural, one {මිනිත්තු #කට පෙර පිටත් විය} other {මිනිත්තු #කට පෙර පිටත් විය}}"
 
@@ -100,6 +100,11 @@ msgstr "{daysCounted}, {start} සහ {end} අතර පිටත් වන, {s
 msgid "{distance} walk"
 msgstr "පයින් {distance}"
 
+#. Range of two clock times a bus is likely to arrive between
+#: src/i18n.ts:110
+msgid "{first}–{last}"
+msgstr "{first}–{last}"
+
 #: src/components/UsualRideNote.tsx:49
 msgid "{from} to {to} usually takes {typical}"
 msgstr "{from} සිට {to} දක්වා සාමාන්‍යයෙන් {typical}"
@@ -108,6 +113,11 @@ msgstr "{from} සිට {to} දක්වා සාමාන්‍යයෙන�
 #: src/i18n.ts:79
 msgid "{hour}:{minute} {period}"
 msgstr "{period} {hour}.{minute}"
+
+#. Range of two clock times in the same half of the day; period is AM or PM
+#: src/i18n.ts:118
+msgid "{hour}:{minute}–{endHour}:{endMinute} {period}"
+msgstr "{period} {hour}.{minute}–{endHour}.{endMinute}"
 
 #: src/i18n.ts:29
 msgid "{km} km"
@@ -153,11 +163,6 @@ msgstr "{plate} {board} වෙත පැමිණෙමින් ඇත"
 msgid "{rides} rides on {dates} days, worked out from bus positions."
 msgstr "දින {dates}ක ගමන් {rides}ක්, බස් රථ තිබූ ස්ථාන අනුව ගණනය කළ ඒවා."
 
-#. Range of two clock times a bus is likely to arrive between
-#: src/i18n.ts:92
-msgid "{start}–{end}"
-msgstr "{start}–{end}"
-
 #: src/components/UsualRideNote.tsx:92
 msgid "{steady} of {rides} were within 10 min of the usual time."
 msgstr "ගමන් {rides}න් {steady}ක් සාමාන්‍ය කාලයෙන් විනාඩි 10ක් ඇතුළත විය."
@@ -172,7 +177,7 @@ msgstr "{stopCount, plural, one {නැවතුම් #යි. ඊතල යත
 
 #. placeholder {0}: stopName(board.stop, language)
 #. placeholder {1}: stopName(board.stop, language)
-#: src/components/BusCard.tsx:263
+#: src/components/BusCard.tsx:266
 msgid "{toBoard, plural, one {# stop to {0}} other {# stops to {1}}}"
 msgstr "{toBoard, plural, one {{0} දක්වා නැවතුම් #} other {{1} දක්වා නැවතුම් #}}"
 
@@ -236,6 +241,7 @@ msgid "Also on the way, not in the timetable"
 msgstr "මේවාත් එමින් පවතී, කාලසටහනේ නැත"
 
 #: src/i18n.ts:78
+#: src/i18n.ts:91
 msgid "AM"
 msgstr "පෙ.ව."
 
@@ -301,13 +307,13 @@ msgstr "සුබ මහා ශිවරාත්‍රියක් වේවා
 msgid "Blessed Milad-un-Nabi"
 msgstr "සුබ මීලාදුන් නබි දිනයක් වේවා"
 
-#: src/components/BusCard.tsx:421
-#: src/components/BusCard.tsx:519
+#: src/components/BusCard.tsx:436
+#: src/components/BusCard.tsx:534
 #: src/components/RoutesPanel.tsx:335
 msgid "Bus"
 msgstr "බස්"
 
-#: src/components/BusCard.tsx:552
+#: src/components/BusCard.tsx:567
 #: src/components/TrackingPanel.tsx:96
 msgid "Bus is here"
 msgstr "බසය මෙහි"
@@ -632,7 +638,7 @@ msgstr "{startName} සිට"
 msgid "Get off at the next stop"
 msgstr "ඊළඟ නැවතුමේදී බසින්න"
 
-#: src/components/BusCard.tsx:327
+#: src/components/BusCard.tsx:330
 #: src/components/TrackingPanel.tsx:369
 msgid "Get off here"
 msgstr "මෙතැනින් බසින්න"
@@ -707,7 +713,7 @@ msgstr "සඟවන්න"
 msgid "Hide live buses"
 msgstr "සජීවී බස් සඟවන්න"
 
-#: src/components/BusCard.tsx:241
+#: src/components/BusCard.tsx:240
 msgid "Hide stops"
 msgstr "නැවතුම් සඟවන්න"
 
@@ -806,7 +812,7 @@ msgstr "රියදුරු දසුනෙන් ඉවත් වන්න"
 msgid "Leaves latest"
 msgstr "පමා වීම පිටත් වන"
 
-#: src/i18n.ts:124
+#: src/i18n.ts:151
 msgid "Leaves now"
 msgstr "දැන් පිටත් වේ"
 
@@ -842,7 +848,7 @@ msgstr "සජීවී බස් රථ මේ මොහොතේ පෙනෙ�
 msgid "Live departure estimate"
 msgstr "සජීවී පිටත්වීමේ ඇස්තමේන්තුව"
 
-#: src/components/BusCard.tsx:228
+#: src/components/BusCard.tsx:250
 #: src/components/JourneyResults.tsx:759
 #: src/components/TrackingPanel.tsx:116
 msgid "Live estimate"
@@ -986,7 +992,7 @@ msgstr "ළඟම නැවතුම: {stopLabel} · {walk}"
 msgid "Never your name, your location or anything you type."
 msgstr "ඔබේ නම, ඔබ සිටින ස්ථානය හෝ ඔබ ටයිප් කරන කිසිවක් කිසිදා නොවේ."
 
-#: src/components/BusCard.tsx:547
+#: src/components/BusCard.tsx:562
 msgctxt "stop"
 msgid "Next"
 msgstr "ඊළඟ"
@@ -1008,7 +1014,7 @@ msgstr "ඊළඟ බස්, නියමිත වේලාවන්"
 msgid "Next stop: {alight}"
 msgstr "ඊළඟ නැවතුම: {alight}"
 
-#: src/components/BusCard.tsx:307
+#: src/components/BusCard.tsx:310
 msgid "Next: {name}"
 msgstr "ඊළඟ: {name}"
 
@@ -1161,6 +1167,7 @@ msgid "Plenty of room"
 msgstr "ඉඩ ඇත"
 
 #: src/i18n.ts:78
+#: src/i18n.ts:91
 msgid "PM"
 msgstr "ප.ව."
 
@@ -1284,7 +1291,7 @@ msgstr "නියමිත පිටත්වීම"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "සොයන්න, නැතිනම් සලකුණ දොරටුව මතට එන තෙක් සිතියම ගෙන යන්න."
 
-#: src/components/BusCard.tsx:284
+#: src/components/BusCard.tsx:287
 msgid "See all stops"
 msgstr "සියලු නැවතුම් බලන්න"
 
@@ -1333,7 +1340,7 @@ msgstr "සජීවී බස් පෙන්වන්න"
 msgid "Show more journeys ({remaining} more)"
 msgstr "තවත් ගමන් පෙන්වන්න (තවත් {remaining}ක්)"
 
-#: src/components/BusCard.tsx:241
+#: src/components/BusCard.tsx:240
 msgid "Show stops"
 msgstr "නැවතුම් පෙන්වන්න"
 
@@ -1394,7 +1401,7 @@ msgstr "ආරම්භය: {stopLabel}"
 msgid "Stop"
 msgstr "නැවතුම"
 
-#: src/components/BusCard.tsx:309
+#: src/components/BusCard.tsx:312
 msgid "Stop {position} of {total}"
 msgstr "නැවතුම් {total} න් {position} වැනි"
 
@@ -1402,8 +1409,8 @@ msgstr "නැවතුම් {total} න් {position} වැනි"
 msgid "Stop following"
 msgstr "අනුගමනය නවත්වන්න"
 
-#: src/components/BusCard.tsx:374
-#: src/components/BusCard.tsx:511
+#: src/components/BusCard.tsx:389
+#: src/components/BusCard.tsx:526
 msgid "Stops ahead"
 msgstr "ඉදිරි නැවතුම්"
 
@@ -1731,7 +1738,7 @@ msgstr "ඔබේ ස්ථානය සොයාගත නොහැකි ව�
 msgid "Your start"
 msgstr "ඔබේ ආරම්භය"
 
-#: src/components/BusCard.tsx:327
+#: src/components/BusCard.tsx:330
 #: src/components/TrackingPanel.tsx:361
 msgid "Your stop"
 msgstr "ඔබේ නැවතුම"

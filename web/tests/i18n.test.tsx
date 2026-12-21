@@ -56,7 +56,21 @@ test("a range joins two Colombo clock times", () => {
   const late = Date.parse("2026-10-09T09:41:00Z");
   assert.equal(
     inLanguage("en", () => timeRangeLabel(i18n, early, late)),
-    "3:05 PM–3:11 PM",
+    "3:05–3:11 PM",
+  );
+  assert.equal(
+    inLanguage("si", () => timeRangeLabel(i18n, early, late)),
+    "ප.ව. 3.05–3.11",
+  );
+  assert.equal(
+    inLanguage("en", () =>
+      timeRangeLabel(
+        i18n,
+        Date.parse("2026-10-09T06:28:00Z"),
+        Date.parse("2026-10-09T06:33:00Z"),
+      ),
+    ),
+    "11:58 AM–12:03 PM",
   );
 });
 

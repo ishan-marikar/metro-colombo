@@ -82,16 +82,43 @@ export function timeLabel(i18n: I18n, value: string): string {
   });
 }
 
+function clock(i18n: I18n, at: number) {
+  const colombo = new Date(at + COLOMBO_OFFSET_MS);
+  const hours = colombo.getUTCHours();
+  return {
+    hour: hours % 12 || 12,
+    minute: String(colombo.getUTCMinutes()).padStart(2, "0"),
+    period: hours < 12 ? t(i18n)`AM` : t(i18n)`PM`,
+  };
+}
+
+const MINUTE_MS = 60_000;
+
 export function timeRangeLabel(
   i18n: I18n,
   early: number,
   late: number,
 ): string {
-  const start = timeLabel(i18n, new Date(early).toISOString());
-  const end = timeLabel(i18n, new Date(late).toISOString());
+  const from = Math.round(early / MINUTE_MS) * MINUTE_MS;
+  const to = Math.round(late / MINUTE_MS) * MINUTE_MS;
+  if (from >= to) return timeLabel(i18n, new Date(from).toISOString());
+  const start = clock(i18n, from);
+  const end = clock(i18n, to);
+  if (start.period !== end.period) {
+    const first = timeLabel(i18n, new Date(from).toISOString());
+    const last = timeLabel(i18n, new Date(to).toISOString());
+    return t(i18n)({
+      message: `${first}–${last}`,
+      comment: "Range of two clock times a bus is likely to arrive between",
+    });
+  }
+  const { hour, minute, period } = start;
+  const endHour = end.hour;
+  const endMinute = end.minute;
   return t(i18n)({
-    message: `${start}–${end}`,
-    comment: "Range of two clock times a bus is likely to arrive between",
+    message: `${hour}:${minute}–${endHour}:${endMinute} ${period}`,
+    comment:
+      "Range of two clock times in the same half of the day; period is AM or PM",
   });
 }
 

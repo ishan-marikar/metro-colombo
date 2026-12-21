@@ -224,29 +224,32 @@ export function BusCard({
         </div>
       )}
 
-      {journey && arrivals?.some((arrival) => arrival !== null) && (
-        <p className="mt-1 text-2xs text-muted">{t`Live estimate`}</p>
-      )}
-
       {journey && (
-        <button
-          type="button"
-          className={`flex min-h-11 items-center gap-1 self-start text-sm font-semibold text-ink ${
-            inline ? "mt-1" : "-mx-3.5 px-3.5"
-          }`}
-          aria-expanded={open}
-          aria-controls={stopsId}
-          onClick={() => setOpen(!open)}
+        <div
+          className={`flex items-center justify-between gap-3 ${inline ? "mt-1" : ""}`}
         >
-          {open ? t`Hide stops` : t`Show stops`}
-          <ChevronDown
-            size={16}
-            aria-hidden="true"
-            className={`transition-transform duration-200 ease-out motion-reduce:transition-none ${
-              open ? "rotate-180" : ""
+          <button
+            type="button"
+            className={`flex min-h-11 items-center gap-1 text-sm font-semibold text-ink ${
+              inline ? "" : "-mx-3.5 px-3.5"
             }`}
-          />
-        </button>
+            aria-expanded={open}
+            aria-controls={stopsId}
+            onClick={() => setOpen(!open)}
+          >
+            {open ? t`Hide stops` : t`Show stops`}
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              className={`transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                open ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+          {arrivals?.some((arrival) => arrival !== null) && (
+            <p className="text-2xs text-muted">{t`Live estimate`}</p>
+          )}
+        </div>
       )}
 
       {journey && open && (
@@ -347,13 +350,25 @@ function ArrivalTime({
   );
 }
 
-function ArrivalRange({ band }: { band: ArrivalBand | null | undefined }) {
+function ArrivalRange({
+  at,
+  band,
+  className,
+}: {
+  at: number | null | undefined;
+  band: ArrivalBand | null | undefined;
+  className: string;
+}) {
   const { i18n } = useLingui();
-  if (!band) return null;
+  if (!band || at === null || at === undefined)
+    return <ArrivalTime at={at} className={className} />;
   return (
-    <span className="text-2xs whitespace-nowrap text-muted tabular-nums">
+    <time
+      dateTime={new Date(at).toISOString()}
+      className={`whitespace-nowrap tabular-nums ${className}`}
+    >
       {timeRangeLabel(i18n, band.early, band.late)}
-    </span>
+    </time>
   );
 }
 
@@ -555,13 +570,11 @@ function JourneyTimeline({
             {mark && (
               <span className="shrink-0 text-xs font-semibold">{mark}</span>
             )}
-            <span className="flex shrink-0 flex-col items-end leading-tight">
-              <ArrivalTime
-                at={arrivals?.[stop.index]}
-                className={`text-sm ${mark || end ? "font-semibold" : "text-muted"}`}
-              />
-              <ArrivalRange band={passed ? null : bands?.[stop.index]} />
-            </span>
+            <ArrivalRange
+              at={arrivals?.[stop.index]}
+              band={passed ? null : bands?.[stop.index]}
+              className={`shrink-0 text-sm ${mark || end ? "font-semibold" : "text-muted"}`}
+            />
           </li>
         );
       })}
