@@ -379,6 +379,14 @@ works out stop-to-stop travel times from the stops each bus reports passing
 (fixes from 9 December 2026 on); it runs by hand for now. Together they let
 measured arrivals be compared with what riders were shown.
 
+#### Models
+
+`ops/ml/` holds models trained on a local copy of the archive: arrival times
+(LightGBM), wait-or-walk choices, road disruptions, what each bus is doing,
+and where riders board and get off. `uv run python fetch.py` copies the
+archive to `ops/ml/data/`; each model runs with `uv run python <model>.py`
+and has a `test_<model>.py`. None of them run in production yet.
+
 #### Usual ride times
 
 After the catalog, the compactor works out how long buses took between two
