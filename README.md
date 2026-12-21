@@ -371,6 +371,14 @@ and `ARCHIVE_R2_ACCOUNT_ID`, `ARCHIVE_R2_ACCESS_KEY_ID` and
 `Range` from any origin so the browser shell can read it, and don't let your
 CDN cache 404s for `.parquet` files.
 
+#### Timetables and segment times
+
+Each hourly reference publish also keeps the day's timetables, bus assignments
+included, at `raw/timetables/<date>/<HHMM>.json`. `ops/archive/segments.py`
+works out stop-to-stop travel times from the stops each bus reports passing
+(fixes from 9 December 2026 on); it runs by hand for now. Together they let
+measured arrivals be compared with what riders were shown.
+
 #### Usual ride times
 
 After the catalog, the compactor works out how long buses took between two
@@ -385,8 +393,8 @@ Ride times come from bus positions and haven't been checked against a stopwatch
 at the roadside. Before adding a pair to `PAIRS`, compare its passages with the
 traces, and pick checkpoints on straight road away from terminals.
 
-Run the checks with `python test_history.py` and `python test_compact.py` from
-`ops/archive/`.
+Run the checks with `python test_history.py`, `python test_compact.py` and
+`python test_segments.py` from `ops/archive/`.
 
 ### Places and walking paths
 
