@@ -199,10 +199,11 @@ def build_catalog(path, public_url, live_url, today_file, today_start_ms, days, 
             "ON f.route_id = codes.route_id"
         )
 
+    # Days compacted before a column was added lack it, so files are matched by column name.
     urls = [cache_key(f"{public_url}/fixes/date={day}/fixes.parquet", 1) for day in sorted(days)]
     empty = "SELECT " + ", ".join(f"NULL::{t} AS {k}" for k, t in COLUMNS.items()) + " WHERE false"
     source = (
-        f"read_parquet([{', '.join(quote(u) for u in urls)}], hive_partitioning = false)"
+        f"read_parquet([{', '.join(quote(u) for u in urls)}], hive_partitioning = false, union_by_name = true)"
         if urls
         else f"({empty})"
     )

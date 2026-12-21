@@ -105,6 +105,28 @@ def test_compacts_finished_days_and_builds_a_working_catalog():
         assert "compacted" not in rerun, rerun
 
 
+def test_an_older_day_without_newer_columns_keeps_them_for_later_days():
+    with tempfile.TemporaryDirectory() as root:
+        older = os.path.join(root, "fixes", "date=2026-10-10")
+        os.makedirs(older)
+        con = duckdb.connect()
+        con.execute(f"COPY (SELECT 'old' AS bus_id, 6.9 AS lat, 79.9 AS lng, 1000::BIGINT AS reported_at, "
+                    f"1500::BIGINT AS received_at) TO '{older}/fixes.parquet' (FORMAT parquet)")
+        con.close()
+        write_chunk(root, "2026-10-11", "120000-a.ndjson.gz", [row("new", 2000, stop_id="s1", at_stop=True)])
+        today_file = os.path.join(root, "today.ndjson.gz")
+        with gzip.open(today_file, "wt") as handle:
+            handle.write("")
+
+        run(root, today_file)
+
+        con = duckdb.connect()
+        con.execute(f"ATTACH '{root}/catalog/metro.duckdb' AS metro (READ_ONLY)")
+        stops = con.execute("SELECT bus_id, stop_id, at_stop FROM metro.fixes ORDER BY bus_id").fetchall()
+        assert stops == [("new", "s1", True), ("old", None, None)], stops
+        con.close()
+
+
 def test_today_combines_the_hourly_file_and_the_live_file_without_repeats():
     with tempfile.TemporaryDirectory() as root:
         hour = 3_600_000
