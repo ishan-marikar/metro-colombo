@@ -1,0 +1,15 @@
+[project]
+name = "metro-ml"
+version = "0.0.0"
+description = "Models trained on the fleet archive"
+requires-python = ">=3.11"
+dependencies = [
+  "duckdb==1.5.6",
+  "lightgbm>=4.5",
+  "numpy>=2",
+  "pandas>=2.2",
+  "pyarrow>=17",
+]
+
+[tool.uv]
+package = false
