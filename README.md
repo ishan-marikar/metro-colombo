@@ -71,7 +71,10 @@ times or calendar yet, so trip planners that need a complete feed can't use
 it; it's enough to draw the network and the buses on it.
 
 **The fleet archive.** Every bus position since 12 October 2026 is recorded
-and published as Parquet with a DuckDB catalog on top. Query it from your
+and published as Parquet with a DuckDB catalog on top, except between 21 October and
+9 December 2026: this site's access to the live feed was taken away, and
+recording started again once Lanka Metro Transit reworked their system and the
+site moved to their guest tokens. Query it from your
 laptop or straight from the browser on the [Data page](https://metro.manasa.ai/data):
 
 ```sql

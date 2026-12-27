@@ -337,7 +337,11 @@ export default function DataDocs() {
         </p>
         <p className="text-muted">
           It holds bus positions and the load counts buses report, nothing about
-          passengers. Prefer plain HTTP calls? See the{" "}
+          passengers. There is no data between 21 October and 9 December 2026:
+          this site's access to the live feed was taken away, and recording
+          started again once Lanka Metro Transit reworked their system and the
+          site moved to their guest tokens. Queries across those dates come back
+          empty. Prefer plain HTTP calls? See the{" "}
           <Link className={HEADER_LINK} to="/docs">
             API
           </Link>

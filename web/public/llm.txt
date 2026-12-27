@@ -68,7 +68,9 @@ request), 404 (unknown route or path), or 502 (upstream unavailable).
 ## Fleet archive
 
 Every live position since 12 October 2026 is published as Parquet with a
-DuckDB catalog. In DuckDB: `ATTACH 'https://metro.manasa.ai/' AS metro;` then
+DuckDB catalog. There is no data between 21 October and 9 December 2026: this site's access
+to the live feed was taken away, and recording started again once Lanka Metro
+Transit reworked their system and the site moved to their guest tokens. In DuckDB: `ATTACH 'https://metro.manasa.ai/' AS metro;` then
 query views such as `metro.fixes_today`. https://metro.manasa.ai/data lists
 the tables and columns.
 
