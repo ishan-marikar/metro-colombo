@@ -372,7 +372,8 @@ To run your own with `apps/node`, point it at an R2 bucket (`S3_ENDPOINT`,
 `ARCHIVE_ROOT=r2://<bucket>`, `ARCHIVE_PUBLIC_URL` (the same public domain)
 and `ARCHIVE_R2_ACCOUNT_ID`, `ARCHIVE_R2_ACCESS_KEY_ID` and
 `ARCHIVE_R2_SECRET_ACCESS_KEY`; the compactor speaks R2 only. Give the bucket a CORS rule allowing `GET` and `HEAD` with
-`Range` from any origin so the browser shell can read it, and don't let your
+`Range`, `If-Match` and `If-Range` from any origin so the browser shell can read it, leave `ETag` out of the
+exposed headers until [duckdb-wasm#2306](https://github.com/duckdb/duckdb-wasm/issues/2306) is fixed, and don't let your
 CDN cache 404s for `.parquet` files.
 
 #### Timetables and segment times
