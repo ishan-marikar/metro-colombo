@@ -66,6 +66,7 @@ export const harness = async (
   const ui =
     options.ui ??
     UiIndex.of({
+      html: Effect.succeed("<!doctype html><title>Metro</title>"),
       response: Effect.sync(() =>
         HttpServerResponse.text("<!doctype html><title>Metro</title>", {
           contentType: "text/html",

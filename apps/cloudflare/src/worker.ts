@@ -35,21 +35,25 @@ const fleetClient = (env: Env) =>
     ),
   });
 
-const assetsIndex = (env: Env) =>
-  UiIndex.of({
-    response: Effect.promise(async () => {
-      const page = await env.ASSETS.fetch(
-        new Request("https://assets.invalid/"),
-      );
-      const html = await page.text();
-      return page.ok
-        ? HttpServerResponse.text(html, { contentType: "text/html" })
-        : HttpServerResponse.text("The web app isn't deployed.", {
+const assetsIndex = (env: Env) => {
+  const page = Effect.promise(async () => {
+    const found = await env.ASSETS.fetch(
+      new Request("https://assets.invalid/"),
+    );
+    return found.ok ? await found.text() : undefined;
+  });
+  return UiIndex.of({
+    html: page,
+    response: Effect.map(page, (html) =>
+      html === undefined
+        ? HttpServerResponse.text("The web app isn't deployed.", {
             status: 404,
             headers: { "cache-control": "no-store" },
-          });
-    }),
+          })
+        : HttpServerResponse.text(html, { contentType: "text/html" }),
+    ),
   });
+};
 
 export const siteLayer = (env: Env) =>
   SiteRoutes.pipe(

@@ -113,7 +113,17 @@ test("the staging Worker writes only to the staging bucket, on workers.dev, repl
     directory: "../../web/dist",
     binding: "ASSETS",
     not_found_handling: "single-page-application",
-    run_worker_first: ["/", "/.wal", "/api/*", "/fleet/*"],
+    run_worker_first: [
+      "/",
+      "/.wal",
+      "/api/*",
+      "/fleet/*",
+      "/routes",
+      "/routes/*",
+      "/stops",
+      "/stops/*",
+      "/sitemap.xml",
+    ],
   });
 });
 

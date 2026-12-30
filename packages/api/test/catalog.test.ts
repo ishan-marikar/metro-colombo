@@ -184,6 +184,7 @@ test(
 test("a missing app index keeps its own status and cache-control", async () => {
   const { get } = await site(origin().client, {
     ui: UiIndex.of({
+      html: Effect.succeed(undefined),
       response: Effect.succeed(
         HttpServerResponse.text("missing", {
           status: 404,
@@ -202,7 +203,7 @@ test(
   { timeout: 2_000 },
   async () => {
     const { get, time } = await site(origin().client, {
-      ui: UiIndex.of({ response: Effect.never }),
+      ui: UiIndex.of({ html: Effect.never, response: Effect.never }),
     });
     const pending = get("/", { headers: { "user-agent": "Mozilla/5.0" } });
     for (let tries = 0; time.pending() === 0 && tries < 500; tries++)
@@ -216,7 +217,10 @@ test(
 
 test("an app index that throws is a 502", async () => {
   const { get } = await site(origin().client, {
-    ui: UiIndex.of({ response: Effect.die(new Error("index exploded")) }),
+    ui: UiIndex.of({
+      html: Effect.die(new Error("index exploded")),
+      response: Effect.die(new Error("index exploded")),
+    }),
   });
   const response = await get("/", { headers: { "user-agent": "Mozilla/5.0" } });
   assert.equal(response.status, 502);

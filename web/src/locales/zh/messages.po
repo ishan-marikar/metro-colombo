@@ -85,6 +85,8 @@ msgid "{between} between buses, with {walking} to walk and {margin} to board"
 msgstr "两车相隔 {between},其中步行 {walking},留给上车的时间为 {margin}"
 
 #: src/components/RoutesPanel.tsx:75
+#: src/RoutePages.tsx:183
+#: src/RoutePages.tsx:220
 msgid "{count, plural, one {# stop} other {# stops}}"
 msgstr "{count, plural, other {# 个站点}}"
 
@@ -132,6 +134,7 @@ msgid "{left, plural, one {{plate} is # stop from {board}} other {{plate} is # s
 msgstr "{left, plural, =1 {{plate} 离 {board} 还有 # 站} other {{plate} 离 {board} 还有 # 站}}"
 
 #: src/components/RoutesPanel.tsx:83
+#: src/RoutePages.tsx:136
 msgid "{live} live"
 msgstr "{live} 辆实时"
 
@@ -150,6 +153,10 @@ msgstr "{name} · 步行 {walk}"
 #: src/components/SpotStop.tsx:60
 msgid "{name} · nearby, {distance} in a straight line"
 msgstr "{name} · 在附近,直线距离 {distance}"
+
+#: src/StopPages.tsx:158
+msgid "{name} bus stop"
+msgstr "{name} 公交站"
 
 #: src/components/TrackingPanel.tsx:201
 msgid "{plate} is at {board}"
@@ -258,7 +265,7 @@ msgstr "到达时间"
 msgid "Arrive by (Sri Lanka time)"
 msgstr "到达时间(斯里兰卡时间)"
 
-#: src/App.tsx:959
+#: src/App.tsx:994
 msgid "Arrive by {arrivalClock}"
 msgstr "{arrivalClock} 前到达"
 
@@ -287,6 +294,7 @@ msgctxt "month"
 msgid "Aug"
 msgstr "8月"
 
+#: src/RoutePages.tsx:62
 #: src/routes/__root.tsx:18
 msgid "Back to the map"
 msgstr "返回地图"
@@ -322,15 +330,18 @@ msgstr "公交车已到"
 msgid "Bus live"
 msgstr "公交车实时"
 
-#: src/App.tsx:1238
+#: src/App.tsx:1273
 msgid "Bus route map"
 msgstr "公交线路地图"
 
-#: src/App.tsx:729
+#: src/App.tsx:758
+#: src/App.tsx:887
+#: src/RoutePages.tsx:113
+#: src/RoutePages.tsx:275
 msgid "Bus routes"
 msgstr "公交线路"
 
-#: src/App.tsx:925
+#: src/App.tsx:960
 msgctxt "tab"
 msgid "Bus routes"
 msgstr "公交线路"
@@ -343,6 +354,11 @@ msgstr "公交站"
 #: src/components/SpotStop.tsx:33
 msgid "Bus stop for this place"
 msgstr "此地点的公交站"
+
+#: src/RoutePages.tsx:120
+#: src/StopPages.tsx:133
+msgid "Bus stops"
+msgstr "公交站"
 
 #: src/components/DepartureBoard.tsx:198
 msgid "Bus times aren’t available right now."
@@ -360,6 +376,10 @@ msgstr "今天比较慢:最近几趟用了 {tookToday},比平时多 {off}。"
 msgid "Buses for your trip"
 msgstr "适合你行程的公交车"
 
+#: src/StopPages.tsx:178
+msgid "Buses from here"
+msgstr "从这里出发的公交车"
+
 #: src/components/SavedPlacesEditor.tsx:185
 msgid "Cancel"
 msgstr "取消"
@@ -368,7 +388,7 @@ msgstr "取消"
 msgid "Change bus at {changeName}"
 msgstr "在 {changeName} 换乘"
 
-#: src/App.tsx:784
+#: src/App.tsx:813
 msgid "Change this place"
 msgstr "更改此地点"
 
@@ -380,7 +400,7 @@ msgstr "更改{name}的位置"
 msgid "Check both stops and choose today or a later date."
 msgstr "请检查两个站点,并选择今天或之后的日期。"
 
-#: src/App.tsx:462
+#: src/App.tsx:478
 msgid "Check stop"
 msgstr "请检查站点"
 
@@ -388,7 +408,7 @@ msgstr "请检查站点"
 msgid "Choose a different destination from your starting stop."
 msgstr "请选择与起点不同的目的地。"
 
-#: src/App.tsx:782
+#: src/App.tsx:811
 #: src/components/StopPicker.tsx:570
 msgid "Choose a point on the map"
 msgstr "在地图上选点"
@@ -405,7 +425,7 @@ msgstr "选择你要下车的地方。"
 msgid "Choose your starting stop and destination to find a journey."
 msgstr "选择起点站和目的地,查找行程。"
 
-#: src/App.tsx:1046
+#: src/App.tsx:1081
 msgctxt "recent trips"
 msgid "Clear"
 msgstr "清除"
@@ -419,7 +439,7 @@ msgstr "清除{label}"
 msgid "Clear saved places"
 msgstr "清除已保存的地点"
 
-#: src/App.tsx:1344
+#: src/App.tsx:1379
 #: src/components/PlaceSheet.tsx:123
 #: src/components/StopPicker.tsx:669
 msgid "Close"
@@ -509,11 +529,19 @@ msgstr "节日吉庆（Eid Mubarak）"
 msgid "End trip"
 msgstr "结束行程"
 
+#: src/RoutePages.tsx:160
+msgid "Every route, its stops and where its buses are now."
+msgstr "每条线路、沿途站点以及公交车现在的位置。"
+
+#: src/StopPages.tsx:70
+msgid "Every stop and the routes that call there."
+msgstr "每个站点以及停靠该站的线路。"
+
 #: src/components/DemoNotice.tsx:54
 msgid "Everything on this site is a replay of real buses recorded on {day}. The buses on the map are not where they are right now, and arrival times and crowding are from that day."
 msgstr "本网站上的所有内容都是 {day} 记录的真实公交回放。地图上的公交并非其当前位置，到站时间和拥挤程度也来自当天。"
 
-#: src/App.tsx:913
+#: src/App.tsx:948
 msgid "Explore Metro"
 msgstr "探索 Metro"
 
@@ -538,15 +566,20 @@ msgstr "2月"
 msgid "Filling up"
 msgstr "渐满"
 
-#: src/App.tsx:806
+#: src/App.tsx:835
 msgid "Find a place"
 msgstr "查找地点"
 
-#: src/App.tsx:1079
+#: src/StopPages.tsx:81
+#: src/StopPages.tsx:82
+msgid "Find a stop"
+msgstr "查找站点"
+
+#: src/App.tsx:1114
 msgid "Find buses for the way back, from {end} to {start}"
 msgstr "查找返程公交车:{end} 至 {start}"
 
-#: src/App.tsx:1065
+#: src/App.tsx:1100
 msgid "Find buses from {start} to {end}"
 msgstr "查找公交车:{start} 至 {end}"
 
@@ -630,6 +663,7 @@ msgid "From {start} → here"
 msgstr "{start} → 这里"
 
 #: src/components/RoutesPanel.tsx:210
+#: src/RoutePages.tsx:219
 msgid "from {startName}"
 msgstr "从 {startName}"
 
@@ -783,11 +817,19 @@ msgstr "保持当前选择"
 msgid "Language"
 msgstr "语言"
 
-#: src/App.tsx:1333
+#: src/RoutePages.tsx:157
+msgid "Lanka Metro bus routes"
+msgstr "Lanka Metro 公交线路"
+
+#: src/StopPages.tsx:67
+msgid "Lanka Metro bus stops"
+msgstr "Lanka Metro 公交站"
+
+#: src/App.tsx:1368
 msgid "Lanka Metro isn’t sending this route line right now."
 msgstr "Lanka Metro 目前没有提供这条线路的路线图。"
 
-#: src/App.tsx:961
+#: src/App.tsx:996
 #: src/components/TripForm.tsx:127
 msgid "Last buses"
 msgstr "末段班次"
@@ -860,11 +902,11 @@ msgstr "实时预估"
 msgid "Live position lost; showing schedule"
 msgstr "已丢失实时位置;显示时刻表"
 
-#: src/App.tsx:1154
+#: src/App.tsx:1189
 msgid "Load missing stops"
 msgstr "加载缺失的站点"
 
-#: src/App.tsx:1101
+#: src/App.tsx:1136
 msgid "Loading bus routes…"
 msgstr "正在加载公交线路…"
 
@@ -872,7 +914,7 @@ msgstr "正在加载公交线路…"
 msgid "Loading bus times…"
 msgstr "正在加载发车时间…"
 
-#: src/App.tsx:1243
+#: src/App.tsx:1278
 #: src/components/MapView.tsx:1665
 msgid "Loading map…"
 msgstr "正在加载地图…"
@@ -939,7 +981,7 @@ msgstr "5月"
 msgid "Merry Christmas"
 msgstr "圣诞快乐"
 
-#: src/App.tsx:1185
+#: src/App.tsx:1220
 msgid "Metro home"
 msgstr "Metro 首页"
 
@@ -976,7 +1018,7 @@ msgstr "{name}的名称"
 msgid "near {nearName}"
 msgstr "靠近 {nearName}"
 
-#: src/App.tsx:507
+#: src/App.tsx:523
 msgid "Near you"
 msgstr "你附近"
 
@@ -1011,6 +1053,7 @@ msgid "Next buses, scheduled times"
 msgstr "接下来的班次(时刻表时间)"
 
 #: src/components/TrackingPanel.tsx:234
+#: src/StopPages.tsx:206
 msgid "Next stop: {alight}"
 msgstr "下一站:{alight}"
 
@@ -1054,6 +1097,10 @@ msgstr "今天已没有后续班次"
 msgid "No scheduled journeys found"
 msgstr "未找到班次行程"
 
+#: src/StopPages.tsx:89
+msgid "No stop matches that."
+msgstr "没有匹配的站点。"
+
 #: src/components/ConsentPrompt.tsx:64
 msgid "No thanks"
 msgstr "不用了"
@@ -1066,13 +1113,17 @@ msgstr "没有可显示的时间。"
 msgid "None heading this way right now · {elsewhere} on the other direction"
 msgstr "目前没有开往这个方向的车 · 另一方向有 {elsewhere} 辆"
 
-#: src/App.tsx:826
+#: src/App.tsx:855
 msgid "Not affiliated with <0>Lanka Metro Transit</0> or the official <1>LMT GO app</1>."
 msgstr "与 <0>Lanka Metro Transit</0> 及官方 <1>LMT GO 应用</1>无关联。"
 
 #: src/components/JourneyResults.tsx:833
 msgid "Not every bus assigned yet"
 msgstr "部分公交车尚未分配"
+
+#: src/RoutePages.tsx:89
+msgid "Not run by Lanka Metro Transit. For planning trips, not for tickets or official service information."
+msgstr "并非由 Lanka Metro Transit 运营。仅供规划行程，不提供购票或官方服务信息。"
 
 #: src/i18n.ts:58
 msgctxt "month"
@@ -1104,7 +1155,7 @@ msgstr "正在途中"
 msgid "On your way to {alight}"
 msgstr "正前往 {alight}"
 
-#: src/App.tsx:1098
+#: src/App.tsx:1133
 msgid "Open a route to see its stops and where its buses are now."
 msgstr "打开一条线路,查看它的站点和公交车当前位置。"
 
@@ -1136,7 +1187,7 @@ msgstr "面板:已最小化"
 msgid "Pick a date"
 msgstr "选择日期"
 
-#: src/App.tsx:454
+#: src/App.tsx:470
 #: src/components/PlaceSheet.tsx:89
 #: src/components/SavedPlacesEditor.tsx:64
 msgid "Pinned place"
@@ -1150,11 +1201,11 @@ msgstr "标记和名称只保存在此设备上。"
 msgid "Places · © OpenStreetMap contributors"
 msgstr "地点 · © OpenStreetMap 贡献者"
 
-#: src/App.tsx:920
+#: src/App.tsx:955
 msgid "Plan a trip"
 msgstr "规划行程"
 
-#: src/App.tsx:729
+#: src/App.tsx:758
 msgid "Plan your bus trip"
 msgstr "规划你的公交行程"
 
@@ -1175,7 +1226,7 @@ msgstr "下午"
 msgid "Point north"
 msgstr "指向北方"
 
-#: src/App.tsx:508
+#: src/App.tsx:524
 msgid "Popular"
 msgstr "热门"
 
@@ -1203,11 +1254,11 @@ msgstr "公共假日"
 msgid "Reach {toName} at {reachAt}"
 msgstr "{reachAt} 到达{toName}"
 
-#: src/App.tsx:506
+#: src/App.tsx:522
 msgid "Recent"
 msgstr "最近"
 
-#: src/App.tsx:1043
+#: src/App.tsx:1078
 msgid "Recent trips"
 msgstr "最近行程"
 
@@ -1256,7 +1307,7 @@ msgstr "周六"
 msgid "Saturdays"
 msgstr "周六"
 
-#: src/App.tsx:790
+#: src/App.tsx:819
 msgid "Save this place"
 msgstr "保存此地点"
 
@@ -1264,7 +1315,7 @@ msgstr "保存此地点"
 msgid "Save to starred places"
 msgstr "保存到收藏地点"
 
-#: src/App.tsx:501
+#: src/App.tsx:517
 #: src/components/SavedPlacesEditor.tsx:82
 msgid "Saved places"
 msgstr "已保存的地点"
@@ -1291,6 +1342,10 @@ msgstr "时刻表发车时间"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "搜索,或移动地图,直到标记对准入口。"
 
+#: src/RoutePages.tsx:302
+msgid "See {line} buses live on the map"
+msgstr "在地图上实时查看 {line} 公交车"
+
 #: src/components/BusCard.tsx:287
 msgid "See all stops"
 msgstr "查看所有站点"
@@ -1298,6 +1353,10 @@ msgstr "查看所有站点"
 #: src/components/StopCard.tsx:163
 msgid "See on Google Maps"
 msgstr "在 Google Maps 上查看"
+
+#: src/StopPages.tsx:171
+msgid "See the next buses from {name}"
+msgstr "查看从 {name} 出发的下一班公交车"
 
 #: src/i18n.ts:56
 msgctxt "month"
@@ -1308,11 +1367,11 @@ msgstr "9月"
 msgid "Served by"
 msgstr "途经线路"
 
-#: src/App.tsx:859
+#: src/App.tsx:894
 msgid "Service status"
 msgstr "服务状态"
 
-#: src/App.tsx:486
+#: src/App.tsx:502
 msgid "Set {name}"
 msgstr "设置{name}"
 
@@ -1369,7 +1428,7 @@ msgstr "显示明天的公交车"
 msgid "Some map content could not load. The map or network connection may be unavailable. You can still plan your journey."
 msgstr "部分地图内容无法加载。地图或网络连接可能不可用。你仍可规划行程。"
 
-#: src/App.tsx:1158
+#: src/App.tsx:1193
 msgid "Some stops couldn’t be loaded. Search may be incomplete."
 msgstr "部分站点无法加载,搜索结果可能不完整。"
 
@@ -1446,6 +1505,14 @@ msgstr "地图需要网络连接和浏览器的 WebGL 支持。你仍可选择�
 #: src/components/RoutesPanel.tsx:237
 msgid "The stops couldn’t be loaded."
 msgstr "无法加载站点。"
+
+#: src/RoutePages.tsx:283
+msgid "There's no route {code}"
+msgstr "没有 {code} 这条线路"
+
+#: src/StopPages.tsx:139
+msgid "There's no stop by that name"
+msgstr "没有这个名称的站点"
 
 #: src/components/SavedPlacesEditor.tsx:170
 msgid "This also clears {used}."
@@ -1549,8 +1616,8 @@ msgstr "从 {start} 到这个站点的行程"
 msgid "Trip from this stop to {end}"
 msgstr "从这个站点到 {end} 的行程"
 
-#: src/App.tsx:1140
-#: src/App.tsx:1339
+#: src/App.tsx:1175
+#: src/App.tsx:1374
 #: src/components/DepartureBoard.tsx:200
 #: src/components/JourneyResults.tsx:1030
 #: src/components/JourneyResults.tsx:1061
@@ -1577,7 +1644,7 @@ msgstr "周二"
 msgid "Turn off festive touches"
 msgstr "关闭节日装饰"
 
-#: src/App.tsx:808
+#: src/App.tsx:837
 #: src/components/TripForm.tsx:295
 msgid "Type a stop or a place"
 msgstr "输入站点或地点"
@@ -1594,7 +1661,7 @@ msgstr "使用我的位置"
 msgid "Use my location for the nearest stop"
 msgstr "用我的位置查找最近的站点"
 
-#: src/App.tsx:790
+#: src/App.tsx:819
 msgid "Use this place"
 msgstr "使用此地点"
 
@@ -1619,7 +1686,7 @@ msgstr "不含从{fromName}出发的步行时间"
 msgid "Walk to {toName} not included"
 msgstr "不含到{toName}的步行时间"
 
-#: src/App.tsx:1144
+#: src/App.tsx:1179
 msgid "We can’t connect to Metro right now."
 msgstr "目前无法连接到 Metro。"
 
@@ -1657,7 +1724,7 @@ msgstr "工作日"
 msgid "What we collect"
 msgstr "我们收集什么"
 
-#: src/App.tsx:783
+#: src/App.tsx:812
 msgid "Where is {slotName}?"
 msgstr "{slotName}在哪里?"
 
@@ -1665,12 +1732,12 @@ msgstr "{slotName}在哪里?"
 msgid "Where this comes from"
 msgstr "数据来源"
 
-#: src/App.tsx:898
+#: src/App.tsx:933
 #: src/components/TripForm.tsx:294
 msgid "Where to?"
 msgstr "去哪里?"
 
-#: src/App.tsx:991
+#: src/App.tsx:1026
 #: src/components/JourneyResults.tsx:1043
 msgid "Where would you like to go?"
 msgstr "你想去哪里?"
@@ -1687,6 +1754,10 @@ msgstr "经你同意,我们会统计应用的使用情况,比如大家搜索了�
 msgctxt "saved place"
 msgid "Work"
 msgstr "公司"
+
+#: src/RoutePages.tsx:70
+msgid "You are here"
+msgstr "当前位置"
 
 #: src/components/ConsentPrompt.tsx:70
 msgid "You can change this any time from “Privacy choices” at the bottom of the page."

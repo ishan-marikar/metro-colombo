@@ -38,7 +38,10 @@ and live positions, in a web page anyone can open without signing up.
 - **Driver view.** A third-person camera that chases the bus you're following.
   There is no good reason for this. It's fun.
 - **Browse routes.** Each route's stops in order, both directions, and the
-  buses on it right now.
+  buses on it right now. Every route and every stop also has its own page,
+  such as [`/routes/CM01`](https://metro.manasa.ai/routes/CM01) and
+  [`/stops/battaramulla`](https://metro.manasa.ai/stops/battaramulla), in
+  English, Sinhala and Tamil.
 - **Your language.** English, Sinhala and Tamil, plus Hindi, Russian, Chinese,
   Japanese, German, French and (as a joke) Latin. Stop search works in English,
   Sinhala and Tamil.
@@ -455,6 +458,7 @@ passing the call on.
 | `UPSTREAM`                                | none (required)                     | `public` for `/public/network` + `/public/timetable`, or `proxy` another instance's `/api` |
 | `UPSTREAM_PROXY_URL`                      | none                                | the instance to proxy, e.g. `https://metro.manasa.ai`                                      |
 | `PUBLIC_DATA_URL`                         | none (required)                     | public URL of the data bucket, for the DuckDB catalog                                      |
+| `PUBLIC_SITE_URL`                         | `https://metro.manasa.ai`           | the address search engines are pointed at, in page links and the sitemap                   |
 | `FLEET_SECRET`                            | none (admin endpoints off)          | the bearer for `/fleet/status` and `/fleet/restart`                                        |
 | `METRO_RELAY_URL` / `METRO_RELAY_SECRET`  | none (call upstream directly)       | relay for the guest token, network and snapshot calls                                      |
 | `ALERT_WEBHOOK_URL`                       | none (log only)                     | where feed and archive alerts are POSTed, e.g. an ntfy topic                               |

@@ -1,6 +1,7 @@
 export * from "./catalog.js";
 export * from "./config.js";
 export * from "./journey.js";
+export * from "./pages.js";
 export * from "./reader.js";
 export * from "./reference-routes.js";
 export * from "./responses.js";

@@ -12,6 +12,7 @@ export const nodeUiIndex = (webDist: string) =>
     ).pipe(
       Effect.map((html) =>
         UiIndex.of({
+          html: Effect.succeed(html),
           response: Effect.sync(() =>
             html === undefined
               ? HttpServerResponse.text(

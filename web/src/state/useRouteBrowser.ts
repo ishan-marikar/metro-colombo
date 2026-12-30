@@ -24,6 +24,11 @@ export function useRouteBrowser(routes: Route[]) {
     },
     [setDetailOpen],
   );
+  // For a link that already carries the open flag in its address.
+  const show = useCallback((code: string) => {
+    setOpenCode(code);
+    setDirectionIndex(0);
+  }, []);
   const close = useCallback(() => setDetailOpen(false), [setDetailOpen]);
 
   const showRouteOf = useCallback(
@@ -44,6 +49,7 @@ export function useRouteBrowser(routes: Route[]) {
     routeCode,
     directionIndex,
     open,
+    show,
     close,
     changeDirection: setDirectionIndex,
     showRouteOf,

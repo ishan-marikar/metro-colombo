@@ -119,6 +119,7 @@ import {
 
 const FOOTER_LINK =
   "font-semibold underline underline-offset-2 hover-fine:text-ink";
+import { stopSlug } from "./lib/routeLink";
 import { stopName } from "./types";
 const MapView = lazy(() => import("./components/MapView"));
 
@@ -178,6 +179,21 @@ function Home() {
   const placing = usePlacing(catalog.stops, trip, savedPlaces);
   const live = useLiveBuses(routeCodeById);
   const browser = useRouteBrowser(routes);
+  // A route's own page links here with ?line=CM01. One replace, so Back returns to that page.
+  const linkedLine = useSearch({ from: "/" }).line;
+  const showLinked = browser.show;
+  useEffect(() => {
+    if (!linkedLine || routes.length === 0) return;
+    const known = routes.some((route) => route.code === linkedLine);
+    if (known) {
+      setTab("routes");
+      showLinked(linkedLine);
+    }
+    void navigate({
+      search: ({ line: _, ...rest }) => (known ? { ...rest, route: 1 } : rest),
+      replace: true,
+    });
+  }, [linkedLine, routes, showLinked, navigate]);
   const { selectedJourney, request, journey, showResults } = trip;
   const { buses, routeCodeOf } = live;
   const tracking = useTracking({
@@ -605,6 +621,19 @@ function Home() {
     setSelectedStop(stop);
     setStopFromKeyboard(keyboard);
   };
+  // A stop's own page links here with ?stop=colombo-fort.
+  const linkedStop = useSearch({ from: "/" }).stop;
+  useEffect(() => {
+    if (!linkedStop || catalog.loading) return;
+    const found = catalog.stops.find(
+      (item) => stopSlug(item.stop_name_en) === linkedStop,
+    );
+    if (found) {
+      setSelectedStop(found);
+      setStopFromKeyboard(false);
+    }
+    void navigate({ search: ({ stop: _, ...rest }) => rest, replace: true });
+  }, [linkedStop, catalog.loading, catalog.stops, navigate]);
   const closeStop = () => {
     setSelectedStop(null);
     if (snapBeforeStop.current) setSnap(snapBeforeStop.current);
@@ -850,6 +879,12 @@ function Home() {
           to="/data"
         >
           Data
+        </Link>
+        <Link
+          className={`${FOOTER_LINK} min-h-9 max-md:inline-flex max-md:items-center md:min-h-0`}
+          to="/routes"
+        >
+          {t`Bus routes`}
         </Link>
         <PrivacyChoicesLink className="min-h-9 max-md:inline-flex max-md:items-center md:min-h-0" />
         <a

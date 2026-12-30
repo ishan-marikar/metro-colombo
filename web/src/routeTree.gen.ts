@@ -12,6 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DataRouteImport } from './routes/data'
 import { Route as DocsRouteImport } from './routes/docs'
+import { Route as RoutesIndexRouteImport } from './routes/routes.index'
+import { Route as RoutesCodeRouteImport } from './routes/routes.$code'
+import { Route as StopsIndexRouteImport } from './routes/stops.index'
+import { Route as StopsSlugRouteImport } from './routes/stops.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +32,93 @@ const DocsRoute = DocsRouteImport.update({
   path: '/docs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RoutesIndexRoute = RoutesIndexRouteImport.update({
+  id: '/routes/',
+  path: '/routes/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoutesCodeRoute = RoutesCodeRouteImport.update({
+  id: '/routes/$code',
+  path: '/routes/$code',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StopsIndexRoute = StopsIndexRouteImport.update({
+  id: '/stops/',
+  path: '/stops/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const StopsSlugRoute = StopsSlugRouteImport.update({
+  id: '/stops/$slug',
+  path: '/stops/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/data': typeof DataRoute
   '/docs': typeof DocsRoute
+  '/routes/$code': typeof RoutesCodeRoute
+  '/stops/$slug': typeof StopsSlugRoute
+  '/routes/': typeof RoutesIndexRoute
+  '/stops/': typeof StopsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/data': typeof DataRoute
   '/docs': typeof DocsRoute
+  '/routes/$code': typeof RoutesCodeRoute
+  '/stops/$slug': typeof StopsSlugRoute
+  '/routes': typeof RoutesIndexRoute
+  '/stops': typeof StopsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/data': typeof DataRoute
   '/docs': typeof DocsRoute
+  '/routes/$code': typeof RoutesCodeRoute
+  '/stops/$slug': typeof StopsSlugRoute
+  '/routes/': typeof RoutesIndexRoute
+  '/stops/': typeof StopsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/data' | '/docs'
+  fullPaths:
+    | '/'
+    | '/data'
+    | '/docs'
+    | '/routes/$code'
+    | '/stops/$slug'
+    | '/routes/'
+    | '/stops/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/data' | '/docs'
-  id: '__root__' | '/' | '/data' | '/docs'
+  to:
+    | '/'
+    | '/data'
+    | '/docs'
+    | '/routes/$code'
+    | '/stops/$slug'
+    | '/routes'
+    | '/stops'
+  id:
+    | '__root__'
+    | '/'
+    | '/data'
+    | '/docs'
+    | '/routes/$code'
+    | '/stops/$slug'
+    | '/routes/'
+    | '/stops/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DataRoute: typeof DataRoute
   DocsRoute: typeof DocsRoute
+  RoutesCodeRoute: typeof RoutesCodeRoute
+  StopsSlugRoute: typeof StopsSlugRoute
+  RoutesIndexRoute: typeof RoutesIndexRoute
+  StopsIndexRoute: typeof StopsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +144,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DocsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/routes/': {
+      id: '/routes/'
+      path: '/routes'
+      fullPath: '/routes/'
+      preLoaderRoute: typeof RoutesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/routes/$code': {
+      id: '/routes/$code'
+      path: '/routes/$code'
+      fullPath: '/routes/$code'
+      preLoaderRoute: typeof RoutesCodeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stops/': {
+      id: '/stops/'
+      path: '/stops'
+      fullPath: '/stops/'
+      preLoaderRoute: typeof StopsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/stops/$slug': {
+      id: '/stops/$slug'
+      path: '/stops/$slug'
+      fullPath: '/stops/$slug'
+      preLoaderRoute: typeof StopsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +179,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DataRoute: DataRoute,
   DocsRoute: DocsRoute,
+  RoutesCodeRoute: RoutesCodeRoute,
+  StopsSlugRoute: StopsSlugRoute,
+  RoutesIndexRoute: RoutesIndexRoute,
+  StopsIndexRoute: StopsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

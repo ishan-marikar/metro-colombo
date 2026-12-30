@@ -85,6 +85,8 @@ msgid "{between} between buses, with {walking} to walk and {margin} to board"
 msgstr "{between} между автобусами: пешком {walking}, запас на посадку {margin}"
 
 #: src/components/RoutesPanel.tsx:75
+#: src/RoutePages.tsx:183
+#: src/RoutePages.tsx:220
 msgid "{count, plural, one {# stop} other {# stops}}"
 msgstr "{count, plural, one {# остановка} few {# остановки} many {# остановок} other {# остановки}}"
 
@@ -132,6 +134,7 @@ msgid "{left, plural, one {{plate} is # stop from {board}} other {{plate} is # s
 msgstr "{left, plural, one {{plate}: остановок до {board}: #} other {{plate}: остановок до {board}: #}}"
 
 #: src/components/RoutesPanel.tsx:83
+#: src/RoutePages.tsx:136
 msgid "{live} live"
 msgstr "{live} в движении"
 
@@ -150,6 +153,10 @@ msgstr "{name} · {walk} пешком"
 #: src/components/SpotStop.tsx:60
 msgid "{name} · nearby, {distance} in a straight line"
 msgstr "{name} · рядом, {distance} по прямой"
+
+#: src/StopPages.tsx:158
+msgid "{name} bus stop"
+msgstr "Остановка {name}"
 
 #: src/components/TrackingPanel.tsx:201
 msgid "{plate} is at {board}"
@@ -258,7 +265,7 @@ msgstr "Прибыть к"
 msgid "Arrive by (Sri Lanka time)"
 msgstr "Прибыть к (время Шри-Ланки)"
 
-#: src/App.tsx:959
+#: src/App.tsx:994
 msgid "Arrive by {arrivalClock}"
 msgstr "Прибытие к {arrivalClock}"
 
@@ -287,6 +294,7 @@ msgctxt "month"
 msgid "Aug"
 msgstr "авг"
 
+#: src/RoutePages.tsx:62
 #: src/routes/__root.tsx:18
 msgid "Back to the map"
 msgstr "Назад к карте"
@@ -322,15 +330,18 @@ msgstr "Автобус на остановке"
 msgid "Bus live"
 msgstr "Автобус в пути"
 
-#: src/App.tsx:1238
+#: src/App.tsx:1273
 msgid "Bus route map"
 msgstr "Карта маршрута автобуса"
 
-#: src/App.tsx:729
+#: src/App.tsx:758
+#: src/App.tsx:887
+#: src/RoutePages.tsx:113
+#: src/RoutePages.tsx:275
 msgid "Bus routes"
 msgstr "Маршруты автобусов"
 
-#: src/App.tsx:925
+#: src/App.tsx:960
 msgctxt "tab"
 msgid "Bus routes"
 msgstr "Маршруты"
@@ -343,6 +354,11 @@ msgstr "Автобусная остановка"
 #: src/components/SpotStop.tsx:33
 msgid "Bus stop for this place"
 msgstr "Остановка для этого места"
+
+#: src/RoutePages.tsx:120
+#: src/StopPages.tsx:133
+msgid "Bus stops"
+msgstr "Остановки автобусов"
 
 #: src/components/DepartureBoard.tsx:198
 msgid "Bus times aren’t available right now."
@@ -360,6 +376,10 @@ msgstr "Сегодня автобусы едут медленнее: после�
 msgid "Buses for your trip"
 msgstr "Автобусы для вашей поездки"
 
+#: src/StopPages.tsx:178
+msgid "Buses from here"
+msgstr "Автобусы отсюда"
+
 #: src/components/SavedPlacesEditor.tsx:185
 msgid "Cancel"
 msgstr "Отмена"
@@ -368,7 +388,7 @@ msgstr "Отмена"
 msgid "Change bus at {changeName}"
 msgstr "Пересадка на остановке {changeName}"
 
-#: src/App.tsx:784
+#: src/App.tsx:813
 msgid "Change this place"
 msgstr "Изменить это место"
 
@@ -380,7 +400,7 @@ msgstr "Изменить расположение: {name}"
 msgid "Check both stops and choose today or a later date."
 msgstr "Проверьте обе остановки и выберите сегодняшнюю или более позднюю дату."
 
-#: src/App.tsx:462
+#: src/App.tsx:478
 msgid "Check stop"
 msgstr "Проверьте остановку"
 
@@ -388,7 +408,7 @@ msgstr "Проверьте остановку"
 msgid "Choose a different destination from your starting stop."
 msgstr "Выберите пункт назначения, отличный от начальной остановки."
 
-#: src/App.tsx:782
+#: src/App.tsx:811
 #: src/components/StopPicker.tsx:570
 msgid "Choose a point on the map"
 msgstr "Выбрать точку на карте"
@@ -405,7 +425,7 @@ msgstr "Выберите, где вы хотите выйти."
 msgid "Choose your starting stop and destination to find a journey."
 msgstr "Выберите начальную остановку и пункт назначения, чтобы найти поездку."
 
-#: src/App.tsx:1046
+#: src/App.tsx:1081
 msgctxt "recent trips"
 msgid "Clear"
 msgstr "Очистить"
@@ -419,7 +439,7 @@ msgstr "Очистить: {label}"
 msgid "Clear saved places"
 msgstr "Очистить сохранённые места"
 
-#: src/App.tsx:1344
+#: src/App.tsx:1379
 #: src/components/PlaceSheet.tsx:123
 #: src/components/StopPicker.tsx:669
 msgid "Close"
@@ -509,11 +529,19 @@ msgstr "Ид Мубарак"
 msgid "End trip"
 msgstr "Завершить поездку"
 
+#: src/RoutePages.tsx:160
+msgid "Every route, its stops and where its buses are now."
+msgstr "Все маршруты, их остановки и где сейчас их автобусы."
+
+#: src/StopPages.tsx:70
+msgid "Every stop and the routes that call there."
+msgstr "Все остановки и маршруты, которые через них проходят."
+
 #: src/components/DemoNotice.tsx:54
 msgid "Everything on this site is a replay of real buses recorded on {day}. The buses on the map are not where they are right now, and arrival times and crowding are from that day."
 msgstr "Всё на этом сайте — повтор реальных автобусов, записанный {day}. Автобусы на карте находятся не там, где они сейчас, а время прибытия и заполненность относятся к тому дню."
 
-#: src/App.tsx:913
+#: src/App.tsx:948
 msgid "Explore Metro"
 msgstr "Открыть Metro"
 
@@ -538,15 +566,20 @@ msgstr "фев"
 msgid "Filling up"
 msgstr "Заполняется"
 
-#: src/App.tsx:806
+#: src/App.tsx:835
 msgid "Find a place"
 msgstr "Найти место"
 
-#: src/App.tsx:1079
+#: src/StopPages.tsx:81
+#: src/StopPages.tsx:82
+msgid "Find a stop"
+msgstr "Найти остановку"
+
+#: src/App.tsx:1114
 msgid "Find buses for the way back, from {end} to {start}"
 msgstr "Найти автобусы обратно, от {end} до {start}"
 
-#: src/App.tsx:1065
+#: src/App.tsx:1100
 msgid "Find buses from {start} to {end}"
 msgstr "Найти автобусы от {start} до {end}"
 
@@ -630,6 +663,7 @@ msgid "From {start} → here"
 msgstr "От {start} → сюда"
 
 #: src/components/RoutesPanel.tsx:210
+#: src/RoutePages.tsx:219
 msgid "from {startName}"
 msgstr "от {startName}"
 
@@ -783,11 +817,19 @@ msgstr "Оставить мой текущий выбор"
 msgid "Language"
 msgstr "Язык"
 
-#: src/App.tsx:1333
+#: src/RoutePages.tsx:157
+msgid "Lanka Metro bus routes"
+msgstr "Маршруты автобусов Lanka Metro"
+
+#: src/StopPages.tsx:67
+msgid "Lanka Metro bus stops"
+msgstr "Остановки автобусов Lanka Metro"
+
+#: src/App.tsx:1368
 msgid "Lanka Metro isn’t sending this route line right now."
 msgstr "Lanka Metro сейчас не передаёт линию этого маршрута."
 
-#: src/App.tsx:961
+#: src/App.tsx:996
 #: src/components/TripForm.tsx:127
 msgid "Last buses"
 msgstr "Последние автобусы"
@@ -860,11 +902,11 @@ msgstr "Оценка в реальном времени"
 msgid "Live position lost; showing schedule"
 msgstr "Положение потеряно; показано расписание"
 
-#: src/App.tsx:1154
+#: src/App.tsx:1189
 msgid "Load missing stops"
 msgstr "Загрузить недостающие остановки"
 
-#: src/App.tsx:1101
+#: src/App.tsx:1136
 msgid "Loading bus routes…"
 msgstr "Загружаем маршруты автобусов…"
 
@@ -872,7 +914,7 @@ msgstr "Загружаем маршруты автобусов…"
 msgid "Loading bus times…"
 msgstr "Загружаем время автобусов…"
 
-#: src/App.tsx:1243
+#: src/App.tsx:1278
 #: src/components/MapView.tsx:1665
 msgid "Loading map…"
 msgstr "Загружаем карту…"
@@ -939,7 +981,7 @@ msgstr "мая"
 msgid "Merry Christmas"
 msgstr "С Рождеством!"
 
-#: src/App.tsx:1185
+#: src/App.tsx:1220
 msgid "Metro home"
 msgstr "Metro: главная"
 
@@ -976,7 +1018,7 @@ msgstr "Название для «{name}»"
 msgid "near {nearName}"
 msgstr "рядом с {nearName}"
 
-#: src/App.tsx:507
+#: src/App.tsx:523
 msgid "Near you"
 msgstr "Рядом с вами"
 
@@ -1011,6 +1053,7 @@ msgid "Next buses, scheduled times"
 msgstr "Ближайшие автобусы, время по расписанию"
 
 #: src/components/TrackingPanel.tsx:234
+#: src/StopPages.tsx:206
 msgid "Next stop: {alight}"
 msgstr "Следующая остановка: {alight}"
 
@@ -1054,6 +1097,10 @@ msgstr "Сегодня больше нет рейсов по расписани�
 msgid "No scheduled journeys found"
 msgstr "Рейсов по расписанию не найдено"
 
+#: src/StopPages.tsx:89
+msgid "No stop matches that."
+msgstr "Подходящих остановок нет."
+
 #: src/components/ConsentPrompt.tsx:64
 msgid "No thanks"
 msgstr "Нет, спасибо"
@@ -1066,13 +1113,17 @@ msgstr "Нет времени для показа."
 msgid "None heading this way right now · {elsewhere} on the other direction"
 msgstr "Сейчас в эту сторону никого · в обратную сторону: {elsewhere}"
 
-#: src/App.tsx:826
+#: src/App.tsx:855
 msgid "Not affiliated with <0>Lanka Metro Transit</0> or the official <1>LMT GO app</1>."
 msgstr "Не связано с <0>Lanka Metro Transit</0> и официальным <1>приложением LMT GO</1>."
 
 #: src/components/JourneyResults.tsx:833
 msgid "Not every bus assigned yet"
 msgstr "Автобусы назначены не на все рейсы"
+
+#: src/RoutePages.tsx:89
+msgid "Not run by Lanka Metro Transit. For planning trips, not for tickets or official service information."
+msgstr "Сайт не принадлежит Lanka Metro Transit. Он для планирования поездок, а не для билетов и официальной информации."
 
 #: src/i18n.ts:58
 msgctxt "month"
@@ -1104,7 +1155,7 @@ msgstr "В пути"
 msgid "On your way to {alight}"
 msgstr "Вы едете к остановке {alight}"
 
-#: src/App.tsx:1098
+#: src/App.tsx:1133
 msgid "Open a route to see its stops and where its buses are now."
 msgstr "Откройте маршрут, чтобы увидеть его остановки и где сейчас автобусы."
 
@@ -1136,7 +1187,7 @@ msgstr "Панель: свёрнута"
 msgid "Pick a date"
 msgstr "Выберите дату"
 
-#: src/App.tsx:454
+#: src/App.tsx:470
 #: src/components/PlaceSheet.tsx:89
 #: src/components/SavedPlacesEditor.tsx:64
 msgid "Pinned place"
@@ -1150,11 +1201,11 @@ msgstr "Метки и названия остаются на этом устро
 msgid "Places · © OpenStreetMap contributors"
 msgstr "Места · © участники OpenStreetMap"
 
-#: src/App.tsx:920
+#: src/App.tsx:955
 msgid "Plan a trip"
 msgstr "Спланировать поездку"
 
-#: src/App.tsx:729
+#: src/App.tsx:758
 msgid "Plan your bus trip"
 msgstr "Спланируйте поездку на автобусе"
 
@@ -1175,7 +1226,7 @@ msgstr "PM"
 msgid "Point north"
 msgstr "Север сверху"
 
-#: src/App.tsx:508
+#: src/App.tsx:524
 msgid "Popular"
 msgstr "Популярные"
 
@@ -1203,11 +1254,11 @@ msgstr "Праздничные дни"
 msgid "Reach {toName} at {reachAt}"
 msgstr "{toName}: прибытие в {reachAt}"
 
-#: src/App.tsx:506
+#: src/App.tsx:522
 msgid "Recent"
 msgstr "Недавние"
 
-#: src/App.tsx:1043
+#: src/App.tsx:1078
 msgid "Recent trips"
 msgstr "Недавние поездки"
 
@@ -1256,7 +1307,7 @@ msgstr "сб"
 msgid "Saturdays"
 msgstr "Субботы"
 
-#: src/App.tsx:790
+#: src/App.tsx:819
 msgid "Save this place"
 msgstr "Сохранить это место"
 
@@ -1264,7 +1315,7 @@ msgstr "Сохранить это место"
 msgid "Save to starred places"
 msgstr "Добавить в избранное"
 
-#: src/App.tsx:501
+#: src/App.tsx:517
 #: src/components/SavedPlacesEditor.tsx:82
 msgid "Saved places"
 msgstr "Сохранённые места"
@@ -1291,6 +1342,10 @@ msgstr "Отправление по расписанию"
 msgid "Search, or move the map until the pin is on the entrance."
 msgstr "Найдите место или двигайте карту, пока метка не окажется у входа."
 
+#: src/RoutePages.tsx:302
+msgid "See {line} buses live on the map"
+msgstr "Автобусы {line} на карте в реальном времени"
+
 #: src/components/BusCard.tsx:287
 msgid "See all stops"
 msgstr "Показать все остановки"
@@ -1298,6 +1353,10 @@ msgstr "Показать все остановки"
 #: src/components/StopCard.tsx:163
 msgid "See on Google Maps"
 msgstr "Открыть в Google Maps"
+
+#: src/StopPages.tsx:171
+msgid "See the next buses from {name}"
+msgstr "Ближайшие автобусы от остановки {name}"
 
 #: src/i18n.ts:56
 msgctxt "month"
@@ -1308,11 +1367,11 @@ msgstr "сен"
 msgid "Served by"
 msgstr "Обслуживает"
 
-#: src/App.tsx:859
+#: src/App.tsx:894
 msgid "Service status"
 msgstr "Состояние сервиса"
 
-#: src/App.tsx:486
+#: src/App.tsx:502
 msgid "Set {name}"
 msgstr "Указать: {name}"
 
@@ -1369,7 +1428,7 @@ msgstr "Показать автобусы на завтра"
 msgid "Some map content could not load. The map or network connection may be unavailable. You can still plan your journey."
 msgstr "Часть карты не загрузилась. Карта или сеть могут быть недоступны. Вы всё равно можете спланировать поездку."
 
-#: src/App.tsx:1158
+#: src/App.tsx:1193
 msgid "Some stops couldn’t be loaded. Search may be incomplete."
 msgstr "Не все остановки удалось загрузить. Поиск может быть неполным."
 
@@ -1446,6 +1505,14 @@ msgstr "Для карты нужны интернет и поддержка WebG
 #: src/components/RoutesPanel.tsx:237
 msgid "The stops couldn’t be loaded."
 msgstr "Не удалось загрузить остановки."
+
+#: src/RoutePages.tsx:283
+msgid "There's no route {code}"
+msgstr "Маршрута {code} нет"
+
+#: src/StopPages.tsx:139
+msgid "There's no stop by that name"
+msgstr "Остановки с таким названием нет"
 
 #: src/components/SavedPlacesEditor.tsx:170
 msgid "This also clears {used}."
@@ -1549,8 +1616,8 @@ msgstr "Поездка от {start} до этой остановки"
 msgid "Trip from this stop to {end}"
 msgstr "Поездка от этой остановки до {end}"
 
-#: src/App.tsx:1140
-#: src/App.tsx:1339
+#: src/App.tsx:1175
+#: src/App.tsx:1374
 #: src/components/DepartureBoard.tsx:200
 #: src/components/JourneyResults.tsx:1030
 #: src/components/JourneyResults.tsx:1061
@@ -1577,7 +1644,7 @@ msgstr "вт"
 msgid "Turn off festive touches"
 msgstr "Выключить праздничное оформление"
 
-#: src/App.tsx:808
+#: src/App.tsx:837
 #: src/components/TripForm.tsx:295
 msgid "Type a stop or a place"
 msgstr "Введите остановку или место"
@@ -1594,7 +1661,7 @@ msgstr "Использовать моё местоположение"
 msgid "Use my location for the nearest stop"
 msgstr "Найти ближайшую остановку по моему местоположению"
 
-#: src/App.tsx:790
+#: src/App.tsx:819
 msgid "Use this place"
 msgstr "Использовать это место"
 
@@ -1619,7 +1686,7 @@ msgstr "Путь пешком от «{fromName}» не учтён"
 msgid "Walk to {toName} not included"
 msgstr "Путь пешком до «{toName}» не учтён"
 
-#: src/App.tsx:1144
+#: src/App.tsx:1179
 msgid "We can’t connect to Metro right now."
 msgstr "Сейчас не удаётся подключиться к Metro."
 
@@ -1657,7 +1724,7 @@ msgstr "Будни"
 msgid "What we collect"
 msgstr "Что мы собираем"
 
-#: src/App.tsx:783
+#: src/App.tsx:812
 msgid "Where is {slotName}?"
 msgstr "Где находится «{slotName}»?"
 
@@ -1665,12 +1732,12 @@ msgstr "Где находится «{slotName}»?"
 msgid "Where this comes from"
 msgstr "Откуда эти данные"
 
-#: src/App.tsx:898
+#: src/App.tsx:933
 #: src/components/TripForm.tsx:294
 msgid "Where to?"
 msgstr "Куда едем?"
 
-#: src/App.tsx:991
+#: src/App.tsx:1026
 #: src/components/JourneyResults.tsx:1043
 msgid "Where would you like to go?"
 msgstr "Куда вы хотите поехать?"
@@ -1687,6 +1754,10 @@ msgstr "С вашего согласия мы подсчитываем, как �
 msgctxt "saved place"
 msgid "Work"
 msgstr "Работа"
+
+#: src/RoutePages.tsx:70
+msgid "You are here"
+msgstr "Вы здесь"
 
 #: src/components/ConsentPrompt.tsx:70
 msgid "You can change this any time from “Privacy choices” at the bottom of the page."
