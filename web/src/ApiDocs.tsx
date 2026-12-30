@@ -1,3 +1,4 @@
+import { DOCS_PAGE } from "./lib/seo";
 import { useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { DOCS_MAIN, DOCS_TITLE, HEADER_LINK } from "./classNames";
@@ -25,7 +26,7 @@ function Endpoint({ path, children }: { path: string; children: ReactNode }) {
 export default function ApiDocs() {
   useEffect(() => {
     const previous = document.title;
-    document.title = "Metro API: timetable and live buses";
+    document.title = DOCS_PAGE.title;
     return () => {
       document.title = previous;
     };

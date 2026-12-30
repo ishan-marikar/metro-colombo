@@ -1,3 +1,4 @@
+import { DATA_PAGE } from "./lib/seo";
 import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { DOCS_MAIN, DOCS_TITLE, HEADER_LINK } from "./classNames";
@@ -312,7 +313,7 @@ const COLUMNS: [string, string][] = [
 export default function DataDocs() {
   useEffect(() => {
     const previous = document.title;
-    document.title = "Metro data: every bus position for DuckDB";
+    document.title = DATA_PAGE.title;
     return () => {
       document.title = previous;
     };

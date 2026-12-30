@@ -11,10 +11,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Metro" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta
-      name="description"
-      content="Find your Metro bus, see fares and plan a simple trip around Colombo."
-    />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -24,10 +20,22 @@
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap"
     />
-    <title>Lanka Metro - Find your next bus, made simpler</title>
+    <!--seo-->
+    <!--/seo-->
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Lanka Metro buses in Colombo</h1>
+      <p>
+        A free, unofficial trip planner and live bus map for Lanka Metro
+        Transit. It needs JavaScript to show the map.
+      </p>
+      <p>
+        <a href="/docs">API</a> · <a href="/data">Bus position data</a> ·
+        <a href="/llm.txt">llm.txt</a>
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
